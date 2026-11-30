@@ -4,18 +4,31 @@ import { requireAuth, requireAdmin, apiRateLimiter } from '../security/auth.js';
 import { listRadarEvents, listRadarCompanyReports, getRadarEvent, listRadarUpdates, firstRadarUpdate, getRadarFollowing, setRadarFollowing, publishRadarRecords, getRadarCategories } from '../database/impactRadarDao.js';
 import { getRadarMovement } from '../services/radarMovementService.js';
 import { durableRadarIntakeStatus } from '../services/impactRadarService.js';
-import { RADAR_ID, isRadarEvent, isRadarEventInScope, isRadarUpdate, publicRadarEvent } from '../../src/shared/impactRadar.js';
+import { RADAR_ID, isRadarEvent, isRadarEventInScope, isRadarUpdate, publicRadarEvent, type RadarEvent } from '../../src/shared/impactRadar.js';
 
 export const impactRadarRouter = express.Router();
 impactRadarRouter.use((_req, res, next) => { res.setHeader('Cache-Control', 'private, no-store'); next(); });
 const unavailable = (res: express.Response) => res.status(503).json({ success: false, error: 'Impact Radar is unavailable. Please retry; previous information may be out of date.' });
+let lastPublicSnapshot: { items: RadarEvent[]; checkedAt: string } | null = null;
+let retryPublicSnapshotAt = 0;
+const publicSnapshotUnavailable = (res: express.Response) => {
+  if (lastPublicSnapshot && Date.now() - Date.parse(lastPublicSnapshot.checkedAt) < 24 * 60 * 60_000) {
+    return res.json({ success: true, ...lastPublicSnapshot, refreshFailed: true, intake: { unavailable: true }, limit: 200 });
+  }
+  return unavailable(res);
+};
 impactRadarRouter.get('/', apiRateLimiter, async (_req, res) => {
+  if (Date.now() < retryPublicSnapshotAt) return publicSnapshotUnavailable(res);
   try {
     const [items,intake] = await Promise.all([listRadarEvents(),durableRadarIntakeStatus()]);
     let research;
     try { research = await readRadarResearch(items.map(item => item.id)); } catch { /* Research never hides sourced news. */ }
-    res.json({ success: true, items, checkedAt: new Date().toISOString(), intake, limit: 200, research });
-  } catch { unavailable(res); }
+    lastPublicSnapshot = { items, checkedAt: new Date().toISOString() };
+    res.json({ success: true, ...lastPublicSnapshot, intake, limit: 200, research });
+  } catch {
+    retryPublicSnapshotAt = Date.now() + 60_000;
+    publicSnapshotUnavailable(res);
+  }
 });
 impactRadarRouter.get('/categories', apiRateLimiter, async (_req, res) => {
   try { res.json({ success: true, categories: await getRadarCategories() }); } catch { unavailable(res); }

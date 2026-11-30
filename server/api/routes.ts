@@ -2244,6 +2244,8 @@ apiRouter.get("/company-filing-counts", async (req, res) => {
     try { items[code] = { ...await getCompanyFilingCount(code === 'BSE' ? '' : code, code === 'BSE' ? 'BSE' : ''), available: true }; }
     catch { items[code] = { available: false }; }
   }));
+  const hasCounts = Object.values(items).some(item => item.available);
+  if (!hasCounts) return res.status(503).json({ success: false, items });
   res.json({ success: true, items });
 });
 

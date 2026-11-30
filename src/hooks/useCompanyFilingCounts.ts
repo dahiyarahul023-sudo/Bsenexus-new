@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { customFetch } from '../api';
-export function useCompanyFilingCounts(keys: string[], owner: string) {
+export function useCompanyFilingCounts(keys: string[], owner: string, active: boolean) {
   const key = [...new Set(keys.filter(k => /^\d{6}$/.test(k) || k === 'BSE'))].sort().join(',');
   const [counts, setCounts] = useState<Record<string, { last30Days?: number; available: boolean }>>({});
   const [retry, setRetry] = useState(0);
   useEffect(() => {
+    if (!active) return;
     let alive = true;
     let activeRequest: AbortController | undefined;
     let refreshing = false;
@@ -38,6 +39,6 @@ export function useCompanyFilingCounts(keys: string[], owner: string) {
     window.addEventListener('company-filings-changed', changed);
     window.addEventListener('online', visible);
     return () => { alive = false; activeRequest?.abort(); clearInterval(timer); window.removeEventListener('company-filings-changed', changed); window.removeEventListener('online', visible); };
-  }, [key, owner, retry]);
+  }, [key, owner, retry, active]);
   return { counts, retry: () => setRetry(value => value + 1) };
 }

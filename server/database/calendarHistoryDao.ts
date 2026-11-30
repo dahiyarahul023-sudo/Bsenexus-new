@@ -17,9 +17,9 @@ async function readStoredCalendarPage(after: string): Promise<any[]> {
     let query = getSupabase().from('results_calendar').select('id,scrip_code,data')
       .order('id', { ascending: true }).limit(500);
     if (after) query = query.gt('id', after);
-    const { data, error } = await query.abortSignal(AbortSignal.timeout(PAGE_TIMEOUT_MS));
+    const { data, error, status } = await query.abortSignal(AbortSignal.timeout(PAGE_TIMEOUT_MS));
     if (!error && Array.isArray(data)) return data;
-    if (attempt >= PAGE_ATTEMPTS) throw new Error('Stored calendar history unavailable');
+    if (status === 402 || attempt >= PAGE_ATTEMPTS) throw new Error('Stored calendar history unavailable');
   }
 }
 

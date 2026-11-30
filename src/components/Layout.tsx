@@ -362,10 +362,10 @@ export function Layout({
 
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           {/* Row 1: Brand Logo & Right Utility Controls */}
-          <div className="flex flex-wrap min-h-14 sm:min-h-12 gap-x-2 gap-y-1 py-1 sm:py-0 items-center justify-between">
+          <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-1 gap-y-1 py-1 min-[360px]:flex-nowrap sm:min-h-12 sm:gap-x-2 sm:py-0">
             
             {/* Brand Logo & Title with Circular Story Ring */}
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 select-none">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2 select-none">
               <motion.button 
                 type="button"
                 whileHover={{ scale: 1.05 }}
@@ -381,25 +381,25 @@ export function Layout({
                 aria-label="View Today's Market Story (Daily Highlights)"
                 title={hasSeenStory ? "Today's Story (Viewed) • Click to replay" : "View Today's Market Story • Live Highlights"}
               >
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#0B0F19] flex items-center justify-center overflow-hidden shadow-sm">
-                  <BseNexusLogo className="w-7 h-7 sm:w-8 sm:h-8 transition-transform group-hover:scale-105 shrink-0" />
+                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#0B0F19] flex items-center justify-center overflow-hidden shadow-sm">
+                  <BseNexusLogo className="w-6 h-6 sm:w-8 sm:h-8 transition-transform group-hover:scale-105 shrink-0" />
                 </div>
               </motion.button>
 
               <button
                 type="button"
-                className="flex items-center gap-1.5 sm:gap-2 cursor-pointer select-none"
+                className="flex items-center gap-1 sm:gap-2 cursor-pointer select-none"
                 onClick={() => handleTabClick('home')}
                 aria-label="BSE Nexus home — For You"
               >
-                <span className="font-black text-[15px] sm:text-[18px] tracking-tight text-slate-900 dark:text-white font-display">
+                <span className="font-black text-[13px] sm:text-[18px] tracking-tight text-slate-900 dark:text-white font-display">
                   BSE<span className="text-emerald-500">NEXUS</span>
                 </span>
                 {/* PRO badge — paid subscription active (or admin). Simple monochrome pill;
                     a one-time gold sheen sweeps across on mount, then it stays simple. */}
                 {(isPaidProActive || profile?.subscriptionAccess?.gift && profile.subscriptionAccess.gift.expiresAt > Date.now()) && (
                   <span
-                    className="relative overflow-hidden inline-flex items-center shrink-0 text-[10px] font-black tracking-[1.2px] px-2 py-[2.5px] rounded-md bg-slate-900/10 text-slate-900 dark:bg-white/10 dark:text-white border border-slate-900/15 dark:border-white/20"
+                    className="relative overflow-hidden inline-flex items-center shrink-0 text-[10px] font-black tracking-wide px-1 py-[2.5px] sm:px-2 sm:tracking-[1.2px] rounded-md bg-slate-900/10 text-slate-900 dark:bg-white/10 dark:text-white border border-slate-900/15 dark:border-white/20"
                     aria-label="Pro subscriber"
                     title="Pro subscription active"
                   >
@@ -417,7 +417,7 @@ export function Layout({
             </div>
 
             {/* Right Tools: Status, Clock, Theme, Profile */}
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0 max-[359px]:w-full max-[359px]:justify-end">
+            <div className="shell-utilities ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1 md:gap-2">
               {/* Item 1: ⌘K Quick Search Trigger */}
               <motion.button
                 whileHover={{ scale: 1.02 }}
@@ -425,10 +425,10 @@ export function Layout({
                 transition={springSnappy}
                 onClick={() => setCommandPaletteOpen(true)}
                 aria-label="Search companies, filings, commands (Command + K)"
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#252233] hover:bg-slate-200 dark:hover:bg-[#2F2B40] border border-slate-200/90 dark:border-[#352F48] text-slate-700 dark:text-slate-200 cursor-pointer select-none shadow-xs shrink-0 min-w-11 min-h-11 sm:min-w-0 sm:min-h-[32px] pointer-coarse:min-w-11 pointer-coarse:min-h-11"
+                className="shell-utility-button flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#252233] hover:bg-slate-200 dark:hover:bg-[#2F2B40] border border-slate-200/90 dark:border-[#352F48] text-slate-700 dark:text-slate-200 cursor-pointer select-none shadow-xs shrink-0 min-w-11 min-h-11 sm:min-w-0 sm:min-h-[32px] pointer-coarse:min-w-11 pointer-coarse:min-h-11"
                 title="Search companies & commands (⌘K)"
               >
-                <Search size={14} className="text-emerald-500 shrink-0" />
+                <Search size={17} className="shrink-0" />
                 <span className="text-xs font-semibold hidden md:inline">Search</span>
                 <kbd className="hidden md:inline-flex items-center px-1.5 py-0.2 rounded bg-slate-200/80 dark:bg-[#352F48] text-[9px] font-mono font-bold text-slate-600 dark:text-slate-300">
                   ⌘K
@@ -451,11 +451,11 @@ export function Layout({
                 transition={springSnappy}
                 onClick={() => setNotificationInboxOpen(true)}
                 aria-label={unreadNotifCount > 0 ? `In-app notifications (${unreadNotifCount} unread)` : "In-app notifications"}
-                className="relative flex items-center justify-center p-2 sm:px-2.5 sm:py-1 rounded-lg bg-slate-100 dark:bg-[#252233] hover:bg-slate-200 dark:hover:bg-[#2F2B40] border border-slate-200/90 dark:border-[#352F48] text-slate-700 dark:text-slate-200 cursor-pointer select-none shadow-xs shrink-0 min-h-11 sm:min-h-[32px] min-w-11 sm:min-w-auto pointer-coarse:min-w-11 pointer-coarse:min-h-11"
+                className="shell-utility-button relative flex items-center justify-center p-2 sm:px-2.5 sm:py-1 rounded-lg bg-slate-100 dark:bg-[#252233] hover:bg-slate-200 dark:hover:bg-[#2F2B40] border border-slate-200/90 dark:border-[#352F48] text-slate-700 dark:text-slate-200 cursor-pointer select-none shadow-xs shrink-0 min-h-11 sm:min-h-[32px] min-w-11 sm:min-w-auto pointer-coarse:min-w-11 pointer-coarse:min-h-11"
                 title="In-App Notifications & Alerts"
               >
-                <Bell size={15} className="text-slate-600 dark:text-slate-300 shrink-0" />
-                <span className="hidden sm:inline text-xs font-semibold">Alerts</span>
+                <Bell size={17} className="shrink-0" />
+                <span className="hidden md:inline text-xs font-semibold">Alerts</span>
                 {unreadNotifCount !== null && unreadNotifCount > 0 && (
                   <span className="absolute -top-1 -right-1 sm:static sm:top-auto sm:right-auto flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-slate-900 dark:bg-white text-[9px] font-bold text-white dark:text-slate-900 leading-none">
                     {unreadNotifCount > 99 ? '99+' : unreadNotifCount}
@@ -509,10 +509,10 @@ export function Layout({
                 onFocus={() => preloadTabChunk('settings')}
                 onClick={() => onTabChange('settings')}
                 aria-label="Open Settings and Preferences"
-                className="shell-settings-button flex md:hidden items-center justify-center p-2 sm:p-1.5 rounded-lg bg-slate-100 dark:bg-[#252233] hover:bg-slate-200 dark:hover:bg-[#2F2B40] border border-slate-200/90 dark:border-[#352F48] text-slate-700 dark:text-slate-200 cursor-pointer select-none shadow-xs shrink-0 min-w-[44px] min-h-[44px] sm:min-w-[32px] sm:min-h-[32px] pointer-coarse:min-w-11 pointer-coarse:min-h-11"
+                className="shell-utility-button shell-settings-button flex md:hidden items-center justify-center p-2 sm:p-1.5 rounded-lg bg-slate-100 dark:bg-[#252233] hover:bg-slate-200 dark:hover:bg-[#2F2B40] border border-slate-200/90 dark:border-[#352F48] text-slate-700 dark:text-slate-200 cursor-pointer select-none shadow-xs shrink-0 min-w-[44px] min-h-[44px] sm:min-w-[32px] sm:min-h-[32px] pointer-coarse:min-w-11 pointer-coarse:min-h-11"
                 title="Open Settings & Preferences"
               >
-                <Settings size={15} className="text-slate-600 dark:text-slate-300" />
+                <Settings size={17} />
               </motion.button>}
 
               {/* Pro Upgrade Quick Button for Free/Guest Users */}
@@ -539,12 +539,12 @@ export function Layout({
                 onClick={() => (user || profile ? setProfileModalOpen(true) : setIsAuthModalOpen(true))}
                 aria-label={user || profile ? `User: ${profile?.displayName || 'Guest User'}` : 'Guest Profile & Sign In'}
                 className={cn(
-                  "relative w-11 h-11 sm:w-8 sm:h-8 pointer-coarse:w-11 pointer-coarse:h-11 rounded-full flex items-center justify-center cursor-pointer select-none shrink-0 transition-all",
+                  "shell-utility-button shell-profile-button relative w-11 h-11 sm:w-8 sm:h-8 pointer-coarse:w-11 pointer-coarse:h-11 rounded-full flex items-center justify-center cursor-pointer select-none shrink-0 transition-all",
                   isPro ? "p-[2px] bg-gradient-to-tr from-emerald-500 via-teal-500 to-indigo-500 shadow-xs hover:shadow-md" : "p-[2px] bg-slate-200 dark:bg-slate-700"
                 )}
                 title={user || profile ? `${profile?.displayName || 'User'} (${isAdmin ? 'Admin' : isPro ? 'Pro' : 'Guest'})` : 'Guest / Sign In'}
               >
-                <div className="w-full h-full rounded-full bg-white dark:bg-[#1E1B2E] flex items-center justify-center overflow-hidden">
+                <div className="shell-profile-avatar w-full h-full rounded-full bg-white dark:bg-[#1E1B2E] flex items-center justify-center overflow-hidden">
                   <UserAvatar photoURL={profile?.photoURL} name={(user?.isAnonymous || (!user && !profile)) ? 'Guest' : profile?.displayName || profile?.email || 'User'} size={30} className="user-avatar-header" decorative />
                 </div>
 

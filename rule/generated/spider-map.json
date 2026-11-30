@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceDigest": "4ca1dcf2816d10b8cf8fa9c5b23a3495e9bb75e170f17e4e30a2cbf5824760f2",
+  "sourceDigest": "a1a86fadc74c3ccdebf02586ba5db5f50ff1389f2453f3cb90ff1c0bc6d0a08a",
   "limitations": [
     "Static call sites and reviewed domain membership, not a complete runtime graph.",
     "Mount middleware, computed references, SQL effects, external systems and production state require manual verification.",
@@ -140,7 +140,7 @@
     },
     {
       "path": "scripts/check-dev-runtime.mjs",
-      "sha256": "157ba219cd3f0a65bd786787f602036e0b19076f1c09a9107aa614c8994d6e9d",
+      "sha256": "912b86c3867aca7eb7fff3acb3977508518fba5f0ad3757c07b0f5e8c053affe",
       "importedBy": []
     },
     {
@@ -243,7 +243,7 @@
     },
     {
       "path": "scripts/verify-mobile-ui.mjs",
-      "sha256": "f6b3c290bbb8d6f0f2effb912bb70d57fea02184021e7c38ddceb92f1ef60110",
+      "sha256": "548ece92428d732fbd622adab5551050b7202274037c0227a5b615518a3f3c93",
       "importedBy": []
     },
     {
@@ -455,7 +455,7 @@
     },
     {
       "path": "server/api/impactRadar.ts",
-      "sha256": "2e5ad7365215bd4ff97437c03f1a01b290dbd886576b8ef916d17beebaa0fe0b",
+      "sha256": "c68fe3b1ec4f223b70f3de1178dd92f06228b3da97531c50e9259fac56dd6bce",
       "importedBy": [
         "server/api/routes.ts",
         "server/tests/impactRadarApi.test.ts"
@@ -493,7 +493,7 @@
     },
     {
       "path": "server/api/routes.ts",
-      "sha256": "dbdaf40e543774b4bb7d597acec720247d09220ff48b1c4f53f537c7764fac7e",
+      "sha256": "3f1145dc599cd2024710a9d0b171fc639ee59c3727dd6d54f7bf68101a6f5713",
       "importedBy": [
         "server.ts",
         "server/tests/aiQuotaAdmin.test.ts",
@@ -545,7 +545,7 @@
     },
     {
       "path": "server/database/adrSnapshotDao.ts",
-      "sha256": "438bbe49f36f013850fb3d3e3daf09e1265bbdc486892ce193f81c7fe3f47c3d",
+      "sha256": "e56faca4f8e154d1371459ebdda6cf8e42a27ee1b76f289959b044c587c00537",
       "importedBy": [
         "server/services/adrService.ts"
       ]
@@ -606,7 +606,7 @@
     },
     {
       "path": "server/database/calendarHistoryDao.ts",
-      "sha256": "a962c8ae7a67a06d639d711068f55e966f340c4c2f930071eb2f0e78ca353556",
+      "sha256": "09379432abf9f34129d6ef4c1fe5013d95b2c81ee4820ae7bfbf11778e6c92c1",
       "importedBy": [
         "server/services/resultsCalendarService.ts"
       ]
@@ -1120,7 +1120,7 @@
     },
     {
       "path": "server/services/adrService.ts",
-      "sha256": "30ae70842086a62eaaba1cd3fc91fcb7a0e8435ebfaaa6ee344b590fe89862fb",
+      "sha256": "16c5ecf93b54f1583c087d5e4cf1b809082163e7922815c8ec8c0fa01f24c6ff",
       "importedBy": [
         "server/api/routes.ts",
         "server/services/adrRuntime.ts",
@@ -1207,7 +1207,7 @@
     },
     {
       "path": "server/services/calendarOutcomeRead.ts",
-      "sha256": "f47607125781aebd8d2e74851745e49f606d333ce1278df7bd961cc8fcdf4e11",
+      "sha256": "b4d0d34a08d796005fc2c46c52ae642d66dffb4f9182b4ba2fe6ec7b261fc932",
       "importedBy": [
         "server/services/resultsCalendarService.ts"
       ]
@@ -1690,7 +1690,7 @@
     },
     {
       "path": "server/tests/adrSnapshotStore.test.ts",
-      "sha256": "0169ea83cf16089a4225c1edd723da131933eaf74cea08a74f4d70dc2a35933c",
+      "sha256": "6aae152e3c940b258cd890095add0e4003e695031f11b28d010c7922923ed66c",
       "importedBy": []
     },
     {
@@ -1885,7 +1885,7 @@
     },
     {
       "path": "server/tests/calendarOutcomeRead.test.ts",
-      "sha256": "559998d14ff26e3edffedb6da6cf5a2fa0b81ca5b08bde941876380f66d5bc1d",
+      "sha256": "21ddcb326bcca011dd53636a846110a08ae9c7749ce761f82d4800a5a40dc9bb",
       "importedBy": []
     },
     {
@@ -2075,7 +2075,7 @@
     },
     {
       "path": "server/tests/impactRadarApi.test.ts",
-      "sha256": "f184b01e0da0fd2de51d771f4e060a5d9702fdecd2b5b0c00b26dec27489bd64",
+      "sha256": "82ba93b7ccc9baab42a9f75c1d90be344b1c8344f111f45858cfb1269f7c07f5",
       "importedBy": []
     },
     {
@@ -3070,7 +3070,7 @@
     },
     {
       "path": "src/components/Layout.tsx",
-      "sha256": "c52929aca8526a9aba8799fa8f9215722dbc9339cac0559e4ff346cdbe34e7e3",
+      "sha256": "c023d5985546ee77da73b63ec6b0dfe195f78d6fe131f713c7c4537228b8f754",
       "importedBy": [
         "src/App.tsx"
       ]
@@ -3206,7 +3206,7 @@
     },
     {
       "path": "src/components/ResultsCalendar.tsx",
-      "sha256": "56e557f83c20caabbe0bf4569885e3a4d7274b26afe1d6b8307d1fd03736afc9",
+      "sha256": "c80a828631c437cd68bbb9647868644c111b215ff64912aefd77bc32d302fe77",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -3295,7 +3295,7 @@
     },
     {
       "path": "src/components/WatchlistManager.tsx",
-      "sha256": "c911c7c894a1d00304a49e2296514c5aea338aa76f3a91f117bc591ce659fa9e",
+      "sha256": "10adf5110aed002a7aabf6d2a7f71e315a65f752478954ba19c359c888f4ea70",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -4299,7 +4299,7 @@
     },
     {
       "path": "src/hooks/useCompanyFilingCounts.ts",
-      "sha256": "cb5fdf0bb5b38d00baa89167f4020d72e2d46e8c0b0bd4171f61318a9b8e56ae",
+      "sha256": "49c937cd993735ec7b79423a068d7e3efe72216f2ea7ecae2f4058ba5fd62b3f",
       "importedBy": [
         "src/components/WatchlistManager.tsx"
       ]
@@ -4848,7 +4848,7 @@
     },
     {
       "path": "src/styles/notification-controls.css",
-      "sha256": "2369aede3106d5a080fc734d4818e8f44bf51a131b47724b0c15cdd646eacc48",
+      "sha256": "a2e6d23e50c209d8f8a2a1d3ebb7bcc2b9d00b5021342fa545b5d629b127c02d",
       "importedBy": [
         "src/components/ui/Switch.tsx"
       ]
@@ -5095,7 +5095,7 @@
     },
     {
       "path": "src/utils/impactRadarFeed.ts",
-      "sha256": "bb2746d736f88f835ee7ebf6f5fc3c3c3460dfa94b0a33b669319b861ca428d1",
+      "sha256": "625f4f3835c53b84cf6d2f6a23edc1d63b512f6856bb8072f54afe8e84c164e1",
       "importedBy": [
         "server/tests/brandRefreshInbox.test.ts",
         "server/tests/impactRadar.test.ts",
@@ -6269,7 +6269,7 @@
       "source": "server/api/impactRadar.ts",
       "target": "server/utils/stockResolver.ts",
       "kind": "dynamic",
-      "line": 41
+      "line": 54
     },
     {
       "source": "server/api/notes.ts",
@@ -18427,7 +18427,7 @@
     },
     {
       "file": "server/api/impactRadar.ts",
-      "line": 12,
+      "line": 20,
       "receiver": "impactRadarRouter",
       "method": "GET",
       "path": "/",
@@ -18438,7 +18438,7 @@
     },
     {
       "file": "server/api/impactRadar.ts",
-      "line": 20,
+      "line": 33,
       "receiver": "impactRadarRouter",
       "method": "GET",
       "path": "/categories",
@@ -18449,7 +18449,7 @@
     },
     {
       "file": "server/api/impactRadar.ts",
-      "line": 23,
+      "line": 36,
       "receiver": "impactRadarRouter",
       "method": "GET",
       "path": "/following",
@@ -18460,7 +18460,7 @@
     },
     {
       "file": "server/api/impactRadar.ts",
-      "line": 27,
+      "line": 40,
       "receiver": "impactRadarRouter",
       "method": "PUT",
       "path": "/:id/follow",
@@ -18472,7 +18472,7 @@
     },
     {
       "file": "server/api/impactRadar.ts",
-      "line": 37,
+      "line": 50,
       "receiver": "impactRadarRouter",
       "method": "POST",
       "path": "/admin/publish",
@@ -18485,7 +18485,7 @@
     },
     {
       "file": "server/api/impactRadar.ts",
-      "line": 51,
+      "line": 64,
       "receiver": "impactRadarRouter",
       "method": "GET",
       "path": "/:id/movement",
@@ -18496,7 +18496,7 @@
     },
     {
       "file": "server/api/impactRadar.ts",
-      "line": 61,
+      "line": 74,
       "receiver": "impactRadarRouter",
       "method": "GET",
       "path": "/:id",
@@ -19905,7 +19905,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2250,
+      "line": 2252,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/company-intel/:identifier",
@@ -19915,7 +19915,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2263,
+      "line": 2265,
       "receiver": "apiRouter",
       "method": "ALL",
       "path": "/company-intel/:identifier/ai-overview",
@@ -19927,7 +19927,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2328,
+      "line": 2330,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/stocks/:symbol/quote",
@@ -19937,7 +19937,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2344,
+      "line": 2346,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/material-events",
@@ -19947,7 +19947,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2382,
+      "line": 2384,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/notifications",
@@ -19957,7 +19957,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2412,
+      "line": 2414,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/notifications/unread-count",
@@ -19968,7 +19968,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2431,
+      "line": 2433,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/notifications/:id/read",
@@ -19979,7 +19979,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2441,
+      "line": 2443,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/notifications/read-batch",
@@ -19990,7 +19990,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2452,
+      "line": 2454,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/notifications/read-all",
@@ -20001,7 +20001,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2462,
+      "line": 2464,
       "receiver": "apiRouter",
       "method": "DELETE",
       "path": "/notifications",
@@ -20012,7 +20012,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2472,
+      "line": 2474,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/notifications/toggle-mute",
@@ -20023,7 +20023,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2531,
+      "line": 2533,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/alert-rules",
@@ -20034,7 +20034,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2542,
+      "line": 2544,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/alert-rules",
@@ -20045,7 +20045,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2552,
+      "line": 2554,
       "receiver": "apiRouter",
       "method": "PATCH",
       "path": "/alert-rules/:id/toggle",
@@ -20056,7 +20056,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2563,
+      "line": 2565,
       "receiver": "apiRouter",
       "method": "DELETE",
       "path": "/alert-rules/:id",
@@ -20067,7 +20067,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2573,
+      "line": 2575,
       "receiver": "apiRouter",
       "method": "PUT",
       "path": "/alert-rules/presets",
@@ -20078,7 +20078,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2582,
+      "line": 2584,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/market/indices",
@@ -20089,7 +20089,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2595,
+      "line": 2597,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/market/status",
@@ -20100,7 +20100,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2617,
+      "line": 2619,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/telemetry/event",
@@ -20111,7 +20111,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2652,
+      "line": 2654,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/admin/diagnostics",
@@ -20122,7 +20122,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2678,
+      "line": 2680,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/admin/diagnostics/clear",
@@ -20133,7 +20133,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2688,
+      "line": 2690,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/admin/diagnostics/test-alert",
@@ -20144,7 +20144,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2725,
+      "line": 2727,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/admin/diagnostics/approved-bugs",
@@ -20155,7 +20155,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2735,
+      "line": 2737,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/admin/diagnostics/approved-bugs",
@@ -20166,7 +20166,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2749,
+      "line": 2751,
       "receiver": "apiRouter",
       "method": "DELETE",
       "path": "/admin/diagnostics/approved-bugs/:id",
@@ -20177,7 +20177,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2759,
+      "line": 2761,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/admin/diagnostics/toggle-mute-alerts",
@@ -20188,7 +20188,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2776,
+      "line": 2778,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/security/audit",
@@ -20199,7 +20199,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2787,
+      "line": 2789,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/security/pen-test",
@@ -20210,7 +20210,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2798,
+      "line": 2800,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/admin/bloom-stats",
@@ -20221,7 +20221,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2808,
+      "line": 2810,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/admin/bloom-test",
@@ -21161,7 +21161,7 @@
     },
     {
       "file": "server/services/adrService.ts",
-      "line": 92,
+      "line": 94,
       "function": "fetch",
       "target": "url"
     },
@@ -22559,7 +22559,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 3431,
+      "line": 3437,
       "function": "customFetch",
       "target": "url"
     },
@@ -22745,7 +22745,7 @@
     },
     {
       "file": "src/hooks/useCompanyFilingCounts.ts",
-      "line": 20,
+      "line": 21,
       "function": "customFetch",
       "target": "`/api/company-filing-counts?stocks=${encodeURIComponent(chunk.join(','))}`"
     },
@@ -22963,7 +22963,7 @@
     },
     {
       "file": "scripts/verify-mobile-ui.mjs",
-      "line": 22,
+      "line": 25,
       "function": "Array.from",
       "key": "{length:3}"
     },
@@ -23155,13 +23155,13 @@
     },
     {
       "file": "server/database/adrSnapshotDao.ts",
-      "line": 10,
+      "line": 11,
       "function": "getSupabase().from",
       "key": "'settings'"
     },
     {
       "file": "server/database/adrSnapshotDao.ts",
-      "line": 23,
+      "line": 28,
       "function": "getSupabase().from",
       "key": "'settings'"
     },
@@ -24073,7 +24073,7 @@
     },
     {
       "file": "server/tests/calendarOutcomeRead.test.ts",
-      "line": 33,
+      "line": 35,
       "function": "Array.from",
       "key": "{length:500}"
     },
@@ -25583,12 +25583,12 @@
     },
     {
       "file": "scripts/verify-mobile-ui.mjs",
-      "line": 27,
+      "line": 30,
       "name": "PLAYWRIGHT_CHROMIUM_EXECUTABLE"
     },
     {
       "file": "scripts/verify-mobile-ui.mjs",
-      "line": 27,
+      "line": 30,
       "name": "PLAYWRIGHT_CHROMIUM_EXECUTABLE"
     },
     {
@@ -25953,7 +25953,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2789,
+      "line": 2791,
       "name": "PORT"
     },
     {
@@ -27881,11 +27881,19 @@
     },
     {
       "file": "scripts/verify-mobile-ui.mjs",
-      "line": 88,
+      "line": 91,
       "target": "window",
       "kind": "dispatch",
       "name": "pageshow",
       "expression": "window.dispatchEvent(new Event('pageshow'))"
+    },
+    {
+      "file": "scripts/verify-mobile-ui.mjs",
+      "line": 133,
+      "target": "window",
+      "kind": "dispatch",
+      "name": "company-filings-changed",
+      "expression": "window.dispatchEvent(new Event('company-filings-changed'))"
     },
     {
       "file": "src/App.tsx",
@@ -29601,7 +29609,7 @@
     },
     {
       "file": "src/hooks/useCompanyFilingCounts.ts",
-      "line": 38,
+      "line": 39,
       "target": "window",
       "kind": "listen",
       "name": "company-filings-changed",
@@ -29609,7 +29617,7 @@
     },
     {
       "file": "src/hooks/useCompanyFilingCounts.ts",
-      "line": 39,
+      "line": 40,
       "target": "window",
       "kind": "listen",
       "name": "online",
@@ -29617,7 +29625,7 @@
     },
     {
       "file": "src/hooks/useCompanyFilingCounts.ts",
-      "line": 40,
+      "line": 41,
       "target": "window",
       "kind": "remove",
       "name": "company-filings-changed",
@@ -29625,7 +29633,7 @@
     },
     {
       "file": "src/hooks/useCompanyFilingCounts.ts",
-      "line": 40,
+      "line": 41,
       "target": "window",
       "kind": "remove",
       "name": "online",
