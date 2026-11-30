@@ -32,3 +32,40 @@
 .shell-settings-button[aria-pressed="true"] { color: #047857; box-shadow: inset 0 0 0 1px rgb(16 185 129 / .5); }
 .shell-settings-button:focus-visible { outline: 2px solid #10b981; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .shell-settings-button { transition: none; } .shell-settings-button:active { transform: none; } }
+
+@media (max-width: 767px) {
+  .shell-utilities .shell-utility-button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--rich-ink, #334155);
+  }
+
+  .shell-utilities .shell-utility-button:hover,
+  .shell-utilities .shell-utility-button:active {
+    background: var(--rich-selected, #e2e8f0);
+  }
+
+  .shell-utilities .shell-utility-button:focus-visible {
+    outline: 2px solid var(--rich-focus, #10b981);
+    outline-offset: 1px;
+  }
+
+  .shell-profile-avatar {
+    width: 30px;
+    height: 30px;
+    box-shadow: 0 0 0 1px var(--rich-selected-border, #cbd5e1);
+  }
+
+  .shell-profile-button > span {
+    right: 4px;
+    bottom: 4px;
+  }
+}

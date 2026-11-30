@@ -578,7 +578,7 @@ function ResultsCalendarView({ isActive }: { isActive?: boolean } = {}) {
         setCacheItem(key, fetchedItems);
         setLastUpdated(data.resultsCheckedAt || data.lastUpdated || 0);
         if (data.calendarIncomplete) setCalendarError('Some BSE dates could not be refreshed. Previously available dates are retained.');
-        if (data.calendarHistoryUnavailable) setCalendarError('Stored calendar history could not be fully recovered. Retry to check missing archive dates.');
+        if (data.calendarHistoryUnavailable) setCalendarError('Calendar archive is temporarily unavailable. Some dates or result confirmations may be missing.');
         
         const currentItems = fetchedItems.map((item: ResultCalendarItem) => projectCalendarTiming(item));
         const todayCount = currentItems.filter((item: ResultCalendarItem) => item.daysLeft === 0).length;

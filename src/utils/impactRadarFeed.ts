@@ -51,10 +51,14 @@ export class ImpactRadarFeed {
         [...this.state.items, ...(this.state.pending || [])].filter(e => this.state.following.includes(e.id));
       const items = merge(result.value.items.map(publicRadarEvent), extra);
       const changed = JSON.stringify(items) !== JSON.stringify(this.state.items);
+      const refreshFailed = result.value.refreshFailed === true;
+      const lastChecked = refreshFailed ? Date.parse(result.value.checkedAt) : Date.now();
       this.set({ ...(this.state.checkedAt !== null && this.state.items.length && changed ? { pending: items } : { items, pending: null }),
         research: isRadarResearch(result.value.research) && result.value.research.status==='ready' ? result.value.research :
           this.state.research ? {...this.state.research,status:'unavailable'} : null,
-        checkedAt: Date.now(), error: null, sourceUnavailable: result.value.intake?.unavailable === true, sourceStale: result.value.intake?.stale === true,
+        checkedAt: Number.isFinite(lastChecked) ? lastChecked : this.state.checkedAt,
+        error: refreshFailed ? 'Showing saved Radar events. The latest check is unavailable.' : null,
+        sourceUnavailable: refreshFailed || result.value.intake?.unavailable === true, sourceStale: refreshFailed || result.value.intake?.stale === true,
         sourceCheckedAt: typeof result.value.intake?.checkedAt === 'number' ? result.value.intake.checkedAt : null,
         sourcePending: result.value.intake?.pending === true, newsUnavailable:result.value.intake?.newsUnavailable === true });
     } catch (e) {

@@ -101,6 +101,20 @@ try {
       await page.getByRole('button',{name:/Switch to (light|dark) mode/i}).waitFor();
     }
     if (width === 390) {
+      await page.goto(origin+'/announcements');
+      await page.getByRole('heading',{name:'Filings',exact:true}).waitFor();
+      for (const phoneWidth of [360,390]) {
+        await page.setViewportSize({width:phoneWidth,height:844});
+        const controls = await page.locator('.shell-utilities .shell-utility-button:visible').evaluateAll(buttons => buttons.map(button => {
+          const bounds = button.getBoundingClientRect();
+          return {x:bounds.x, y:bounds.y, width:bounds.width, height:bounds.height};
+        }));
+        assert.equal(controls.length,4);
+        assert.ok(controls.every(control => control.width >= 44 && control.height >= 44 && Math.abs(control.y-controls[0].y) < 1));
+        const brand = await page.getByRole('button',{name:'BSE Nexus home — For You'}).boundingBox();
+        assert.ok(brand && Math.abs((brand.y+brand.height/2)-(controls[0].y+22)) < 2);
+        assert.ok(brand.x+brand.width <= controls[0].x && controls.at(-1).x+controls.at(-1).width <= phoneWidth);
+      }
       await page.setViewportSize({width:500,height:736});
       await page.goto(origin);
       await page.getByRole('heading',{name:'BSE filings and earnings, in one place'}).waitFor();

@@ -1581,7 +1581,7 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
   const currentWatchlist = watchlists.find(l => l.id === activeListId);
 
   const filingCountKeys = allCombinedTrackedItems.map(item => item.symbol === 'BSE' ? 'BSE' : item.scripCode || stockMasterClient[item.symbol]?.scripCode || getScripCodeClient(item.symbol) || '');
-  const { counts: storedFilingCounts, retry: retryFilingCounts } = useCompanyFilingCounts(filingCountKeys, accountId);
+  const { counts: storedFilingCounts, retry: retryFilingCounts } = useCompanyFilingCounts(filingCountKeys, accountId, isActive && watchlistSubTab === 'companies');
 
   // Dedicated memo for "My companies" view with live update counts & formatted names
   const myCompaniesList = useMemo(() => {
@@ -2543,6 +2543,12 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
       {/* TAB 1: MY COMPANIES (DEFAULT VIEW) */}
       {watchlistSubTab === 'companies' && (
         <div className="space-y-3 animate-in fade-in duration-150">
+          {myCompaniesList.some(company => company.filingCountStatus === 'error') && (
+            <div className="flex flex-wrap items-center justify-between gap-x-2 rounded-lg border border-slate-200 px-3 py-1 text-xs text-slate-700 dark:border-slate-700 dark:text-slate-200">
+              <p role="status">Some 30-day counts are unavailable. You can still open recent filings.</p>
+              <button type="button" className="min-h-11 px-2 font-semibold underline" onClick={retryFilingCounts}>Retry counts</button>
+            </div>
+          )}
           {/* Collapsible/Expandable Add Company Bar */}
           <AnimatePresence>
             {isAddCompanyOpen && (
@@ -2727,13 +2733,13 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
                       ) : (
                         <button type="button"
                           className="inline-flex min-h-11 items-center gap-1 rounded-lg text-xs font-semibold text-slate-800 hover:underline active:bg-slate-100 dark:text-slate-100 dark:active:bg-slate-800 cursor-pointer sm:min-h-9 pointer-coarse:min-h-11"
-                          onClick={() => company.filingCountStatus === 'error' ? retryFilingCounts() : openIntelModal({
+                          onClick={() => openIntelModal({
                             scripCode: company.scripCode,
                             symbol: company.symbol,
                             companyName: company.name,
                             initialView: 'recent-filings',
                           })}>
-                          {company.filingCountStatus === 'error' ? 'Retry filing count' : `${company.updateCount} filings · 30d`}
+                          {company.filingCountStatus === 'error' ? 'View filings' : `${company.updateCount} filings · 30d`}
                           <ChevronRight size={13} aria-hidden="true" />
                         </button>
                       )}

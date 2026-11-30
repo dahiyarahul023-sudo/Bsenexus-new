@@ -54,9 +54,11 @@ export function createAdrService(fetchChart: (symbol: string, now: number) => Pr
     lastAttempt = now;
     pending = (async () => {
       if (!hydrated) {
-        hydrated = true;
-        try { const saved = readAdrSnapshot(await store?.read(), now); if (saved?.items.length) cached = { ...saved, refreshFailed: true }; }
-        catch { console.warn('[ADR] Saved snapshot read unavailable'); }
+        try {
+          const saved = readAdrSnapshot(await store?.read(), now);
+          if (saved?.items.length && !cached?.items.length) cached = { ...saved, refreshFailed: true };
+          hydrated = true;
+        } catch { console.warn('[ADR] Saved snapshot read unavailable'); }
       }
       const results = await Promise.allSettled(ADR_COMPANIES.map(async company => adrFromChart(company, await fetchChart(company.adrSymbol, now), now)));
       const items = results.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []);

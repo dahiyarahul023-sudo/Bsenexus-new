@@ -30,6 +30,8 @@ test('same batch coalesces concurrent reads and keyset paging reaches evidence p
 });
 test('storage failure and bounded incomplete coverage stay unavailable instead of successful empty',async()=>{
  const fail=harness(()=>Response.json({message:'storage unavailable'},{status:503}));await assert.rejects(fail.read(['532497'],1),/unavailable/);
+ const quota=harness(()=>Response.json({message:'payment required'},{status:402}));await assert.rejects(quota.read(['532497'],1),/unavailable/);
+ assert.equal(quota.urls.length,1,'payment-required storage does not retry the same page');
  let page=0;const capped=harness(()=>Response.json(Array.from({length:500},(_,i)=>row(String(page++*500+i).padStart(8,'0')))));
  await assert.rejects(capped.read(['532497'],1),/coverage incomplete/);assert.equal(capped.urls.length,8);
 });

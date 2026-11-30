@@ -127,3 +127,29 @@ test('a past report exposes newer company reports beyond seven days and independ
  try{const r=await originalFetch(url+'/matter-1');assert.equal(r.status,200);const d=await r.json();assert.deepEqual(d.related.map((e:any)=>e.id),['latest-report']);assert.equal(d.event.publishedAt,event.publishedAt);}
  finally{Object.assign(event,original);relatedEvents=null;}
 });
+
+test('public feed serves a dated last-good result during a storage outage and backs off repeated reads', async t => {
+ const first = await originalFetch(url);
+ assert.equal(first.status, 200);
+ const saved = await first.json();
+ assert.ok(saved.items.length > 0);
+ const now = Date.now();
+ t.mock.timers.enable({ apis: ['Date'], now: now + 5 * 60_000 + 1 });
+ fail = true;
+ try {
+   const fallback = await originalFetch(url);
+   const body = await fallback.json();
+   assert.equal(fallback.status, 200);
+   assert.match(fallback.headers.get('cache-control') || '', /no-store/);
+   assert.equal(body.refreshFailed, true);
+   assert.equal(body.checkedAt, saved.checkedAt);
+   assert.deepEqual(body.items, saved.items);
+   const before = calls.length;
+   await originalFetch(url);
+   assert.equal(calls.length, before, 'retry during the outage cooldown does not hit Supabase');
+ } finally { fail = false; }
+ t.mock.timers.setTime(now + 6 * 60_000 + 1);
+ const recovered = await (await originalFetch(url)).json();
+ assert.equal(recovered.refreshFailed, undefined);
+ assert.ok(Date.parse(recovered.checkedAt) > Date.parse(saved.checkedAt));
+});

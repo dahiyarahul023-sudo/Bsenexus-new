@@ -7,6 +7,7 @@ import { ADR_COMPANIES, readAdrSnapshot } from '../../src/shared/adr.js';
 
 test('ADR persistence uses only scoped immutable public session keys, bounded reads and no global bot settings', async () => {
   const calls: any[] = []; const records = new Map<string, any>();
+  let local: unknown = null; let unavailable = false;
   const client = { from(table: string) {
     calls.push(['table', table]); let writing: any[] | null = null;
     const query: any = {
@@ -17,6 +18,7 @@ test('ADR persistence uses only scoped immutable public session keys, bounded re
       upsert: (rows: any[], options: any) => { writing = rows; calls.push(['conflict', options.onConflict, options.ignoreDuplicates]); return query; },
       abortSignal: async (signal: AbortSignal) => {
         assert.ok(signal instanceof AbortSignal);
+        if (unavailable) return { data: null, error: { message: 'payment required' } };
         for (const row of writing || []) if (!records.has(row.key)) records.set(row.key, row);
         return { data: [...records.values()].sort((a, b) => b.key.localeCompare(a.key)), error: null };
       },
@@ -27,6 +29,7 @@ test('ADR persistence uses only scoped immutable public session keys, bounded re
   vm.runInNewContext(source, { exports, Date, AbortSignal, require(name: string) {
     if (name.endsWith('/supabase.js')) return { getSupabase: () => client, isSupabaseConfigured: () => true };
     if (name.endsWith('/adr.js')) return { readAdrSnapshot };
+    if (name.endsWith('/localStore.js')) return { readLocalJson: () => local, writeLocalJson: (_file: string, snapshot: unknown) => { local = snapshot; } };
     return {};
   } });
   const day = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
@@ -41,4 +44,9 @@ test('ADR persistence uses only scoped immutable public session keys, bounded re
   assert.ok(calls.some(call => call.join(':') === 'like:key:market:adr:v1:%'));
   assert.ok(calls.some(call => call.join(':') === 'limit:40'));
   assert.ok(calls.some(call => call.join(':') === 'conflict:key:true'));
+  unavailable = true;
+  await assert.rejects(exports.adrSnapshotStore.save({ checkedAt: Date.now(), items: [item] }));
+  const fallback = readAdrSnapshot(await exports.adrSnapshotStore.read())!;
+  assert.equal(fallback.items[0].close, 101);
+  assert.equal(fallback.refreshFailed, true);
 });

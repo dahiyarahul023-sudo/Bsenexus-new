@@ -44,9 +44,9 @@ async function readOutcomePage(batch: string[], since: number, after: string): P
       .or('data->>category.eq.RESULTS,data->>subject.ilike.*result*,data->>subject.ilike.*outcome*')
       .order('id', { ascending: true }).limit(500);
     if (after) query = query.gt('id', after);
-    const { data, error } = await query.abortSignal(AbortSignal.timeout(PAGE_TIMEOUT_MS));
+    const { data, error, status } = await query.abortSignal(AbortSignal.timeout(PAGE_TIMEOUT_MS));
     if (!error && Array.isArray(data)) return data;
-    if (attempt >= PAGE_ATTEMPTS) throw new Error('Calendar outcome storage unavailable');
+    if (status === 402 || attempt >= PAGE_ATTEMPTS) throw new Error('Calendar outcome storage unavailable');
   }
 }
 /** Durable public result evidence, independent of the bounded global news cache. */
