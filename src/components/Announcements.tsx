@@ -518,12 +518,17 @@ export function Announcements({
     const nextState = !internalIsRunning;
     setInternalIsRunning(nextState);
     try {
-      await customFetch('/api/toggle', {
+      const res = await customFetch('/api/toggle', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ isRunning: nextState })
       });
-    } catch {}
+      // A refused toggle (e.g. admin PIN elevation missing) must not leave a
+      // false "running" state on screen.
+      if (!res.ok) setInternalIsRunning(!nextState);
+    } catch {
+      setInternalIsRunning(!nextState);
+    }
   };
 
   const toggleCluster = (clusterId: string, e?: React.MouseEvent) => {
@@ -1273,8 +1278,8 @@ export function Announcements({
 
   return (
     <div className="space-y-2.5">
-      {/* 1. ALERT STATE: Loud Banner when Engine is Paused or Offline */}
-      {!effectiveIsRunning && (
+      {/* 1. ALERT STATE: alerts paused (ingestion always runs; isRunning gates alerts only). Admin-only: resuming needs the admin PIN. */}
+      {!effectiveIsRunning && isAdmin && (
         <div className="bg-amber-500/15 dark:bg-amber-950/60 border border-amber-400/60 dark:border-amber-700/70 text-amber-900 dark:text-amber-200 px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-3 shadow-xs animate-in fade-in slide-in-from-top-1 duration-200">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="relative flex h-2.5 w-2.5 shrink-0">
@@ -1283,10 +1288,10 @@ export function Announcements({
             </span>
             <div className="min-w-0">
               <span className="text-xs font-black tracking-tight block truncate">
-                ⚠️ Engine paused — BSE live ingestion is on standby
+                ⚠️ Alerts paused — Telegram &amp; push alerts are off
               </span>
               <span className="text-[10px] text-amber-700 dark:text-amber-300/80 hidden sm:block">
-                Poller is idle. Click resume to start receiving real-time corporate announcements.
+                Filings keep updating live. Click resume to turn alerts back on (admin PIN required).
               </span>
             </div>
           </div>
