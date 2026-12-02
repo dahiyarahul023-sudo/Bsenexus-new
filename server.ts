@@ -201,6 +201,8 @@ async function generateDynamicSitemap(): Promise<string> {
     { loc: "https://bsenexus.in/", lastmod: todayStr, changefreq: "hourly", priority: "1.0" },
     { loc: "https://bsenexus.in/announcements", lastmod: todayStr, changefreq: "always", priority: "0.9" },
     { loc: "https://bsenexus.in/results-calendar", lastmod: todayStr, changefreq: "daily", priority: "0.9" },
+    { loc: "https://bsenexus.in/impact-radar", lastmod: todayStr, changefreq: "hourly", priority: "0.8" },
+    { loc: "https://bsenexus.in/adr", lastmod: todayStr, changefreq: "daily", priority: "0.7" },
     { loc: "https://bsenexus.in/watchlist", lastmod: todayStr, changefreq: "daily", priority: "0.8" },
     { loc: "https://bsenexus.in/ai-docs", changefreq: "monthly", priority: "0.6" },
     { loc: "https://bsenexus.in/companies", lastmod: todayStr, changefreq: "weekly", priority: "0.8" },
@@ -6654,6 +6656,16 @@ const TAB_SEO_CONFIG: Record<string, TabSeoMeta> = {
     description: "Connect ChatGPT, Google Gemini, Claude, and Telegram bots directly to live BSE corporate disclosures, quarterly results, and board meetings with zero friction.",
     canonical: "https://bsenexus.in/plugin",
   },
+  "impact-radar": {
+    title: "Impact Radar — BSE Filings With Market Impact | Bsenexus",
+    description: "BSE corporate filings ranked by market impact: results, orders, fund raises and material events for 5,000+ Indian stocks, with AI summaries on Bsenexus.",
+    canonical: "https://bsenexus.in/impact-radar",
+  },
+  adr: {
+    title: "US ADRs — Overnight ADR Moves of Indian Stocks | Bsenexus",
+    description: "Overnight US ADR moves for Indian-listed issuers (Infosys, HDFC Bank, ICICI Bank, Wipro, Dr. Reddy's) with session dates and source attribution on Bsenexus.",
+    canonical: "https://bsenexus.in/adr",
+  },
 };
 
 const TAB_ALIASES: Record<string, string> = {
@@ -6859,6 +6871,8 @@ async function startServer() {
         if (routePath === '/announcements') tab = 'announcements';
         else if (routePath === '/live') tab = 'live';
         else if (routePath === '/results-calendar') tab = 'results-calendar';
+        else if (routePath === '/impact-radar') tab = 'impact-radar';
+        else if (routePath === '/adr') tab = 'adr';
         else if (routePath === '/watchlist' || routePath === '/watchlists') tab = 'watchlists';
         else if (routePath === '/companies') tab = 'companies';
         else if (routePath === '/about') tab = 'about';
@@ -7025,6 +7039,8 @@ async function startServer() {
         if (routePath === '/announcements') tabParam = 'announcements';
         else if (routePath === '/live') tabParam = 'live';
         else if (routePath === '/results-calendar') tabParam = 'results-calendar';
+        else if (routePath === '/impact-radar') tabParam = 'impact-radar';
+        else if (routePath === '/adr') tabParam = 'adr';
         else if (routePath === '/watchlist' || routePath === '/watchlists') tabParam = 'watchlists';
         else if (routePath === '/companies') tabParam = 'companies';
         else if (routePath === '/about') tabParam = 'about';
