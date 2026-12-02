@@ -4,7 +4,8 @@ import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 
 import { PageSkeleton } from './components/ui/PageSkeleton';
 import { useScreenTransition } from './hooks/useScreenTransition';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { IntelModalProvider } from './context/IntelModalContext';
+import { IntelModalProvider, useIntelModal } from './context/IntelModalContext';
+import { useFeedDensity } from './hooks/useFeedDensity';
 import { NoteEditorProvider, useNoteEditor } from './context/NoteEditorContext';
 import { ToastProvider, useToast } from './context/ToastContext';
 import { customFetch } from './api';
@@ -74,6 +75,8 @@ const AdminDiagnostics = lazyWithRetry(() => import('./components/AdminDiagnosti
 const LogsTab = lazyWithRetry(() => import('./components/LogsTab').then(m => ({ default: m.LogsTab })));
 const SettingsTab = lazyWithRetry(() => import('./components/SettingsTab').then(m => ({ default: m.SettingsTab })));
 const SeoStudio = lazyWithRetry(() => import('./components/seo/SeoStudio').then(m => ({ default: m.SeoStudio })));
+const ImpactRadar = lazyWithRetry(() => import('./components/ImpactRadar').then(m => ({ default: m.ImpactRadar })));
+const OvernightAdr = lazyWithRetry(() => import('./components/adr/OvernightAdr').then(m => ({ default: m.OvernightAdr })));
 
 // Minimal route-level suspense fallback: matches the app's existing loading
 // language; visible only while a tab's chunk loads on first visit.
@@ -208,6 +211,8 @@ function getAppPathRoute(): 'home' | 'pricing' | 'guides' | 'companies' | 'about
     path.startsWith('/results/') ||
     path === '/settings' ||
     path === '/live' ||
+    path === '/impact-radar' ||
+    path === '/adr' ||
     path.startsWith('/results-calendar') ||
     path.startsWith('/watchlist') ||
     path.startsWith('/watchlists') ||
@@ -389,6 +394,8 @@ function AppContent() {
         if (pathname === '/live') return 'dashboard';
         if (pathname === '/settings') return 'settings';
         if (pathname === '/results-calendar') return 'results-calendar';
+        if (pathname === '/impact-radar') return 'impact-radar';
+        if (pathname === '/adr') return 'adr';
         if (pathname === '/watchlist' || pathname === '/watchlists') return 'watchlists';
 
         const params = new URLSearchParams(window.location.search);
@@ -472,6 +479,8 @@ function AppContent() {
     isPaidProActive, updateNotificationPreferences, openCheckout
   } = useAuth();
   const { showToast } = useToast();
+  const { openIntelModal } = useIntelModal();
+  const [feedDensity] = useFeedDensity();
   const watchlistsRequest = useRef<AbortController | null>(null);
   const watchlistAccount = user?.uid || profile?.uid || 'guest';
   const watchlistOwner = useRef(watchlistAccount); watchlistOwner.current = watchlistAccount;
@@ -585,6 +594,12 @@ function AppContent() {
         case 'results-calendar':
           targetPath = '/results-calendar';
           break;
+        case 'impact-radar':
+          targetPath = '/impact-radar';
+          break;
+        case 'adr':
+          targetPath = '/adr';
+          break;
         case 'news':
           targetPath = '/?tab=news';
           break;
@@ -615,6 +630,10 @@ function AppContent() {
         setActiveTab('dashboard');
       } else if (pathname === '/results-calendar') {
         setActiveTab('results-calendar');
+      } else if (pathname === '/impact-radar') {
+        setActiveTab('impact-radar');
+      } else if (pathname === '/adr') {
+        setActiveTab('adr');
       } else if (pathname === '/watchlist' || pathname === '/watchlists') {
         setActiveTab('watchlists');
       } else if (pathname === '/settings') {
@@ -677,7 +696,7 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
-    if (currentRoute === 'home') document.title = activeTab === 'dashboard' ? 'Live BSE Filings | Bsenexus' : 'Bsenexus — Stock Market Intelligence';
+    if (currentRoute === 'home') document.title = activeTab === 'dashboard' ? 'Live BSE Filings | Bsenexus' : activeTab === 'impact-radar' ? 'Impact Radar | Bsenexus' : activeTab === 'adr' ? 'US ADRs | Bsenexus' : 'Bsenexus — Stock Market Intelligence';
   }, [currentRoute, activeTab]);
 
   // Synchronize browser address bar with activeTab navigation without reloading
@@ -753,6 +772,14 @@ function AppContent() {
         }
         if (pathname === '/results-calendar') {
           setActiveTab('results-calendar');
+          return;
+        }
+        if (pathname === '/impact-radar') {
+          setActiveTab('impact-radar');
+          return;
+        }
+        if (pathname === '/adr') {
+          setActiveTab('adr');
           return;
         }
         if (pathname === '/watchlist' || pathname === '/watchlists') {
@@ -990,10 +1017,28 @@ function AppContent() {
   };
 
   const handleToggle = async () => {
-    await customFetch('/api/toggle', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ isRunning: !settings.isRunning })
-    });
+    try {
+      const res = await customFetch('/api/toggle', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isRunning: !settings.isRunning })
+      });
+      if (!res.ok) {
+        // The server guards this with admin + PIN elevation; surface its reason
+        // instead of silently leaving the banner in place.
+        const data = await res.json().catch(() => null);
+        showToast({
+          title: 'Alerts could not be changed',
+          message: typeof data?.error === 'string' && data.error ? data.error : 'The server refused the change. Verify the Admin PIN and try again.',
+          type: 'warning',
+        });
+      }
+    } catch {
+      showToast({
+        title: 'Alerts could not be changed',
+        message: 'Network error while contacting the server. Try again.',
+        type: 'warning',
+      });
+    }
     fetchSettings();
   };
 
@@ -1310,6 +1355,38 @@ function AppContent() {
                 user={user}
                 onOpenWatchlists={() => handleTabChange('watchlists')}
                 onOpenSettings={() => handleTabChange('settings')}
+              />
+            </Suspense>
+            </TabErrorBoundary>
+          </div>
+        )}
+        {(visitedTabs.has('impact-radar') || activeTab === 'impact-radar') && (
+          <div data-screen-page="impact-radar" hidden={tabMotion.displayedKey !== 'impact-radar'}>
+            <TabErrorBoundary label="impact-radar">
+            <Suspense fallback={<TabFallback />}>
+              <ImpactRadar
+                active={activeTab === 'impact-radar'}
+                identity={watchlistAccount}
+                onNavigate={(tab) => handleTabChange(tab)}
+                density={feedDensity}
+                watched={[]}
+                watchlistStatus="ready"
+              />
+            </Suspense>
+            </TabErrorBoundary>
+          </div>
+        )}
+        {(visitedTabs.has('adr') || activeTab === 'adr') && (
+          <div data-screen-page="adr" hidden={tabMotion.displayedKey !== 'adr'}>
+            <TabErrorBoundary label="adr">
+            <Suspense fallback={<TabFallback />}>
+              <OvernightAdr
+                active={activeTab === 'adr'}
+                watched={[]}
+                onOpenCompany={(company) => openIntelModal({ scripCode: company.scripCode, symbol: company.symbol, companyName: company.name })}
+                onOpenStory={() => handleTabChange('home')}
+                density={feedDensity}
+                watchlistOnly={false}
               />
             </Suspense>
             </TabErrorBoundary>
