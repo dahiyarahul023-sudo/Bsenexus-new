@@ -6,6 +6,7 @@ export const SPA_PATHS = [
   "/", "/announcements", "/live", "/results-calendar", "/watchlist",
   "/watchlists", "/companies", "/about", "/contact", "/disclaimer",
   "/activate-gift", "/privacy-policy", "/terms", "/plugin", "/ai-plugin", "/settings",
+  "/impact-radar", "/adr",
 ];
 export function normalizeSpaPath(path: string): string {
   return path.toLowerCase().replace(/\/+$/, "") || "/";
