@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceDigest": "7c829858b586a10bb766e09d9971cbc90f5fdedcb5be858132242aa67848e87b",
+  "sourceDigest": "4444e4ec1af683542dcb7685c6c3e36cbdb42f5e2d1ad40583f6e5ba36b4daca",
   "limitations": [
     "Static call sites and reviewed domain membership, not a complete runtime graph.",
     "Mount middleware, computed references, SQL effects, external systems and production state require manual verification.",
@@ -5484,7 +5484,7 @@
     },
     {
       "path": "src/version.ts",
-      "sha256": "43e6e7155e4cd2a43b6534ccbdc1ae29725bc410e8a6d041582d382782144d03",
+      "sha256": "763b2a14e377bf8b84667a66f69f19179839f1da83655a9ae696d3b2cdba8fae",
       "importedBy": [
         "src/components/Layout.tsx",
         "src/components/SettingsTab.tsx",
