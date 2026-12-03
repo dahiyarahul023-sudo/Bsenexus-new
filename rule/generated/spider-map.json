@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceDigest": "d2ee170a1b78d5d2336f81c4ec6f2c003b06de8c2f4b093192018c69689ae4de",
+  "sourceDigest": "2b36ab80ad9503c0afeb512a6b98f272db4a50007502895416ac4acc35cd3108",
   "limitations": [
     "Static call sites and reviewed domain membership, not a complete runtime graph.",
     "Mount middleware, computed references, SQL effects, external systems and production state require manual verification.",
@@ -2070,7 +2070,7 @@
     },
     {
       "path": "server/tests/impactRadar.test.ts",
-      "sha256": "a1bd132cc1a6f665e477eb38eb11cd7941711fcb94ef2feb8a4183b4de09b1f8",
+      "sha256": "3c7f54b478c6e81fce03c54298617d1fbe906d416253703033cba840832c90c7",
       "importedBy": []
     },
     {
@@ -5098,7 +5098,7 @@
     },
     {
       "path": "src/utils/impactRadarFeed.ts",
-      "sha256": "c4a02dd2424995f989b3158aeb1990f3f165f176df627101c261aeae8cf01d5c",
+      "sha256": "3b866fa7e78f96efd25ed536110c8fc934209566dd27c9668171083d44218e53",
       "importedBy": [
         "server/tests/brandRefreshInbox.test.ts",
         "server/tests/impactRadar.test.ts",
@@ -5383,7 +5383,7 @@
     },
     {
       "path": "src/version.ts",
-      "sha256": "43e6e7155e4cd2a43b6534ccbdc1ae29725bc410e8a6d041582d382782144d03",
+      "sha256": "763b2a14e377bf8b84667a66f69f19179839f1da83655a9ae696d3b2cdba8fae",
       "importedBy": [
         "src/components/Layout.tsx",
         "src/components/SettingsTab.tsx",
