@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceDigest": "70b389cf45ba4090c371fe77d86f70a595abf8bfe98f3c022813da8fa15e0a99",
+  "sourceDigest": "c1d6318902541b403abcfbd5917171587eb1536b710c18a02478da855b2516d5",
   "limitations": [
     "Static call sites and reviewed domain membership, not a complete runtime graph.",
     "Mount middleware, computed references, SQL effects, external systems and production state require manual verification.",
@@ -40,12 +40,12 @@
     },
     {
       "path": "package-lock.json",
-      "sha256": "00d8e2fa9446d65cf7a43c9b979872f5d79e9707f30b297263988a6632c183e0",
+      "sha256": "071dd902172e7ab8f8826f35e8f6a663cf97b114eceaf5ec43c58471b638e473",
       "importedBy": []
     },
     {
       "path": "package.json",
-      "sha256": "b0cdf7ecb10da9869fda9b46f46533e9a10f3a01d0732e7bb119f0af1beb1c45",
+      "sha256": "32e791811131a3531c26dd2c6588205a06b501842f8bff0f85279e791532166d",
       "importedBy": []
     },
     {
@@ -5479,7 +5479,7 @@
     },
     {
       "path": "src/version.ts",
-      "sha256": "43e6e7155e4cd2a43b6534ccbdc1ae29725bc410e8a6d041582d382782144d03",
+      "sha256": "763b2a14e377bf8b84667a66f69f19179839f1da83655a9ae696d3b2cdba8fae",
       "importedBy": [
         "src/components/Layout.tsx",
         "src/components/SettingsTab.tsx",
