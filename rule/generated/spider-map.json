@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceDigest": "12394c232aff1b5991b5a69838addceeb1c4b2c287b9216627ff5059d0b23cc9",
+  "sourceDigest": "d2ee170a1b78d5d2336f81c4ec6f2c003b06de8c2f4b093192018c69689ae4de",
   "limitations": [
     "Static call sites and reviewed domain membership, not a complete runtime graph.",
     "Mount middleware, computed references, SQL effects, external systems and production state require manual verification.",
@@ -413,7 +413,7 @@
     },
     {
       "path": "server/api/adr.ts",
-      "sha256": "e8eabb3f3ebf1d8d3dc9c9e83f0bda1a6670f6162bd96cbdfd795808ac67e43c",
+      "sha256": "37e3276aea88691ba7dfdd7a1bb505ebea65bd4da082ac867bcf842d0babc039",
       "importedBy": [
         "server/api/routes.ts",
         "server/tests/adrInbox.test.ts"
@@ -1120,7 +1120,7 @@
     },
     {
       "path": "server/services/adrService.ts",
-      "sha256": "16c5ecf93b54f1583c087d5e4cf1b809082163e7922815c8ec8c0fa01f24c6ff",
+      "sha256": "8cd241996ed6be6218c73e5c9cc4dc06e49af602cdbb906e837687560b780ce8",
       "importedBy": [
         "server/api/routes.ts",
         "server/services/adrRuntime.ts",
@@ -1324,7 +1324,7 @@
     },
     {
       "path": "server/services/historicalFilings.ts",
-      "sha256": "c21f2b199a0dc2ffc78d6660aa233e86ce0ecfded8d3fd80cb5d9de29afc1b4b",
+      "sha256": "564b84c5fca805b0bb32d22e97d194a4076c5074cb29bb818e35f265b01ae8be",
       "importedBy": [
         "server/api/routes.ts",
         "server/services/resultHistoryRead.ts",
@@ -1680,12 +1680,12 @@
     },
     {
       "path": "server/tests/adr.test.ts",
-      "sha256": "139b868eb110888d80c281314206aa207f11f2b9654e4fbea5f41199473a3862",
+      "sha256": "f9995330d5f3922a84a32e8113fd5e517c5a350f6554c37c849d447c9cc54552",
       "importedBy": []
     },
     {
       "path": "server/tests/adrInbox.test.ts",
-      "sha256": "6c4f63fe9241f4b10bbc3d785bc3ded9fa00765c668875a2ea2574f7466e5421",
+      "sha256": "6a6ca741ec60ea75b260083abceaa3a3b9910b60d7caf5be7e1078eb4c0a9807",
       "importedBy": []
     },
     {
@@ -1935,7 +1935,7 @@
     },
     {
       "path": "server/tests/companyFilingHistory.test.ts",
-      "sha256": "5795c390a3875b4ff45ba8d01503904ba9b1b0bc4f4dbb81e693a73db33ecd29",
+      "sha256": "341344e784177dbadb92a0dc6de1c7f3ce5818f15447a329999a6aea0a924782",
       "importedBy": []
     },
     {
@@ -2070,7 +2070,7 @@
     },
     {
       "path": "server/tests/impactRadar.test.ts",
-      "sha256": "36dbd50d29d58d299715bae97f615956d8ceba656028472d73046ffbcaa0c0ea",
+      "sha256": "a1bd132cc1a6f665e477eb38eb11cd7941711fcb94ef2feb8a4183b4de09b1f8",
       "importedBy": []
     },
     {
@@ -2080,7 +2080,7 @@
     },
     {
       "path": "server/tests/impactRadarRender.test.ts",
-      "sha256": "be7cc3dec5e0cef5fe9547bbdf81ab67b1c9144ef883e53e1271800d7f0893b9",
+      "sha256": "767d365b8ab8e46808fc783c18bba131ce53d1e41568d43d9a807e69d86ff262",
       "importedBy": []
     },
     {
@@ -3056,7 +3056,7 @@
     },
     {
       "path": "src/components/ImpactRadar.tsx",
-      "sha256": "8b1129a1f25c18f195c94b9f1362eda4362ee106bb7eaf7f3f53da861d0598de",
+      "sha256": "860307aa543f63406c74bb3d295d084bd4acf53346587b681be0eae90c970161",
       "importedBy": [
         "src/App.tsx",
         "src/components/HomeForYou.tsx"
@@ -3311,7 +3311,7 @@
     },
     {
       "path": "src/components/adr/OvernightAdr.tsx",
-      "sha256": "3e46823d638b9024cab0be586bbca649c820fda0cb84f284daaca6be6e99a09b",
+      "sha256": "bf98a8a9f7d9083c286011c544c947f563929d7edefdced017e0595e27c3436e",
       "importedBy": [
         "server/tests/adr.test.ts",
         "src/App.tsx",
@@ -4458,7 +4458,7 @@
     },
     {
       "path": "src/services/adrClient.ts",
-      "sha256": "c6c2a21d2b13f01b09eed2e61b3da364732c45ccd531a76e9acd9a4762aa5078",
+      "sha256": "e717c893ae5dbc10cb15b7839d7339071c0ced4b9d92fa3028053b36735d5eda",
       "importedBy": [
         "server/tests/adr.test.ts",
         "src/components/adr/OvernightAdr.tsx"
@@ -5098,7 +5098,7 @@
     },
     {
       "path": "src/utils/impactRadarFeed.ts",
-      "sha256": "625f4f3835c53b84cf6d2f6a23edc1d63b512f6856bb8072f54afe8e84c164e1",
+      "sha256": "c4a02dd2424995f989b3158aeb1990f3f165f176df627101c261aeae8cf01d5c",
       "importedBy": [
         "server/tests/brandRefreshInbox.test.ts",
         "server/tests/impactRadar.test.ts",
@@ -8168,7 +8168,7 @@
       "source": "server/services/historicalFilings.ts",
       "target": "server/services/resultsCalendarService.ts",
       "kind": "dynamic",
-      "line": 137
+      "line": 145
     },
     {
       "source": "server/services/impactRadarService.ts",
@@ -15872,7 +15872,7 @@
       "source": "src/services/adrClient.ts",
       "target": "src/api.ts",
       "kind": "dynamic",
-      "line": 36
+      "line": 41
     },
     {
       "source": "src/shared/filingPresentation.ts",
@@ -21182,7 +21182,7 @@
     },
     {
       "file": "server/services/adrService.ts",
-      "line": 94,
+      "line": 118,
       "function": "fetch",
       "target": "url"
     },
@@ -21332,13 +21332,25 @@
     },
     {
       "file": "server/tests/adrInbox.test.ts",
-      "line": 68,
+      "line": 69,
       "function": "fetch",
       "target": "url"
     },
     {
       "file": "server/tests/adrInbox.test.ts",
-      "line": 69,
+      "line": 71,
+      "function": "fetch",
+      "target": "url"
+    },
+    {
+      "file": "server/tests/adrInbox.test.ts",
+      "line": 73,
+      "function": "fetch",
+      "target": "url"
+    },
+    {
+      "file": "server/tests/adrInbox.test.ts",
+      "line": 74,
       "function": "fetch",
       "target": "url"
     },
@@ -22790,7 +22802,7 @@
     },
     {
       "file": "src/services/adrClient.ts",
-      "line": 37,
+      "line": 42,
       "function": "customFetch",
       "target": "'/api/market/adr'"
     },
@@ -24622,7 +24634,7 @@
     },
     {
       "file": "src/components/ImpactRadar.tsx",
-      "line": 175,
+      "line": 177,
       "function": "Array.from",
       "key": "{ length: count }"
     },
@@ -25276,13 +25288,13 @@
     },
     {
       "file": "src/services/adrClient.ts",
-      "line": 41,
+      "line": 46,
       "function": "localStorage.getItem",
       "key": "'bse:adr:snapshot:v1'"
     },
     {
       "file": "src/services/adrClient.ts",
-      "line": 42,
+      "line": 47,
       "function": "localStorage.setItem",
       "key": "'bse:adr:snapshot:v1'"
     },

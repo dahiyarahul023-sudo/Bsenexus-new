@@ -157,6 +157,8 @@ export function ImpactRadar({ active, identity, onNavigate, density, watched = [
   const preview = groupRadarCompanies([...state.items].sort((a,b)=>Number(matchesReactionView(b,state.research,'morning',now))-Number(matchesReactionView(a,state.research,'morning',now))).filter(e => e.status !== 'closed' && ((scope==='all' && !watchlistOnly) || (watchlistStatus==='ready' && e.companies.some(c=>watchedSet.has(c.symbol)||watchedSet.has(c.scripCode)))))).slice(0,2);
   const sourceOverdue = state.sourceStale || (state.sourceCheckedAt !== null && now - state.sourceCheckedAt > 5 * 60_000);
   const stale = !!state.error || state.sourceUnavailable || sourceOverdue;
+  const sourceIncomplete = stale || state.sourcePending || state.newsUnavailable;
+  const savedMessage = state.items.length ? ' Saved events remain available.' : '';
   const close = () => { setOpened(false); setSelected(null); };
   const signIn = () => { close(); setIsAuthModalOpen(true); };
   const track = (event: RadarEvent) => { if (identity === 'guest') signIn(); else void feed.toggle(event.id); };
@@ -174,8 +176,8 @@ export function ImpactRadar({ active, identity, onNavigate, density, watched = [
   })}</div>;
   const skeleton = (count: number) => <div className="impact-radar-grid" role="status"><span className="sr-only">Loading Impact Radar…</span>{Array.from({ length: count }, (_, i) => <div key={i} className="impact-radar-card impact-radar-skeleton" aria-hidden="true"><span /><span /><span /><span /></div>)}</div>;
   const feedback = <>
-    {(state.error || state.sourceUnavailable) && <div className="impact-radar-status" role="status">{state.error || 'Some sources could not be refreshed. Saved events remain available.'} <button type="button" onClick={refresh}>Retry</button></div>}
-    {sourceOverdue && !state.sourceUnavailable && <div className="impact-radar-status" role="status">No source scan recorded in the last 5 minutes{state.sourceCheckedAt ? ` · last scan ${time(state.sourceCheckedAt)}` : ''}. Saved events remain available. Refresh reads the latest saved scan status.</div>}
+    {(state.error || state.sourceUnavailable) && <div className="impact-radar-status" role="status">{state.error || 'Some sources could not be refreshed.' + savedMessage} <button type="button" onClick={refresh}>Retry</button></div>}
+    {sourceOverdue && !state.sourceUnavailable && <div className="impact-radar-status" role="status">No source scan recorded in the last 5 minutes{state.sourceCheckedAt ? ` · last scan ${time(state.sourceCheckedAt)}` : ''}.{savedMessage} Refresh reads the latest saved scan status.</div>}
     {state.newsUnavailable && !state.sourceUnavailable && !sourceOverdue && <p className="impact-radar-muted">News sources are recovering. Filing scans are available.</p>}
     {state.followingError && <div className="impact-radar-status" role="status">Your tracking list could not be checked. Refresh to retry.</div>}
     {state.actionError && <div className="impact-radar-status" role="alert">{state.actionError}</div>}
@@ -188,7 +190,7 @@ export function ImpactRadar({ active, identity, onNavigate, density, watched = [
     <div className="impact-radar-heading"><div className="impact-radar-brand"><span className="impact-radar-mark" data-timing={markTone}><Radar size={23} aria-hidden="true" /></span><div><h2 id="impact-radar-title">Impact Radar</h2><p>Know the event. Follow the developments.</p></div></div>
       <div className="impact-radar-heading-actions"><ActionButton type="button" variant="ghost" size="sm" aria-haspopup="dialog" onClick={() => { setSelected(null); setOpened(true); }}>See more<ArrowRight size={14} aria-hidden="true" /></ActionButton>{refreshButton}</div></div>
     {scopeControls}{check}{feedback}
-    {scope==='watchlist' && watchlistStatus!=='ready' ? <p className="impact-radar-status" role="status">{watchlistStatus==='loading'?'Checking your watchlist…':'Your watchlist could not be checked.'}{watchlistStatus==='error' && onRefreshWatchlist && <button type="button" onClick={onRefreshWatchlist}>Retry watchlist</button>}</p> : initial ? skeleton(2) : preview.length ? cards(preview) : state.error ? null : <p className="impact-radar-status">No sourced events available yet. Open Radar to browse periods and your watchlist.</p>}
+    {scope==='watchlist' && watchlistStatus!=='ready' ? <p className="impact-radar-status" role="status">{watchlistStatus==='loading'?'Checking your watchlist…':'Your watchlist could not be checked.'}{watchlistStatus==='error' && onRefreshWatchlist && <button type="button" onClick={onRefreshWatchlist}>Retry watchlist</button>}</p> : initial ? skeleton(2) : preview.length ? cards(preview) : sourceIncomplete ? null : <p className="impact-radar-status">No sourced events available yet. Open Radar to browse periods and your watchlist.</p>}
     <p className="impact-radar-note"><Clock3 size={13} aria-hidden="true" /><span>{RADAR_NOTICE}</span></p>
     {opened && <RadarWindow onClose={close} onBack={selected ? back : undefined} detailKey={selected?.id || null}>
       {selected ? <RadarDetail research={state.research} key={selected.id} event={state.items.find(e => e.id === selected.id) || selected} now={now} onRelated={setSelected} onRefreshKey={state.checkedAt} tracked={tracked.has(selected.id)} saving={state.saving.includes(selected.id)} disabled={identity !== 'guest' && !state.followingReady} onTrack={() => track(selected)} /> : <>
@@ -203,7 +205,7 @@ export function ImpactRadar({ active, identity, onNavigate, density, watched = [
         {identity === 'guest' && (scope === 'watchlist' || filter === 'tracking') ? <div className="impact-radar-empty"><h3>Your personal radar</h3><p>Sign in to see watchlist companies or followed events.</p><ActionButton type="button" size="sm" variant="secondary" onClick={signIn}>Sign in</ActionButton></div>
           : scope === 'watchlist' && watchlistStatus !== 'ready' ? <p className="impact-radar-status" role="status">{watchlistStatus === 'loading' ? 'Checking your watchlist…' : 'Your watchlist could not be checked.'}{watchlistStatus === 'error' && onRefreshWatchlist && <button type="button" onClick={onRefreshWatchlist}>Retry watchlist</button>}</p>
           : initial ? skeleton(3) : groups.length ? <>{cards(groups.slice(0, limit))}{groups.length > limit && <button type="button" className="impact-radar-more" onClick={() => setLimit(v => v + 12)}>Show more companies <ArrowRight size={14} aria-hidden="true" /></button>}<p className="impact-radar-muted">Showing {Math.min(limit, groups.length)} of {groups.length} companies · {items.length} reports. Open a company’s reports to read each development.</p></>
-          : state.error && !state.items.length ? null
+          : sourceIncomplete ? state.items.length > 0 && <p className="impact-radar-muted">No saved events match this view. A fresh source check is still needed.</p>
           : <div className="impact-radar-empty"><Radar size={28} aria-hidden="true" /><h3>No events in this view</h3><p>{scope === 'watchlist' ? 'No sourced events match your watchlist and current filters.' : filter === 'tracking' ? 'Track an event to keep following its developments.' : 'Try another period or category. Missing dates are never invented.'}</p>{scope === 'watchlist' && <ActionButton type="button" size="sm" variant="ghost" onClick={() => { close(); onNavigate('watchlists'); }}>Manage watchlist</ActionButton>}</div>}
         <p className="impact-radar-note">{RADAR_NOTICE}</p>
       </>}

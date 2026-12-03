@@ -25,15 +25,13 @@ function fixture(fetchOrigin = () => response()) {
   };
 }
 
-test('shares public feed responses with a six-second edge TTL and preserves feed-delay headers', async () => {
-  const f = fixture(() => response(200, { 'X-BSE-Feed-Stale': 'true', 'X-BSE-Feed-Updated-At': '123' }));
+test('shares healthy public feed responses with the unchanged six-second edge TTL', async () => {
+  const f = fixture();
   await f.request();
   const cached = await f.request();
   assert.equal(f.calls(), 1);
   assert.equal(f.stored()[0].headers.get('cache-control'), 'public, max-age=6, must-revalidate');
   assert.equal(cached.headers.get('cache-control'), 'public, max-age=0, must-revalidate');
-  assert.equal(cached.headers.get('x-bse-feed-stale'), 'true');
-  assert.equal(cached.headers.get('x-bse-feed-updated-at'), '123');
   assert.equal(await cached.text(), '[]');
 });
 
@@ -59,5 +57,24 @@ test('never caches upstream failures or responses carrying private data', async 
     await f.request();
     await f.request();
     assert.equal(f.calls(), 2);
+  }
+});
+
+test('never stores a known delayed filing snapshot and allows the next request to recover', async () => {
+  for (const state of ['x-bse-feed-stale', 'x-bse-source-blocked']) {
+    let healthy = false;
+    const f = fixture(() => healthy ? response() : response(200, {
+      [state]: 'true', 'x-bse-feed-updated-at': '123'
+    }));
+    const delayed = await f.request();
+    assert.equal(delayed.headers.get('cache-control'), 'no-store');
+    assert.equal(delayed.headers.get(state), 'true');
+    assert.equal(delayed.headers.get('x-bse-feed-updated-at'), '123');
+    assert.equal(f.stored().length, 0);
+    healthy = true;
+    const recovered = await f.request();
+    assert.equal(recovered.headers.get(state), null);
+    assert.equal(f.calls(), 2);
+    assert.equal(f.stored().length, 1);
   }
 });

@@ -12,10 +12,10 @@ function useAdrSnapshot(active: boolean) {
   const [loading, setLoading] = useState(!snapshot);
   const [error, setError] = useState('');
   const epoch = useRef(0);
-  const retry = async () => {
+  const retry = async (force = false) => {
     const version = ++epoch.current;
     setLoading(true);
-    try { const data = await adrClient.load(); if (version === epoch.current) { setSnapshot(data); setError(''); } }
+    try { const data = await adrClient.load(force); if (version === epoch.current) { setSnapshot(data); setError(''); } }
     catch (failure) { if (version === epoch.current) setError(failure instanceof Error ? failure.message : 'Could not check ADR quotes.'); }
     finally { if (version === epoch.current) setLoading(false); }
   };
@@ -28,7 +28,8 @@ function useAdrSnapshot(active: boolean) {
     window.addEventListener('bse_nav_tab_refresh', refresh);
     return () => { epoch.current++; clearInterval(timer); document.removeEventListener('visibilitychange', refresh); window.removeEventListener('bse_nav_tab_refresh', refresh); };
   }, [active]);
-  return { snapshot, loading, error, retry };
+  const degraded = Boolean(snapshot && (snapshot.refreshFailed || snapshot.status === 'partial' || Date.now() - snapshot.checkedAt > 10 * 60000));
+  return { snapshot, loading, error, degraded, retry };
 }
 const companyOf = (quote: AdrQuote): StoryCompany => ({ symbol: quote.symbol, scripCode: quote.scripCode, name: quote.name });
 
@@ -78,16 +79,16 @@ export function OvernightAdr({ active = true, watched, onOpenCompany, onOpenStor
   return <div className="adr-owner">
     {state.snapshot ? <OvernightAdrView watchlistOnly={watchlistOnly} snapshot={state.snapshot} density={density} watched={watched} onOpenCompany={onOpenCompany} onOpenStory={watchlistOnly ? undefined : onOpenStory} />
       : <section className={`adr-panel ${heliosCard}`} aria-label="Overnight ADR"><h2 className="adr-loading-title">Overnight ADR</h2>{state.loading ? <div className="adr-skeleton" role="status" aria-label="Loading ADR quotes"><span /><span /><span /></div> : <p className="adr-status">ADR quotes are unavailable.</p>}</section>}
-    {state.error && <div className="adr-recovery" role="status"><span>{state.error}</span><ActionButton size="sm" variant="ghost" disabled={state.loading} onClick={() => void state.retry()}><RefreshCw size={12} /> Retry</ActionButton></div>}
+    {(state.error || state.degraded) && <div className="adr-recovery" role="status">{state.error && <span>{state.error}</span>}<ActionButton size="sm" variant="ghost" disabled={state.loading} onClick={() => void state.retry(true)}><RefreshCw size={12} /> Retry ADR quotes</ActionButton></div>}
   </div>;
 }
 function CompanyAdrContent({ symbol }: { symbol: string }) {
-  const { snapshot, error, loading, retry } = useAdrSnapshot(true);
+  const { snapshot, error, loading, degraded, retry } = useAdrSnapshot(true);
   const item = snapshot?.items.find(item => item.symbol === symbol);
   return <section className="adr-company-strip" aria-label="US ADR session">
     {item ? <><div><strong>{item.adrSymbol} ADR <span className="adr-value" data-direction={item.changePercent < 0 ? 'down' : 'up'}>{adrPercent(item.changePercent)}</span></strong><p>${item.close.toFixed(2)} · {adrSessionLabel(item.sessionDate)} US close · USD</p></div><a href={item.sourceUrl} target="_blank" rel="noopener noreferrer">Yahoo Finance <ExternalLink size={12} /></a></>
       : <p role="status">{loading ? 'Checking US ADR session…' : 'US ADR quote unavailable.'}</p>}
-    {error && <button type="button" onClick={() => void retry()} disabled={loading}>Retry ADR quote</button>}
+    {(error || degraded) && <button type="button" onClick={() => void retry(true)} disabled={loading}>Retry ADR quote</button>}
     {item && (!adrIsRecent(item) || snapshot?.refreshFailed || snapshot && Date.now() - snapshot.checkedAt > 10 * 60000) && <small>Saved session; latest quote unconfirmed.</small>}
   </section>;
 }

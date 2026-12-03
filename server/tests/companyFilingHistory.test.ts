@@ -74,6 +74,58 @@ test('archive imports all pages, dedupes boundary rows, excludes other companies
   },save:async(items:any)=>{saved.push(...items);return {total:items.length,inserted:items.length,updated:0,skipped:0};},confirm:async(ids)=>{assert.equal(processed,confirmed.length);confirmed.push(ids);}});
   assert.deepEqual(saved.map(row=>row.newsId),['one','two']); assert.equal(processed,2); assert.equal(confirmed.length,2);
 });
+test('archive rejects an early empty page when overlap has not satisfied the reported count, preserving confirmed rows', async () => {
+  const saved: string[] = [];
+  let processed = 0;
+  const row = (id: string) => ({NEWSID:id,SCRIP_CD:'532424',News_submission_dt:'2026-01-01T10:00:00Z'});
+  await assert.rejects(importHistoricalFilings('532424',1,count=>{processed+=count;}, {
+    now:()=>now,pause:async()=>{},existing:async()=>[],
+    request:async(url:any)=>{
+      const page = Number(new URL(url).searchParams.get('pageno'));
+      return Response.json({Table:page===1?[row('one'),row('two')]:page===2?[row('two'),row('three')]:[],Table1:[{ROWCNT:4}]});
+    },
+    save:async(items)=>({total:items.length,inserted:items.length,updated:0,skipped:0}),
+    confirm:async(ids)=>{saved.push(...ids);},
+  }),/ended before the reported filing count/);
+  assert.deepEqual(saved,['one','two','three']);
+  assert.equal(processed,3);
+});
+
+test('archive does not count another security toward the advertised total', async () => {
+  const confirmed: string[] = [];
+  let calls = 0;
+  const row = (id: string, code: string) => ({NEWSID:id,SCRIP_CD:code,News_submission_dt:'2026-01-01T10:00:00Z'});
+  await assert.rejects(importHistoricalFilings('532424',1,()=>{}, {
+    now:()=>now,pause:async()=>{},existing:async()=>[],
+    request:async()=>Response.json({Table:++calls===1?[row('right','532424'),row('wrong','500325')]:[],Table1:[{ROWCNT:2}]}),
+    save:async items=>({total:items.length,inserted:items.length,updated:0,skipped:0}),confirm:async ids=>{confirmed.push(...ids);},
+  }),/ended before the reported filing count/);
+  assert.deepEqual(confirmed,['right']);
+  assert.equal(calls,2);
+});
+
+test('archive rejects an exact-security row without a usable filing ID rather than claiming coverage', async () => {
+  await assert.rejects(importHistoricalFilings('532424',1,()=>{}, {
+    now:()=>now,pause:async()=>{},existing:async()=>[],
+    request:async()=>Response.json({Table:[{NEWSID:' ',SCRIP_CD:'532424',News_submission_dt:'2026-01-01T10:00:00Z'}]}),
+    save:async()=>{throw new Error('must not save');},confirm:async()=>{},
+  }),/filing ID could not be verified/);
+});
+
+test('archive rejects nonconsecutive repeated pages, even with reordered filing rows', async () => {
+  let calls = 0;
+  const row = (id: string) => ({NEWSID:id,SCRIP_CD:'532424',News_submission_dt:'2026-01-01T10:00:00Z'});
+  await assert.rejects(importHistoricalFilings('532424',1,()=>{}, {
+    now:()=>now,pause:async()=>{},existing:async()=>[],
+    request:async()=>{
+      calls++;
+      return Response.json({Table:calls===1?[row('one'),row('two')]:calls===2?[row('three')]:[row('two'),row('one')]});
+    },
+    save:async(items)=>({total:items.length,inserted:items.length,updated:0,skipped:0}),confirm:async()=>{},
+  }),/pagination stalled/);
+  assert.equal(calls,3);
+});
+
 for(const scenario of ['blocked','malformed','storage'] as const) test(`archive ${scenario} is a failure, never a successful zero import`, async()=>{
   await assert.rejects(importHistoricalFilings('532424',1,()=>{}, {now:()=>now,pause:async()=>{},request:async()=>scenario==='blocked'?new Response('',{status:403}):scenario==='malformed'?new Response('<html>Blocked</html>'):Response.json({Table:[{NEWSID:'one',SCRIP_CD:'532424',News_submission_dt:'2026-01-01T10:00:00Z'}]}),save:async()=>({total:1,inserted:1,updated:0,skipped:0}),confirm:async()=>{throw new Error('storage unavailable');}}),scenario==='blocked'?/HTTP 403/:scenario==='malformed'?/unreadable/:/storage/);
 });

@@ -5,11 +5,16 @@ export function createAdrClient(request: () => Promise<unknown>, clock = Date.no
   try { const saved = readAdrSnapshot(store?.read(), clock()); if (saved?.items.length) cached = { ...saved, refreshFailed: true }; } catch {}
   let checked = 0;
   let pending: Promise<AdrSnapshot> | null = null;
+  const peek = () => {
+    const snapshot = readAdrSnapshot(cached, clock());
+    return snapshot?.items.length ? snapshot : null;
+  };
   return {
-    peek: () => cached ? readAdrSnapshot(cached, clock()) : null,
-    load: () => {
-      if (cached && clock() - checked < 60000) return Promise.resolve(readAdrSnapshot(cached, clock())!);
+    peek,
+    load: (force = false) => {
       if (pending) return pending;
+      const recent = !force && clock() - checked < 60000 ? peek() : null;
+      if (recent) return Promise.resolve(recent);
       pending = request().then(data => {
         let value = readAdrSnapshot(data, clock());
         if (!value || !value.items.length) throw new Error('ADR quotes are unavailable. Try again shortly.');

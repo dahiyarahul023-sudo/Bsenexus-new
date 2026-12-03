@@ -3,9 +3,14 @@ const filingPath = '/api/announcements';
 const viewerCacheControl = 'public, max-age=0, must-revalidate';
 const edgeCacheControl = 'public, max-age=6, must-revalidate';
 
+function sourceDelayed(response) {
+  return response.headers.get('x-bse-feed-stale') === 'true' ||
+    response.headers.get('x-bse-source-blocked') === 'true';
+}
+
 function viewerResponse(response) {
   const headers = new Headers(response.headers);
-  headers.set('cache-control', viewerCacheControl);
+  headers.set('cache-control', sourceDelayed(response) ? 'no-store' : viewerCacheControl);
   return new Response(response.body, { status: response.status, headers });
 }
 
@@ -21,15 +26,17 @@ export async function fetchFilingFeed(request, { cache, fetchOrigin, waitUntil }
   // The origin's query parameters can change the number or identity of filings.
   // Keep the complete URL, and isolate this policy from the legacy cache entry.
   const cacheUrl = new URL(url);
-  cacheUrl.searchParams.append('__bse_edge_cache', 'filings-v2');
+  cacheUrl.searchParams.append('__bse_edge_cache', 'filings-v3');
   const key = new Request(cacheUrl);
   const requestControl = request.headers.get('cache-control') || '';
   if (!/\b(?:no-cache|no-store|max-age=0)\b/i.test(requestControl)) {
     const cached = await cache.match(key).catch(() => undefined);
-    if (cached) return viewerResponse(cached);
+    if (cached && !sourceDelayed(cached)) return viewerResponse(cached);
   }
 
   const upstream = await fetchOrigin(request);
+  // Do not let a successful HTTP status turn a known delayed feed into a shared fresh entry.
+  if (upstream.status === 200 && sourceDelayed(upstream)) return viewerResponse(upstream);
   const upstreamControl = upstream.headers.get('cache-control') || '';
   const vary = (upstream.headers.get('vary') || '').toLowerCase();
   if (upstream.status !== 200 ||
