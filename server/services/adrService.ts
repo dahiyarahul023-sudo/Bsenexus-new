@@ -1,4 +1,3 @@
-import YahooFinance from 'yahoo-finance2';
 import { adrSnapshotStore } from '../database/adrSnapshotDao.js';
 import { ADR_COMPANIES, readAdrSnapshot, type AdrCompany, type AdrQuote, type AdrSnapshot } from '../../src/shared/adr.js';
 
@@ -130,12 +129,58 @@ export function createAdrService(fetchChart: (symbol: string, now: number, signa
   }
   return { load, readWithin };
 }
-let client: InstanceType<typeof YahooFinance> | undefined;
-const service = createAdrService(async (symbol, now, signal) => {
-  client ||= new YahooFinance({ YF_QUERY_HOST: 'query1.finance.yahoo.com', queue: { concurrency: 5 },
-    suppressNotices: ['yahooSurvey'], versionCheck: false,
-    fetch: (url, init) => fetch(url, { ...init, signal: AbortSignal.any([AbortSignal.timeout(21000), ...(init?.signal ? [init.signal] : [])]) }) });
-  // The page and Story readers have a shorter deadline than the shared provider batch.
-  return client.chart(symbol, { period1: new Date(now - 16 * 86400000), interval: '1d', includePrePost: false, events: 'split' }, { fetchOptions: { signal } });
-}, Date.now, adrSnapshotStore);
+// Direct Yahoo chart API. The yahoo-finance2 SDK's crumb/cookie negotiation is
+// what kept failing from Cloud Run (every batch unavailable while the raw API
+// answers fine), so the service now reads the same chart endpoint directly,
+// query1 first and query2 as the backup host, and adapts the payload to the
+// shape adrFromChart already validates.
+const YAHOO_HOSTS = ['query1.finance.yahoo.com', 'query2.finance.yahoo.com'];
+const YAHOO_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+export function adaptYahooChart(json: any) {
+  const result = json?.chart?.result?.[0];
+  if (!result?.meta || !Array.isArray(result.timestamp) || !Array.isArray(result.indicators?.quote?.[0]?.close)) {
+    const error = new Error('Yahoo chart payload incomplete');
+    error.name = 'InvalidChart';
+    throw error;
+  }
+  const meta = { ...result.meta };
+  const regular = meta.currentTradingPeriod?.regular;
+  if (regular && Number.isFinite(regular.end)) {
+    meta.currentTradingPeriod = { ...meta.currentTradingPeriod, regular: { ...regular, end: new Date(regular.end * 1000) } };
+  }
+  const quote = result.indicators.quote[0];
+  const quotes = result.timestamp.map((time: number, index: number) => ({
+    date: new Date(time * 1000), close: quote.close?.[index], volume: quote.volume?.[index],
+  }));
+  const rawSplits = result.events?.splits;
+  const splits = (Array.isArray(rawSplits) ? rawSplits : Object.values(rawSplits || {}))
+    .map((event: any) => ({ date: new Date(event.date * 1000) }));
+  return { meta, quotes, events: { splits } };
+}
+
+export async function fetchYahooChart(symbol: string, now: number, signal: AbortSignal) {
+  const period1 = Math.floor((now - 16 * 86400000) / 1000);
+  const period2 = Math.floor(now / 1000);
+  let lastError: unknown;
+  for (const host of YAHOO_HOSTS) {
+    try {
+      const response = await fetch(
+        `https://${host}/v8/finance/chart/${encodeURIComponent(symbol)}?period1=${period1}&period2=${period2}&interval=1d&events=splits`,
+        { signal: AbortSignal.any([AbortSignal.timeout(21000), signal]), headers: { 'User-Agent': YAHOO_UA, Accept: 'application/json' } });
+      if (!response.ok) {
+        const error = new Error(`Yahoo chart HTTP ${response.status}`);
+        error.name = 'HTTPError';
+        throw error;
+      }
+      return adaptYahooChart(await response.json());
+    } catch (error) {
+      lastError = error;
+      if (signal.aborted) throw error;
+    }
+  }
+  throw lastError;
+}
+
+const service = createAdrService(fetchYahooChart, Date.now, adrSnapshotStore);
 export const getAdrSnapshot = () => service.readWithin(8000);
