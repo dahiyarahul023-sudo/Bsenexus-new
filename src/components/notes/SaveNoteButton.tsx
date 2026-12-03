@@ -29,7 +29,7 @@ export function SaveNoteButton({
         aria-label={label}
         title={label}
         className={cn(
-          'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold',
+          'inline-flex items-center gap-1.5 max-md:min-h-11 px-3 py-1.5 rounded-full text-[11px] font-bold',
           'bg-orange-500/10 text-orange-700 dark:text-orange-300 border border-orange-500/25',
           'hover:bg-orange-500/20 transition-colors cursor-pointer',
           className
@@ -49,7 +49,7 @@ export function SaveNoteButton({
       aria-label={label}
       title={label}
       className={cn(
-        'p-2 rounded-lg text-slate-400 hover:text-orange-500 hover:bg-orange-500/10 transition-colors cursor-pointer',
+        'inline-flex items-center justify-center max-md:min-w-11 max-md:min-h-11 p-2 rounded-lg text-slate-400 hover:text-orange-500 hover:bg-orange-500/10 transition-colors cursor-pointer',
         className
       )}
     >

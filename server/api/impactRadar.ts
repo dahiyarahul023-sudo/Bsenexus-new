@@ -1,7 +1,8 @@
+import { ReadCache } from '../utils/readCache.js';
 import express from 'express';
 import { readRadarResearch } from '../database/radarReactionDao.js';
 import { requireAuth, requireAdmin, apiRateLimiter } from '../security/auth.js';
-import { listRadarEvents, listRadarCompanyReports, getRadarEvent, listRadarUpdates, firstRadarUpdate, getRadarFollowing, setRadarFollowing, publishRadarRecords, getRadarCategories } from '../database/impactRadarDao.js';
+import { radarArchivePage, listRadarEvents, listRadarCompanyReports, getRadarEvent, listRadarUpdates, firstRadarUpdate, getRadarFollowing, setRadarFollowing, publishRadarRecords, getRadarCategories } from '../database/impactRadarDao.js';
 import { getRadarMovement } from '../services/radarMovementService.js';
 import { durableRadarIntakeStatus } from '../services/impactRadarService.js';
 import { RADAR_ID, isRadarEvent, isRadarEventInScope, isRadarUpdate, publicRadarEvent, type RadarEvent } from '../../src/shared/impactRadar.js';
@@ -17,18 +18,37 @@ const publicSnapshotUnavailable = (res: express.Response) => {
   }
   return unavailable(res);
 };
+// Keep rank/filter evidence available, but share simultaneous public enrichment reads.
+const researchCache=new ReadCache<Awaited<ReturnType<typeof readRadarResearch>>>({
+  maxEntries:3,ttlMs:value=>value.status==='ready'?45000:0
+});
 impactRadarRouter.get('/', apiRateLimiter, async (_req, res) => {
   if (Date.now() < retryPublicSnapshotAt) return publicSnapshotUnavailable(res);
   try {
     const [items,intake] = await Promise.all([listRadarEvents(),durableRadarIntakeStatus()]);
     let research;
-    try { research = await readRadarResearch(items.map(item => item.id)); } catch { /* Research never hides sourced news. */ }
+    try { const key=JSON.stringify(items.map(item=>[item.id,item.updatedAt]));
+      research=await researchCache.get(key,()=>readRadarResearch(items.map(item=>item.id))); } catch { /* Research never hides sourced news. */ }
     lastPublicSnapshot = { items, checkedAt: new Date().toISOString() };
     res.json({ success: true, ...lastPublicSnapshot, intake, limit: 200, research });
   } catch {
     retryPublicSnapshotAt = Date.now() + 60_000;
     publicSnapshotUnavailable(res);
   }
+});
+impactRadarRouter.get('/archive/events',apiRateLimiter,async(req,res)=>{
+  const {code='',status='',day='',before='',id=''}=req.query;
+  if(typeof code!=='string'||(code!==''&&!/^\d{6}$/.test(code))||
+    typeof status!=='string'||!['','active','scheduled','monitoring','closed'].includes(status)||
+    typeof day!=='string'||(day!==''&&(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day))||
+    typeof before!=='string'||typeof id!=='string'||Boolean(before)!==Boolean(id)||
+    (before&&(!RADAR_ID.test(id)||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(before)||!Number.isFinite(Date.parse(before))))){
+    return res.status(400).json({error:'Check the BSE code, update date and status.'});
+  }
+  try{
+    const page=await radarArchivePage(code,status,before,id,day);
+    return res.set('Cache-Control','public, max-age=30').json({items:page.items.map(publicRadarEvent),next:page.next});
+  }catch{return res.status(503).json({error:'Stored events could not be checked.'});}
 });
 impactRadarRouter.get('/categories', apiRateLimiter, async (_req, res) => {
   try { res.json({ success: true, categories: await getRadarCategories() }); } catch { unavailable(res); }

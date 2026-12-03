@@ -388,7 +388,7 @@ export function Layout({
 
               <button
                 type="button"
-                className="flex items-center gap-1 sm:gap-2 cursor-pointer select-none"
+                className="flex min-h-11 items-center justify-center gap-1 max-[360px]:flex-col max-[360px]:items-start max-[360px]:gap-0 sm:min-h-0 sm:gap-2 cursor-pointer select-none"
                 onClick={() => handleTabClick('home')}
                 aria-label="BSE Nexus home — For You"
               >

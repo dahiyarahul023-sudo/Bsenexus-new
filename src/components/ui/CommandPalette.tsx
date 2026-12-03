@@ -488,7 +488,7 @@ export function CommandPalette({
         className="relative w-full max-w-xl bg-white/95 dark:bg-[#181624]/95 backdrop-blur-2xl rounded-2xl border border-slate-200/90 dark:border-[#2D283E] shadow-2xl overflow-hidden z-10 flex flex-col max-h-[min(82dvh,calc(100dvh-6rem))] [@media(max-height:480px)]:max-h-[calc(100dvh-1rem)]"
       >
         {/* Search Header */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-100 dark:border-[#2D283E]">
+        <div className="command-palette-search flex items-center gap-3 px-4 py-3.5 border-b border-slate-100 dark:border-[#2D283E]">
           {isSearchingApi ? (
             <Loader2 className="w-5 h-5 text-emerald-500 shrink-0 animate-spin" />
           ) : (
@@ -504,8 +504,8 @@ export function CommandPalette({
             }}
             onKeyDown={handleKeyDown}
             aria-label="Search companies, filings and commands"
-            placeholder="Company, BSE code or command"
-            className="min-w-0 flex-1 bg-transparent text-base font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
+            placeholder="Company, code or action"
+            className="min-w-0 flex-1 bg-transparent text-base font-medium text-slate-900 dark:text-white placeholder:text-slate-400"
           />
           {query && (
             <button
@@ -573,7 +573,7 @@ export function CommandPalette({
                         }`}>
                           {item.title}
                         </span>
-                        {item.badge && (
+                        {item.badge && !item.subtitle?.includes(item.badge) && (
                           <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-slate-200/80 dark:bg-[#2F2B40] text-slate-700 dark:text-slate-300 leading-none">
                             {item.badge}
                           </span>
@@ -602,7 +602,7 @@ export function CommandPalette({
         </div>
 
         {/* Footer Navigation Hints */}
-        <div className="[@media(max-height:480px)]:hidden px-4 py-2.5 border-t border-slate-100 dark:border-[#2D283E] bg-slate-50/50 dark:bg-[#14121E]/50 flex items-center justify-between text-[11px] text-slate-400">
+        <div className="max-sm:hidden [@media(max-height:480px)]:hidden px-4 py-2.5 border-t border-slate-100 dark:border-[#2D283E] bg-slate-50/50 dark:bg-[#14121E]/50 flex items-center justify-between text-[11px] text-slate-400">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
               <kbd className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-[#252233] text-slate-700 dark:text-slate-300 font-mono text-[9px]">↑↓</kbd> Navigate

@@ -53,3 +53,22 @@ test('ownership token is server-env-backed and invalid explicit configuration fa
   const env:NodeJS.ProcessEnv={};const key=loadIndexNowKey(env);assert.match(key,/^[a-f0-9]{64}$/);assert.equal(env.INDEXNOW_KEY,key);
   assert.equal(loadIndexNowKey({INDEXNOW_KEY:'invalid'}),'');
 });
+
+test('idle probes back off, empty poll releases stay quiet and fresh URLs wake the queue',async t=>{
+  t.mock.timers.enable({apis:['Date','setInterval','setTimeout'],now:100000});
+  let claims=0,enqueues=0;
+  const queue=new IndexNowQueue({enabled:true,key:'a'.repeat(64),store:{
+    async enqueue(){enqueues++;},async claim(){claims++;return [];},async complete(){}
+  }});
+  queue.start();
+  try{
+    t.mock.timers.tick(1000);await queue.flush();assert.equal(claims,1);
+    const release=queue.beginBatch();release();t.mock.timers.tick(15000);
+    assert.equal(claims,1);
+    queue.enqueue('https://bsenexus.in/companies');t.mock.timers.tick(1000);await queue.flush();
+    assert.equal(enqueues,1);assert.equal(claims,2);
+    assert.equal(queue.getStats().nextProbe-Date.now(),60000);
+    t.mock.timers.tick(90000);assert.ok(claims>2,'periodic recovery still drains durable work');
+    await queue.flush();
+  }finally{queue.stop();}
+});

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./components/filingArchive.css";
 
 /* Self-hosted fonts (GDPR: no requests to Google's servers, visitor IPs stay private).
    Variable fonts: one file per family covers all used weights. */
@@ -730,6 +731,18 @@ body {
 [data-design-theme="softglass"] :focus-visible {
   outline: 2px solid rgba(47, 158, 119, 0.6);
   outline-offset: 2px;
+}
+
+/* Show one whole-row focus indicator, not two overlapping rings on the bare input.
+   Close and Clear keep their own normal keyboard focus styles. */
+.command-palette-search:has(> input:focus-visible) {
+  outline: 2px solid var(--rich-focus, #047857);
+  outline-offset: -2px;
+}
+.command-palette-search > input:focus-visible,
+[data-design-theme="softglass"] .command-palette-search > input:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 /* Semantic control shapes: the active surface and its hit target share one radius.

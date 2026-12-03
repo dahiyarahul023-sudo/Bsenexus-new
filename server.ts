@@ -34,6 +34,8 @@ import { processAutomatedNewsAlerts } from "./server/services/stockNewsService.j
 import { addLog } from "./server/database/logDao.js";
 import { getPollingIntervalMs, parseBseDate, scriptSafeJson } from "./server/utils/helpers.js";
 import { formatFullDateTime, parseFilingTimestamp } from "./src/utils/timeFormat.js";
+import { filingCard, companyCard } from "./server/services/publicCards.js";
+import { cardImageHandler } from "./server/services/cardImage.js";
 import { publicFilingPresentation } from "./src/shared/filingPresentation.js";
 import { getAnnouncementById, getRecentAnnouncements } from "./server/database/announcementDao.js";
 import { getScripCode, getAllStockEntries } from "./server/utils/stockResolver.js";
@@ -347,16 +349,18 @@ async function renderAnnouncementPage(announcement: any, newsId: string, canonic
   const subject = announcement.subject || announcement.NEWSSUB || 'Corporate Announcement';
   const details = announcement.details || announcement.ATTACHMENTNAME || '';
   const category = announcement.category || 'CORPORATE_ACTION';
-  const pdfLink = announcement.pdfLink || '';
+  const card = filingCard(announcement,newsId);
+  const pdfLink = card.pdf;
   const scripCode = announcement.scripCode || announcement.scrip_cd || announcement.SCRIP_CD || '';
   const symbol = announcement.symbol || announcement.scrip_id || '';
   const aiSummary = announcement.aiSummary || '';
 
-  const { iso: publishedIso, date: displayDate, category: categoryLabel } = publicFilingPresentation(announcement);
+  const {iso:publishedIso,date:displayDate}=card;
+  const { category: categoryLabel } = publicFilingPresentation(announcement);
 
   const dateSuffix = displayDate ? ` (${displayDate})` : '';
   const pageTitle = `${companyName} — ${subject}${dateSuffix} | Bsenexus`;
-
+  const {title:shareTitle,description:socialDescription}=card;
   let description = `${companyName} — ${subject}${dateSuffix}. `;
   if (aiSummary && aiSummary.trim()) {
     description += aiSummary.trim().replace(/\s+/g, ' ');
@@ -403,8 +407,9 @@ async function renderAnnouncementPage(announcement: any, newsId: string, canonic
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
-    "headline": `${companyName}: ${subject}`.slice(0, 110),
-    ...(publishedIso ? { datePublished: publishedIso, dateModified: publishedIso } : {}),
+    "headline": shareTitle, "image": card.image,
+    ...(card.pdf ? { isBasedOn: card.pdf } : {}),
+    ...(publishedIso ? { datePublished: publishedIso } : {}),
     "description": description,
     "mainEntityOfPage": canonicalUrl,
     "url": canonicalUrl,
@@ -436,18 +441,23 @@ ${AI_STUDIO_REDIRECT_SCRIPT}
   <link rel="icon" type="image/svg+xml" href="/vite.svg">
 
   <!-- Open Graph -->
-  <meta property="og:title" content="${escapeHtmlAttr(pageTitle)}">
-  <meta property="og:description" content="${escapeHtmlAttr(description)}">
+  <meta property="og:title" content="${escapeHtmlAttr(shareTitle)}">
+  <meta property="og:description" content="${escapeHtmlAttr(socialDescription)}">
   <meta property="og:type" content="article">
   <meta property="og:url" content="${escapeHtmlAttr(canonicalUrl)}">
-  <meta property="og:image" content="https://bsenexus.in/og-image.png">
+  <meta property="og:image" content="${escapeHtmlAttr(card.image)}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${escapeHtmlAttr(card.alt)}">
   <meta property="og:site_name" content="Bsenexus">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${escapeHtmlAttr(pageTitle)}">
-  <meta name="twitter:description" content="${escapeHtmlAttr(description)}">
-  <meta name="twitter:image" content="https://bsenexus.in/og-image.png">
+  <meta name="twitter:title" content="${escapeHtmlAttr(shareTitle)}">
+  <meta name="twitter:description" content="${escapeHtmlAttr(socialDescription)}">
+  <meta name="twitter:image:alt" content="${escapeHtmlAttr(card.alt)}">
+  <meta name="twitter:image" content="${escapeHtmlAttr(card.image)}">
 
   <!-- Structured Data / JSON-LD -->
   <script type="application/ld+json">
@@ -818,6 +828,7 @@ ${scriptSafeJson(JSON.stringify(jsonLd, null, 2))}
 }
 
 function renderCompanyPage(data: any, symbol: string, scripCode?: string): string {
+  const card = companyCard(symbol);
   const operator = exchangeCompany(symbol);
   const venue = operator?.symbol === 'BSE' ? 'NSE' : 'BSE';
   const allStockEntries = getAllStockEntries();
@@ -981,14 +992,19 @@ ${AI_STUDIO_REDIRECT_SCRIPT}
   <meta property="og:description" content="${escapeHtmlAttr(description)}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="${escapeHtmlAttr(canonicalUrl)}">
-  <meta property="og:image" content="https://bsenexus.in/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${escapeHtmlAttr(card.alt)}">
+  <meta property="og:image" content="${escapeHtmlAttr(card.image)}">
   <meta property="og:site_name" content="Bsenexus">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${escapeHtmlAttr(pageTitle)}">
   <meta name="twitter:description" content="${escapeHtmlAttr(description)}">
-  <meta name="twitter:image" content="https://bsenexus.in/og-image.png">
+  <meta name="twitter:image:alt" content="${escapeHtmlAttr(card.alt)}">
+  <meta name="twitter:image" content="${escapeHtmlAttr(card.image)}">
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -5382,7 +5398,6 @@ app.get(['/sitemap.xml', '/sitemap', '/sitemap_index.xml', '/sitemap.txt'], (_re
 
 // 1. Tiered Core Static Pages & Market Guides Sitemap (/sitemap-core.xml)
 app.get('/sitemap-core.xml', async (_req, res) => {
-  const todayStr = new Date().toISOString().split('T')[0];
   let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
   const staticUrls = [
     { loc: 'https://bsenexus.in/', priority: '1.0', changefreq: 'daily' },
@@ -5401,13 +5416,13 @@ app.get('/sitemap-core.xml', async (_req, res) => {
     { loc: 'https://bsenexus.in/plugin', priority: '0.8', changefreq: 'weekly' },
   ];
   for (const page of staticUrls) {
-    xml += `  <url>\n    <loc>${page.loc}</loc>\n    <lastmod>${todayStr}</lastmod>\n    <changefreq>${page.changefreq}</changefreq>\n    <priority>${page.priority}</priority>\n  </url>\n`;
+    xml += `  <url>\n    <loc>${page.loc}</loc>\n    <changefreq>${page.changefreq}</changefreq>\n    <priority>${page.priority}</priority>\n  </url>\n`;
   }
   try {
     for (const guide of getIndexableMarketGuides()) {
       const slug = guide.slug || guide.id;
       if (!slug) continue;
-      xml += `  <url>\n    <loc>https://bsenexus.in/guides/${escapeHtmlAttr(slug)}</loc>\n    <lastmod>${todayStr}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
+      xml += `  <url>\n    <loc>https://bsenexus.in/guides/${escapeHtmlAttr(slug)}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
     }
   } catch (err) {
     console.warn('Error adding guides to core sitemap:', err);
@@ -5433,17 +5448,13 @@ app.get('/sitemap-filings-hot.xml', async (_req, res) => {
       if (newsId.toLowerCase().includes('batch_test_')) continue;
       seenIds.add(newsId);
 
-      let pubTs = ann.bseTimestamp || ann.fetched_at;
-      if (!pubTs && ann.bseTime) pubTs = parseBseDate(ann.bseTime);
-      if (!pubTs || isNaN(pubTs) || pubTs < sevenDaysAgo) continue;
-
-      const lastmod = new Date(pubTs).toISOString().split('T')[0];
-      const annSymbol = String(ann.symbol || ann.scrip_id || '').trim().toUpperCase();
-      const filingLoc = /^[A-Z0-9-]{2,20}$/.test(annSymbol)
-        ? `https://bsenexus.in/filing/${escapeHtmlAttr(annSymbol)}/${escapeHtmlAttr(newsId)}`
-        : `https://bsenexus.in/announcement/${escapeHtmlAttr(newsId)}`;
-
-      xml += `  <url>\n    <loc>${filingLoc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>never</changefreq>\n    <priority>0.6</priority>\n  </url>\n`;
+      const pubTs=parseFilingTimestamp(ann.bseTime);
+      if(!pubTs||pubTs<sevenDaysAgo||pubTs>now||!String(ann.companyName||ann.SLONGNAME||'').trim()||
+        !String(ann.subject||ann.NEWSSUB||'').trim()||!String(ann.pdfLink||ann.ATTACHMENTNAME||ann.attachmentUrl||'').trim())continue;
+      const annSymbol=String(ann.symbol||ann.scrip_id||'').trim().toUpperCase();
+      const route=/^[A-Z0-9&.-]{2,20}$/.test(annSymbol)?'filing/'+encodeURIComponent(annSymbol):'announcement';
+      const filingLoc='https://bsenexus.in/'+route+'/'+encodeURIComponent(newsId);
+      xml+=`  <url><loc>${escapeHtmlAttr(filingLoc)}</loc></url>\n`;
     }
   } catch (err) {
     console.warn('Error generating hot filings sitemap:', err);
@@ -5563,8 +5574,6 @@ const PERMANENT_301_REDIRECTS: Record<string, string> = {
   '/guides/how-to-track-bse-corporate-announcements': '/guides',
   '/guides/how-to-read-bse-financial-results': '/guides',
   '/guides/bse-scrip-code-vs-isin-explained': '/guides',
-  '/announcement/nse_ADANIGREEN_1753641000000_FY26-Q1': '/announcements',
-  '/announcement/nse_ADANIGREEN_1761589800000_FY26-Q2': '/announcements',
 };
 
 for (const [sourcePath, targetPath] of Object.entries(PERMANENT_301_REDIRECTS)) {
@@ -5573,6 +5582,8 @@ for (const [sourcePath, targetPath] of Object.entries(PERMANENT_301_REDIRECTS)) 
     return res.redirect(301, targetPath);
   });
 }
+
+app.get('/share-card/v1/:kind/:id/:revision',cardImageHandler(id=>getAnnouncementById(id,true)));
 
 // Canonical shareable filing detail pages: /filing/:symbol/:newsId (Step 1 & Step 2)
 app.get('/filing/:symbol/:newsId', async (req, res) => {
@@ -5585,15 +5596,9 @@ app.get('/filing/:symbol/:newsId', async (req, res) => {
   const symbol = rawSymbol.trim().toUpperCase();
   const newsId = rawNewsId.trim();
 
-  // Pattern-based 301 Redirect for legacy /filing/nse_* URLs
-  if (newsId.startsWith('nse_')) {
-    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=604800');
-    return res.redirect(301, '/announcements');
-  }
-
   try {
     const isBatchTest = newsId.toLowerCase().includes('batch_test_');
-    const announcement = await getAnnouncementById(newsId);
+    const announcement = await getAnnouncementById(newsId, true);
     if (!announcement) {
       // Confirmed-dead test URLs can never become real content: 410 Gone so
       // Google drops them from the index faster instead of retrying them as 404.
@@ -5604,6 +5609,11 @@ app.get('/filing/:symbol/:newsId', async (req, res) => {
       return res.status(404).setHeader('Content-Type', 'text/html; charset=utf-8').send(renderAnnouncement404Page(isBatchTest));
     }
 
+    const actual=String(announcement.symbol || announcement.scrip_id || '').trim().toUpperCase();
+    if (/^[A-Z0-9&.-]{2,20}$/.test(actual)) {
+      const correct='/filing/'+encodeURIComponent(actual)+'/'+encodeURIComponent(newsId);
+      if(req.path!==correct)return res.redirect(301,correct);
+    }
     const cacheKey = `filing:${symbol}:${newsId}`;
     const clientEtag = req.headers['if-none-match'];
     const cached = pageRenderCache.get(cacheKey);
@@ -5660,15 +5670,9 @@ app.get('/announcement/:newsId', async (req, res) => {
 
   const cleanId = newsId.trim();
 
-  // Pattern-based 301 Redirect for legacy /announcement/nse_* URLs (Fix 1)
-  if (cleanId.startsWith('nse_')) {
-    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=604800');
-    return res.redirect(301, '/announcements');
-  }
-
   try {
     const isBatchTest = cleanId.toLowerCase().includes('batch_test_');
-    const announcement = await getAnnouncementById(cleanId);
+    const announcement = await getAnnouncementById(cleanId, true);
     if (!announcement) {
       // Confirmed-dead test URLs can never become real content: 410 Gone so
       // Google drops them from the index faster instead of retrying them as 404.
@@ -5680,7 +5684,7 @@ app.get('/announcement/:newsId', async (req, res) => {
     }
 
     const annSymbol = String(announcement.symbol || announcement.scrip_id || '').trim().toUpperCase();
-    const canonicalUrl = /^[A-Z0-9-]{2,20}$/.test(annSymbol)
+    const canonicalUrl = /^[A-Z0-9&.-]{2,20}$/.test(annSymbol)
       ? `https://bsenexus.in/filing/${encodeURIComponent(annSymbol)}/${encodeURIComponent(cleanId)}`
       : `https://bsenexus.in/announcement/${encodeURIComponent(cleanId)}`;
 
@@ -6076,6 +6080,8 @@ app.get(['/company/:symbol', '/stock/:symbol'], async (req, res) => {
     return res.status(404).setHeader('Content-Type', 'text/html; charset=utf-8').send(renderCompany404Page(symbol));
   }
 
+  const canonicalPath='/company/'+encodeURIComponent(symbol);
+  if (req.path!==canonicalPath) return res.redirect(301,canonicalPath);
   const cacheKey = `comp:${symbol}`;
   const clientEtag = req.headers['if-none-match'];
 
@@ -6099,6 +6105,9 @@ app.get(['/company/:symbol', '/stock/:symbol'], async (req, res) => {
     }
 
     const html = renderCompanyPage({ ...intel, companyName: curated?.name || intel.companyName }, symbol, scripCode);
+    if(intel.filingCoverage==='partial'){
+      return res.setHeader('Cache-Control','no-store').setHeader('Retry-After','60').status(503).send(html.replace(/<body\b[^>]*>/i, '$&<p role="status">Company history is temporarily incomplete. Please retry.</p>'));
+    }
     const entry = pageRenderCache.set(cacheKey, html, 'text/html; charset=utf-8', { ttlMs: 15 * 60 * 1000 });
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('ETag', entry.etag);
@@ -6305,16 +6314,15 @@ app.get('/embed/widget', async (req, res) => {
 
 // Segmented XML Sitemap for Programmatic Stock/Company Pages
 app.get('/sitemap-companies.xml', (_req, res) => {
-  const todayStr = new Date().toISOString().split('T')[0];
   const stockEntries = getAllStockEntries();
   const seenSymbols = new Set<string>();
 
   let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
   for (const entry of [...DIRECTORY_COMPANIES, ...stockEntries]) {
     const sym = entry.symbol?.trim().toUpperCase();
-    if (!sym || seenSymbols.has(sym)  || sym === 'BAJAJAUTO' || sym === 'JBMMA' || sym === 'ZOMATO'|| !/^[A-Z0-9-]{2,15}$/.test(sym)) continue;
+    if (!sym || seenSymbols.has(sym)  || sym === 'BAJAJAUTO' || sym === 'JBMMA' || sym === 'ZOMATO'|| !/^[A-Z0-9&.-]{2,20}$/.test(sym)) continue;
     seenSymbols.add(sym);
-    xml += `  <url>\n    <loc>https://bsenexus.in/company/${escapeHtmlAttr(sym)}</loc>\n    <lastmod>${todayStr}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
+    xml += `  <url>\n    <loc>https://bsenexus.in/company/${escapeHtmlAttr(encodeURIComponent(sym))}</loc>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
   }
   xml += `</urlset>`;
 

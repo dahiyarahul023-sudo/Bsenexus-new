@@ -21,6 +21,9 @@ const companyFilingReadCache = new ReadCache<any[]>({
 // the 400-row connector window above. They get the same 30 s cache and write
 // invalidation at full depth instead of re-downloading the whole history on
 // every company-page or filing-count request.
+const compactCompanyCache = new ReadCache<any[]>({
+  maxEntries: 64, ttlMs: () => 60_000, now: () => Date.now()
+});
 const deepCompanyFilingReadCache = new ReadCache<any[]>({
   maxEntries: 8, ttlMs: () => 30_000, now: () => Date.now()
 });
@@ -35,9 +38,10 @@ function invalidateCompanyFilingReads(code?: unknown) {
   if (/^\d{6}$/.test(target)) {
     companyFilingReadCache.invalidate(target);
     deepCompanyFilingReadCache.invalidate(target);
+    compactCompanyCache.invalidate(target);
   } else {
     companyFilingReadCache.clear(); // Partial writes/deletes may lack identity.
-    deepCompanyFilingReadCache.clear();
+    deepCompanyFilingReadCache.clear(); compactCompanyCache.clear();
     operatorFilingReadCache.clear(); // Operator filings carry no scrip code.
   }
 }
@@ -110,7 +114,7 @@ for (const item of announcementsMemoryCache) {
 
 export async function initAnnouncementCache() {
   companyFilingReadCache.clear();
-  deepCompanyFilingReadCache.clear();
+  deepCompanyFilingReadCache.clear(); compactCompanyCache.clear();
   operatorFilingReadCache.clear();
   if (!isSupabaseConfigured()) {
     console.warn("[Announcements] Using local file store (Supabase not configured). Items loaded:", announcementsMemoryCache.length);
@@ -216,7 +220,7 @@ export async function initAnnouncementCache() {
   }
 }
 
-export async function getAnnouncementById(newsId: string): Promise<any | null> {
+export async function getAnnouncementById(newsId: string, strict = false): Promise<any | null> {
   if (!newsId || LEGACY_DEMO_IDS.has(newsId)) return null;
   const inMem = announcementsMemoryCache.find(a => a.id === newsId || a.newsId === newsId);
   if (inMem) return inMem;
@@ -235,6 +239,7 @@ export async function getAnnouncementById(newsId: string): Promise<any | null> {
     });
     return item === null ? null : structuredClone(item);
   } catch (err: any) {
+    if (strict) throw err;
     console.warn("Notice in getAnnouncementById:", err?.message || err);
   }
   return null;
@@ -536,7 +541,7 @@ export async function deleteAnnouncementsFromStorageAndCloud(idsToDelete: string
 
   const idSet = new Set(idsToDelete);
   companyFilingReadCache.clear();
-  deepCompanyFilingReadCache.clear();
+  deepCompanyFilingReadCache.clear(); compactCompanyCache.clear();
   operatorFilingReadCache.clear();
   apiResponseCache.invalidate('/api/announcements');
 
@@ -566,7 +571,7 @@ export async function deleteAnnouncementsFromStorageAndCloud(idsToDelete: string
         if (error) throw error;
         for (const id of chunk) announcementLookupCache.invalidate(id);
         companyFilingReadCache.clear();
-        deepCompanyFilingReadCache.clear();
+        deepCompanyFilingReadCache.clear(); compactCompanyCache.clear();
         operatorFilingReadCache.clear();
       }
     } catch (err: any) {
@@ -855,6 +860,49 @@ export async function getAnnouncementsForScrip(scripCode: string, limitNum: numb
   }
 
   return Array.from(byId.values()).filter(isBseFiling);
+}
+
+// Project only identity, source, title and time. PostgREST pages on the existing ID key.
+// Never fetch PDFs, AI summaries or exchange history for a count or archive search.
+export async function compactCompanyFilings(code:string):Promise<any[]> {
+  if(!/^\d{6}$/.test(code))throw Error('Exact BSE code required');
+  return compactCompanyCache.get(code,async()=>{
+    const fields=['newsId','NEWSID','scripCode','SCRIP_CD','symbol','scrip_id','companyName','SLONGNAME','subject','NEWSSUB',
+      'bseTime','bseTimestamp','timestamp','source','_source','pdfLink','attachmentUrl','ATTACHMENTNAME'];
+    const columns='id,scrip_cd,embeddedCode:data->scrip_cd,'+fields.map(f=>f+':data->'+f).join(',');
+    const map=new Map<string,any>();
+    function add(row:any){
+      const id=String(row.id||row.newsId||'');
+      if(!id || /^(bm_|hist_)/.test(id) || /batch_test_/i.test(id) || LEGACY_DEMO_IDS.has(id)
+        || !hasExactScripCode(row,code) || !isBseFiling(row))return;
+      const item:any={id,scrip_cd:code};
+      for(const f of fields)if(row[f]!=null)item[f]=row[f];
+      item.bseTimestamp=parseBseDate(item.bseTime)||item.bseTimestamp||0;
+      map.set(id,item);
+    }
+    for(const row of announcementsMemoryCache)if(hasExactScripCode(row,code))add(row);
+    if(!isSupabaseConfigured()){
+      if(process.env.NODE_ENV==='production')throw Error('Archive unavailable');
+      return [...map.values()];
+    }
+    const deadline=AbortSignal.timeout(12000);
+    let after='';
+    for(;;){
+      let q=getSupabase().from(ANNOUNCEMENTS_TABLE).select(columns).eq('scrip_cd',code).order('id').limit(500);
+      if(after)q=q.gt('id',after);
+      const {data,error}=await q.abortSignal(deadline);
+      if(error||!Array.isArray(data))throw Error('Archive read failed');
+      for(const row of data as unknown as any[]){
+        map.delete(row.id);
+        if(row.embeddedCode==null || String(row.embeddedCode).trim()===code)add(row);
+      }
+      if(data.length<500)break;
+      const next=String((data.at(-1) as any).id);
+      if(!next||next===after)throw Error('Archive did not advance');
+      after=next;
+    }
+    return [...map.values()];
+  });
 }
 
 /** A bounded public company window for connector reads, not the archive API. */

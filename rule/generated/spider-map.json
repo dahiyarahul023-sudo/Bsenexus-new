@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceDigest": "362765497609fa80d5432c5d827b8a107271928c1d658c0a7801b95eee96d9ce",
+  "sourceDigest": "70b389cf45ba4090c371fe77d86f70a595abf8bfe98f3c022813da8fa15e0a99",
   "limitations": [
     "Static call sites and reviewed domain membership, not a complete runtime graph.",
     "Mount middleware, computed references, SQL effects, external systems and production state require manual verification.",
@@ -45,7 +45,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "fed50e9a9950089bcd57a9d9f50d9e5967d9f147e4b80559ebc429bed3b9149e",
+      "sha256": "b0cdf7ecb10da9869fda9b46f46533e9a10f3a01d0732e7bb119f0af1beb1c45",
       "importedBy": []
     },
     {
@@ -140,7 +140,7 @@
     },
     {
       "path": "scripts/check-dev-runtime.mjs",
-      "sha256": "141d6cd6269e604e8043a2d22eae6c49210aa8a48ff2a47c21d919b1693db19f",
+      "sha256": "09eecf4232f75dd8354b43c9b38fbb7945c2f2bf548b8bbd7fd016530dc68df9",
       "importedBy": []
     },
     {
@@ -227,8 +227,18 @@
       "importedBy": []
     },
     {
+      "path": "scripts/verify-command-palette-focus.mjs",
+      "sha256": "62579d3cab39f6d8f9e453772cd8fa20caee471fafe13a794895d02ceef6e438",
+      "importedBy": []
+    },
+    {
       "path": "scripts/verify-deep-audit-staging.sql",
       "sha256": "ed86b12aa9dfee640987274fa9e1eaeb68cd69171870956b347386ff05508360",
+      "importedBy": []
+    },
+    {
+      "path": "scripts/verify-filing-social-preview.mjs",
+      "sha256": "633095df410f430aed07ad4ca23844dfa3a68424f72424245cdf9424b1a1b1af",
       "importedBy": []
     },
     {
@@ -263,7 +273,7 @@
     },
     {
       "path": "scripts/verify-radar-research.mjs",
-      "sha256": "7b5b27afe723534cd3100c79412293a62d30da5e41bf49fec7a3a31e789349a5",
+      "sha256": "4802ebaf446e720534d7a01d0c0510980839c3f33c8fe07d873c94d056f358ca",
       "importedBy": []
     },
     {
@@ -289,7 +299,7 @@
     },
     {
       "path": "server.ts",
-      "sha256": "3dd86a3ace0e8a4a2f67da8dc6be02edc2cc24571301a6f6106b6f33111e9a6a",
+      "sha256": "57032318f3c25a3f708e10961fd7110379481b6ca1769658ad95e4bfafce2fe5",
       "importedBy": [
         "server/tests/routeResolution.test.ts"
       ]
@@ -446,6 +456,14 @@
       ]
     },
     {
+      "path": "server/api/filingArchive.ts",
+      "sha256": "b5f7a7fc83ca5792d44486dd49832df095efe8d76bf22b83810b909aaa191c30",
+      "importedBy": [
+        "server/api/routes.ts",
+        "server/tests/discoveryArchive.test.ts"
+      ]
+    },
+    {
       "path": "server/api/giftAccess.ts",
       "sha256": "b0c06318f20a3b70212fa890ebe5e1d7196d466661e3f5056a15bb232aa2fba6",
       "importedBy": [
@@ -455,7 +473,7 @@
     },
     {
       "path": "server/api/impactRadar.ts",
-      "sha256": "c68fe3b1ec4f223b70f3de1178dd92f06228b3da97531c50e9259fac56dd6bce",
+      "sha256": "d10ebd694478397c2a1ae179ba2769e939f07c4537aedc51c033992d97e23b0d",
       "importedBy": [
         "server/api/routes.ts",
         "server/tests/impactRadarApi.test.ts"
@@ -493,7 +511,7 @@
     },
     {
       "path": "server/api/routes.ts",
-      "sha256": "3f1145dc599cd2024710a9d0b171fc639ee59c3727dd6d54f7bf68101a6f5713",
+      "sha256": "ab906440dc686e9063a1fef1f3d8fc21613931ebf2e682900e3b0dbdebcf6ff9",
       "importedBy": [
         "server.ts",
         "server/tests/aiQuotaAdmin.test.ts",
@@ -580,11 +598,12 @@
     },
     {
       "path": "server/database/announcementDao.ts",
-      "sha256": "117a685bf90193588cacbc0dd94729913f488705b4140991daf1cba9cf875dac",
+      "sha256": "ba348cf94bdde0110136ffcc97cb8c7bd52207fde5028e4bd0b0e4a90a4ee11b",
       "importedBy": [
         "server.ts",
         "server/ai/market.ts",
         "server/ai/tools.ts",
+        "server/api/filingArchive.ts",
         "server/api/routes.ts",
         "server/database/diagnosticsDao.ts",
         "server/services/bse.ts",
@@ -660,7 +679,7 @@
     },
     {
       "path": "server/database/impactRadarDao.ts",
-      "sha256": "778e3999868a9ed6b72cd6f9352a4d267bcb519c6032e35d1916b92d6694890d",
+      "sha256": "e7b7d1fe0c87829ec2dad27208d5a22564223d58e90fb9b9d35b3de8ac3a730f",
       "importedBy": [
         "server/api/impactRadar.ts",
         "server/services/impactRadarService.ts",
@@ -1233,8 +1252,16 @@
       ]
     },
     {
+      "path": "server/services/cardImage.ts",
+      "sha256": "e90fa2d2ec471f798ceb544b7c470d533890aedbdc97d1f1ddf151d2fea96f5e",
+      "importedBy": [
+        "server.ts",
+        "server/tests/discoveryArchive.test.ts"
+      ]
+    },
+    {
       "path": "server/services/companyIntelService.ts",
-      "sha256": "faa75f90833bb33df1791a076170597c780986441ded81d15b284a7021248afe",
+      "sha256": "d0b7bf45c435de9d221c0f0a5949b8a766add7c786973c95385f8834bf7e7a23",
       "importedBy": [
         "server.ts",
         "server/api/routes.ts"
@@ -1374,7 +1401,7 @@
     },
     {
       "path": "server/services/indexNowQueue.ts",
-      "sha256": "a7e18d89f19ff0f6e7db1509372940e39e0f65fcb48a4197cd4d82fb342ccb7a",
+      "sha256": "ee1ab78421c1a7b0891892ef0b6969567f9fd03b3d3b09026d0e1e36ad589a74",
       "importedBy": [
         "server/database/indexNowDao.ts",
         "server/services/filingIndexNow.ts",
@@ -1432,13 +1459,27 @@
     },
     {
       "path": "server/services/publicCalendar.ts",
-      "sha256": "2a2e513d20023554eea89edbb7e0468c7770d87f302e611b73394bf0b3cbae21",
+      "sha256": "7a6e1259c54f956f232cce3a017225ddb45d41d356c0ac88863c143800ec27c2",
       "importedBy": [
         "scripts/verify-public-calendar.mjs",
         "server.ts",
         "server/tests/aiEvidence.test.ts",
         "server/tests/calendarDiscovery.test.ts",
         "server/tests/publicCalendarCoverage.test.ts"
+      ]
+    },
+    {
+      "path": "server/services/publicCards.ts",
+      "sha256": "cd0221fb8a9d70fbfae3a327ad4d5879e9fb802f60fc56a428bc653d143d1ee2",
+      "importedBy": [
+        "scripts/verify-filing-social-preview.mjs",
+        "server.ts",
+        "server/api/filingArchive.ts",
+        "server/services/cardImage.ts",
+        "server/services/publicCalendar.ts",
+        "server/services/seoPrerender.ts",
+        "server/tests/discoveryArchive.test.ts",
+        "server/tests/sevenFixes.test.ts"
       ]
     },
     {
@@ -1501,7 +1542,7 @@
     },
     {
       "path": "server/services/radarReactionLearning.ts",
-      "sha256": "2b436cb0de5ccad1156e3a557ae2d0930cb2f1dee7a8614fd501821eaabdb6b7",
+      "sha256": "f5bf1445dcad458dfc8a12b1ff3a7659b749ff7c3df1587c1717a33f714a1ee2",
       "importedBy": [
         "server/services/radarPriceSync.ts",
         "server/tests/radarMateriality.test.ts",
@@ -1574,9 +1615,10 @@
     },
     {
       "path": "server/services/seoPrerender.ts",
-      "sha256": "2c8913d6542673d3ca29cb477a7caac296a4a80cb0a22ab8b754fa6b99fde965",
+      "sha256": "cac6d87d217c804d35cbf01e9a0bb5ec3299481aa9d30564c0e5327abf7d82bb",
       "importedBy": [
         "server.ts",
+        "server/tests/discoveryArchive.test.ts",
         "server/tests/routeHeading.test.ts",
         "server/tests/seoPrehydration.test.ts"
       ]
@@ -1935,7 +1977,7 @@
     },
     {
       "path": "server/tests/companyFilingHistory.test.ts",
-      "sha256": "341344e784177dbadb92a0dc6de1c7f3ce5818f15447a329999a6aea0a924782",
+      "sha256": "57a3bd770356a815cfe055129c5a7fd45aac53a32cd737e65c0fd35f34efdd4e",
       "importedBy": []
     },
     {
@@ -1981,6 +2023,11 @@
     {
       "path": "server/tests/diagnosticsPopulation.test.ts",
       "sha256": "b60724b58d39e403bb65e3340ef2b55b4984bb25f45a7078d144d1d9d3f84e31",
+      "importedBy": []
+    },
+    {
+      "path": "server/tests/discoveryArchive.test.ts",
+      "sha256": "1c7d0ff284b1f73d66019f6a2bb4c4fca23c3a16b394ea3a813a7e1956c64786",
       "importedBy": []
     },
     {
@@ -2075,7 +2122,7 @@
     },
     {
       "path": "server/tests/impactRadarApi.test.ts",
-      "sha256": "82ba93b7ccc9baab42a9f75c1d90be344b1c8344f111f45858cfb1269f7c07f5",
+      "sha256": "60e3a303f0f6fd5c249e1930380bad2538f50824b39b40c4b290a7c8618e6c47",
       "importedBy": []
     },
     {
@@ -2100,7 +2147,7 @@
     },
     {
       "path": "server/tests/indexNowQueue.test.ts",
-      "sha256": "f3447e89bc260585e7fa83fa3bdf86095430ea13c1e5604787bcb787c6c54fc4",
+      "sha256": "eafe8c436d159718d9fe9a9fc5c3041e6278aab24bea1af89873fd58335cca5e",
       "importedBy": []
     },
     {
@@ -2325,7 +2372,7 @@
     },
     {
       "path": "server/tests/radarReaction.test.ts",
-      "sha256": "3e38aeb21747571ba9c698728c38343de212990947c384fff5189ba908befeb5",
+      "sha256": "b811c84f07bfde9c9ffc526353fb02139f2b708f2638f9db0213db84e68002be",
       "importedBy": []
     },
     {
@@ -2445,12 +2492,12 @@
     },
     {
       "path": "server/tests/seoPrehydration.test.ts",
-      "sha256": "169be322a9fa598171687b7b956c6646c5ee9d8e4e7c4d6b65e5ce7cf55b457f",
+      "sha256": "a8e2e11fece4bd3c9c5424bf2ba983e9f4c3031b34a13a40e27f861acac8817b",
       "importedBy": []
     },
     {
       "path": "server/tests/sevenFixes.test.ts",
-      "sha256": "125503fe57a6f086c5db9307aa39f7eef1dd540a456cec9a6ecb81f7ab5e3cc1",
+      "sha256": "b675a29798b91810ca543704680f87e7983451c7bc9c26b5dcf01fba01dc73e2",
       "importedBy": []
     },
     {
@@ -2699,8 +2746,10 @@
       "path": "server/utils/readCache.ts",
       "sha256": "af14bc38010976cc3e70bd58bbd74d7a19b68aed81749579119a8f96e78399ba",
       "importedBy": [
+        "server/api/impactRadar.ts",
         "server/database/announcementDao.ts",
         "server/database/notificationDao.ts",
+        "server/services/cardImage.ts",
         "server/tests/announcementEgress.test.ts",
         "server/tests/companyFilingHistory.test.ts",
         "server/tests/egressCache.test.ts",
@@ -2787,6 +2836,7 @@
         "server.ts",
         "server/ai/calendarRead.ts",
         "server/ai/market.ts",
+        "server/api/filingArchive.ts",
         "server/api/impactRadar.ts",
         "server/api/routes.ts",
         "server/api/search.ts",
@@ -2960,7 +3010,7 @@
     },
     {
       "path": "src/components/Announcements.tsx",
-      "sha256": "4998037e348ec0d702b796ee60b973be8551c85e428e26fe753192090dda3fe4",
+      "sha256": "dea3b655312c64e54227d7252bb8a47aff3efcfe543f3c325a7a5ccf7f72acd8",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -2998,7 +3048,7 @@
     },
     {
       "path": "src/components/CompanyIntelligenceModal.tsx",
-      "sha256": "e6c318730a531a4b5a1822f6ed083895e797a86bc619de8fb4afbe5873c56f6a",
+      "sha256": "577ebec7d768f7ef6364e84faa918cad28db231d67c98f4438e1fcf522713ef4",
       "importedBy": [
         "src/components/Layout.tsx"
       ]
@@ -3016,6 +3066,14 @@
       "importedBy": [
         "src/components/AlertRulesModal.tsx",
         "src/components/SettingsTab.tsx"
+      ]
+    },
+    {
+      "path": "src/components/FilingArchive.tsx",
+      "sha256": "f0ed278b379691a0d29f022dad6f0fd6536f5cc7ddc586b44ea2ee9765bb8789",
+      "importedBy": [
+        "src/components/Announcements.tsx",
+        "src/components/CompanyIntelligenceModal.tsx"
       ]
     },
     {
@@ -3057,7 +3115,7 @@
     },
     {
       "path": "src/components/ImpactRadar.tsx",
-      "sha256": "c33613449e024fdf253098afe06ff1dba251b5fe63678cbe26665c63be49ffac",
+      "sha256": "c6c8f7dcdf56079efa92ea69b1313c77cb450681f11be131772712c4319b2486",
       "importedBy": [
         "src/App.tsx",
         "src/components/HomeForYou.tsx"
@@ -3072,7 +3130,7 @@
     },
     {
       "path": "src/components/Layout.tsx",
-      "sha256": "c023d5985546ee77da73b63ec6b0dfe195f78d6fe131f713c7c4537228b8f754",
+      "sha256": "ca52763b29f0ccb2f555dd719f8eca60d11c2941142e9e28de3596cdf207c547",
       "importedBy": [
         "src/App.tsx"
       ]
@@ -3168,6 +3226,13 @@
         "server/tests/resultHistory.test.ts",
         "src/components/CompanyIntelligenceModal.tsx",
         "src/components/ResultsCalendar.tsx"
+      ]
+    },
+    {
+      "path": "src/components/RadarArchive.tsx",
+      "sha256": "82c661082481d55b65b960dec4a981e6d323c79e59cf02a01365a209b37fd7eb",
+      "importedBy": [
+        "src/components/ImpactRadar.tsx"
       ]
     },
     {
@@ -3329,6 +3394,11 @@
       ]
     },
     {
+      "path": "src/components/filingArchive.css",
+      "sha256": "2af6d6083226e0451c6a33504bbd56975aff239b693b5fc29ad0e61e796c2ea6",
+      "importedBy": []
+    },
+    {
       "path": "src/components/gift-access.css",
       "sha256": "3fd2c91f5029aaffd7ebed1c4ec9b6ee29ddf9095efc226d65a3a3b7b9f93ae3",
       "importedBy": [
@@ -3456,7 +3526,7 @@
     },
     {
       "path": "src/components/notes/SaveNoteButton.tsx",
-      "sha256": "1ccc13ced78a8c5258fbb351db1c26845bee20a71160152ee1932cafeee10333",
+      "sha256": "3d2b17c0f0546388f5a3b370bc41f40700cd19f9a4d43986d00d3efb49fc7b19",
       "importedBy": [
         "src/components/Announcements.tsx",
         "src/components/CompanyIntelligenceModal.tsx",
@@ -3780,7 +3850,7 @@
     },
     {
       "path": "src/components/ui/CommandPalette.tsx",
-      "sha256": "7cbe25d952cf1c73d176b78dbea862671eb9c9b20eb1743b79d8c351dccef0a8",
+      "sha256": "74dbec02720d98a942823d9566ee6911e9c8d3a01824f707e351513badd09254",
       "importedBy": [
         "src/components/Layout.tsx"
       ]
@@ -4069,7 +4139,7 @@
     },
     {
       "path": "src/components/ui/motion/ShareActionMenu.tsx",
-      "sha256": "32fc790370bda13a4a228235ce7f18000be95d7b0bcfc451cfd6c8089d473343",
+      "sha256": "c9d1502fa58c8045fda35c1b752a94bd33deb140894e60b28b3027bab6c34b32",
       "importedBy": [
         "src/components/Announcements.tsx",
         "src/components/CompanyIntelligenceModal.tsx",
@@ -4114,6 +4184,7 @@
         "server.ts",
         "server/services/filingIndexNow.ts",
         "server/services/indexNow.ts",
+        "server/services/publicCards.ts",
         "server/tests/companyDirectory.test.ts",
         "server/tests/routeHeading.test.ts",
         "server/tests/sevenFixes.test.ts",
@@ -4426,7 +4497,7 @@
     },
     {
       "path": "src/index.css",
-      "sha256": "ff4c12e31414dd84eaed6904d58831a1e4aa91769dfdc1f878cdc7bdb70943ea",
+      "sha256": "e0744ff7b6f1d19449fb52def5cffa0637e6ac98ee0c0b550194cf744ee3e364",
       "importedBy": [
         "src/main.tsx"
       ]
@@ -4575,6 +4646,7 @@
       "path": "src/shared/filingSource.ts",
       "sha256": "8f3d411156908caea0bb4f4cf63575e06da32a57d9d1d70c3911d44763326c18",
       "importedBy": [
+        "server/api/filingArchive.ts",
         "server/api/routes.ts",
         "server/database/announcementDao.ts",
         "server/services/calendarOutcomeRead.ts",
@@ -4630,6 +4702,7 @@
         "server/tests/radarReaction.test.ts",
         "server/utils/newsPublicationTime.ts",
         "src/components/ImpactRadar.tsx",
+        "src/components/RadarArchive.tsx",
         "src/components/RadarReactionBrief.tsx",
         "src/shared/radarMateriality.ts",
         "src/shared/radarMovement.ts",
@@ -4759,6 +4832,7 @@
       "importedBy": [
         "scripts/verify-ui-followup.mjs",
         "server.ts",
+        "server/api/filingArchive.ts",
         "server/database/announcementDao.ts",
         "server/services/calendarOutcomeRead.ts",
         "server/services/companyIntelService.ts",
@@ -5320,6 +5394,7 @@
         "server/tests/auditData.test.ts",
         "src/App.tsx",
         "src/components/Announcements.tsx",
+        "src/components/FilingArchive.tsx",
         "src/components/LandingPage.tsx",
         "src/components/ResultsCalendar.tsx",
         "src/components/filing/FilingPage.tsx",
@@ -5365,13 +5440,16 @@
       "sha256": "793a3954228cf34b4f1c811a1e583feac6149da914401031831bba5845bdbb1d",
       "importedBy": [
         "server.ts",
+        "server/services/publicCards.ts",
         "server/tests/announcementFeed.test.ts",
         "server/tests/sevenFixes.test.ts",
         "src/components/Announcements.tsx",
         "src/components/CompanyIntelligenceModal.tsx",
+        "src/components/FilingArchive.tsx",
         "src/components/HomeForYou.tsx",
         "src/components/LandingPage.tsx",
         "src/components/NotificationInbox.tsx",
+        "src/components/RadarArchive.tsx",
         "src/components/ResultsCalendar.tsx",
         "src/components/WatchlistManager.tsx",
         "src/components/results/ResultsPage.tsx",
@@ -5401,7 +5479,7 @@
     },
     {
       "path": "src/version.ts",
-      "sha256": "763b2a14e377bf8b84667a66f69f19179839f1da83655a9ae696d3b2cdba8fae",
+      "sha256": "43e6e7155e4cd2a43b6534ccbdc1ae29725bc410e8a6d041582d382782144d03",
       "importedBy": [
         "src/components/Layout.tsx",
         "src/components/SettingsTab.tsx",
@@ -5559,6 +5637,12 @@
       "target": "server/services/ai/verifyModels.ts",
       "kind": "import",
       "line": 6
+    },
+    {
+      "source": "scripts/verify-filing-social-preview.mjs",
+      "target": "server/services/publicCards.ts",
+      "kind": "import",
+      "line": 1
     },
     {
       "source": "scripts/verify-oauth-routing.mjs",
@@ -5760,147 +5844,159 @@
     },
     {
       "source": "server.ts",
-      "target": "src/shared/filingPresentation.ts",
+      "target": "server/services/publicCards.ts",
       "kind": "import",
       "line": 37
     },
     {
       "source": "server.ts",
-      "target": "server/database/announcementDao.ts",
+      "target": "server/services/cardImage.ts",
       "kind": "import",
       "line": 38
     },
     {
       "source": "server.ts",
-      "target": "server/utils/stockResolver.ts",
+      "target": "src/shared/filingPresentation.ts",
       "kind": "import",
       "line": 39
     },
     {
       "source": "server.ts",
-      "target": "server/services/companyIntelService.ts",
+      "target": "server/database/announcementDao.ts",
       "kind": "import",
       "line": 40
     },
     {
       "source": "server.ts",
-      "target": "server/services/marketGuidesService.ts",
+      "target": "server/utils/stockResolver.ts",
       "kind": "import",
       "line": 41
     },
     {
       "source": "server.ts",
-      "target": "server/services/marketGuidesService.ts",
+      "target": "server/services/companyIntelService.ts",
       "kind": "import",
       "line": 42
     },
     {
       "source": "server.ts",
-      "target": "server/database/firebase.ts",
+      "target": "server/services/marketGuidesService.ts",
       "kind": "import",
       "line": 43
     },
     {
       "source": "server.ts",
-      "target": "server/database/localStore.ts",
+      "target": "server/services/marketGuidesService.ts",
       "kind": "import",
       "line": 44
     },
     {
       "source": "server.ts",
-      "target": "server/utils/renderCache.ts",
+      "target": "server/database/firebase.ts",
       "kind": "import",
       "line": 45
     },
     {
       "source": "server.ts",
-      "target": "server/services/indexNow.ts",
+      "target": "server/database/localStore.ts",
       "kind": "import",
       "line": 46
     },
     {
       "source": "server.ts",
-      "target": "server/services/guideIndexNow.ts",
+      "target": "server/utils/renderCache.ts",
       "kind": "import",
       "line": 47
     },
     {
       "source": "server.ts",
-      "target": "server/security/recaptchaService.ts",
+      "target": "server/services/indexNow.ts",
       "kind": "import",
       "line": 48
     },
     {
       "source": "server.ts",
-      "target": "server/services/bse.ts",
+      "target": "server/services/guideIndexNow.ts",
       "kind": "import",
       "line": 49
     },
     {
       "source": "server.ts",
-      "target": "server/database/feedbackDao.ts",
+      "target": "server/security/recaptchaService.ts",
       "kind": "import",
       "line": 50
     },
     {
       "source": "server.ts",
-      "target": "server/services/seoPrerender.ts",
+      "target": "server/services/bse.ts",
       "kind": "import",
       "line": 51
     },
     {
       "source": "server.ts",
-      "target": "server/ai/docs.ts",
+      "target": "server/database/feedbackDao.ts",
       "kind": "import",
       "line": 52
     },
     {
       "source": "server.ts",
-      "target": "src/shared/aiDataDisclosure.ts",
+      "target": "server/services/seoPrerender.ts",
       "kind": "import",
       "line": 53
     },
     {
       "source": "server.ts",
-      "target": "src/config/companyDirectory.ts",
+      "target": "server/ai/docs.ts",
       "kind": "import",
       "line": 54
     },
     {
       "source": "server.ts",
-      "target": "src/config/exchangeCompanies.ts",
+      "target": "src/shared/aiDataDisclosure.ts",
       "kind": "import",
       "line": 55
     },
     {
       "source": "server.ts",
-      "target": "server/ai/http.ts",
+      "target": "src/config/companyDirectory.ts",
       "kind": "import",
       "line": 56
     },
     {
       "source": "server.ts",
-      "target": "server/services/resultsCalendarService.ts",
+      "target": "src/config/exchangeCompanies.ts",
       "kind": "import",
       "line": 57
     },
     {
       "source": "server.ts",
-      "target": "server/services/publicCalendar.ts",
+      "target": "server/ai/http.ts",
       "kind": "import",
       "line": 58
     },
     {
       "source": "server.ts",
-      "target": "server/utils/spaRoutes.ts",
+      "target": "server/services/resultsCalendarService.ts",
       "kind": "import",
       "line": 59
     },
     {
       "source": "server.ts",
-      "target": "server/api/aiPlugin.ts",
+      "target": "server/services/publicCalendar.ts",
       "kind": "import",
       "line": 60
+    },
+    {
+      "source": "server.ts",
+      "target": "server/utils/spaRoutes.ts",
+      "kind": "import",
+      "line": 61
+    },
+    {
+      "source": "server.ts",
+      "target": "server/api/aiPlugin.ts",
+      "kind": "import",
+      "line": 62
     },
     {
       "source": "server/ai/calendarRead.ts",
@@ -6209,6 +6305,36 @@
       "line": 8
     },
     {
+      "source": "server/api/filingArchive.ts",
+      "target": "server/database/announcementDao.ts",
+      "kind": "import",
+      "line": 3
+    },
+    {
+      "source": "server/api/filingArchive.ts",
+      "target": "server/utils/stockResolver.ts",
+      "kind": "import",
+      "line": 4
+    },
+    {
+      "source": "server/api/filingArchive.ts",
+      "target": "server/services/publicCards.ts",
+      "kind": "import",
+      "line": 5
+    },
+    {
+      "source": "server/api/filingArchive.ts",
+      "target": "src/shared/scripMatching.ts",
+      "kind": "import",
+      "line": 6
+    },
+    {
+      "source": "server/api/filingArchive.ts",
+      "target": "src/shared/filingSource.ts",
+      "kind": "import",
+      "line": 7
+    },
+    {
       "source": "server/api/giftAccess.ts",
       "target": "server/security/auth.ts",
       "kind": "import",
@@ -6252,45 +6378,51 @@
     },
     {
       "source": "server/api/impactRadar.ts",
-      "target": "server/database/radarReactionDao.ts",
+      "target": "server/utils/readCache.ts",
       "kind": "import",
-      "line": 2
+      "line": 1
     },
     {
       "source": "server/api/impactRadar.ts",
-      "target": "server/security/auth.ts",
+      "target": "server/database/radarReactionDao.ts",
       "kind": "import",
       "line": 3
     },
     {
       "source": "server/api/impactRadar.ts",
-      "target": "server/database/impactRadarDao.ts",
+      "target": "server/security/auth.ts",
       "kind": "import",
       "line": 4
     },
     {
       "source": "server/api/impactRadar.ts",
-      "target": "server/services/radarMovementService.ts",
+      "target": "server/database/impactRadarDao.ts",
       "kind": "import",
       "line": 5
     },
     {
       "source": "server/api/impactRadar.ts",
-      "target": "server/services/impactRadarService.ts",
+      "target": "server/services/radarMovementService.ts",
       "kind": "import",
       "line": 6
     },
     {
       "source": "server/api/impactRadar.ts",
-      "target": "src/shared/impactRadar.ts",
+      "target": "server/services/impactRadarService.ts",
       "kind": "import",
       "line": 7
     },
     {
       "source": "server/api/impactRadar.ts",
+      "target": "src/shared/impactRadar.ts",
+      "kind": "import",
+      "line": 8
+    },
+    {
+      "source": "server/api/impactRadar.ts",
       "target": "server/utils/stockResolver.ts",
       "kind": "dynamic",
-      "line": 54
+      "line": 74
     },
     {
       "source": "server/api/notes.ts",
@@ -6414,375 +6546,381 @@
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/services/resultHistoryRead.ts",
+      "target": "server/api/filingArchive.ts",
       "kind": "import",
       "line": 1
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/api/telegramLinks.ts",
+      "target": "server/services/resultHistoryRead.ts",
       "kind": "import",
       "line": 2
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/database/telegramLinksDao.ts",
+      "target": "server/api/telegramLinks.ts",
       "kind": "import",
       "line": 3
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/services/historicalFilings.ts",
+      "target": "server/database/telegramLinksDao.ts",
       "kind": "import",
       "line": 4
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/api/adr.ts",
+      "target": "server/services/historicalFilings.ts",
       "kind": "import",
       "line": 5
     },
     {
       "source": "server/api/routes.ts",
+      "target": "server/api/adr.ts",
+      "kind": "import",
+      "line": 6
+    },
+    {
+      "source": "server/api/routes.ts",
       "target": "src/shared/calendarScope.ts",
       "kind": "import",
-      "line": 7
+      "line": 8
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/database/settingsDao.ts",
       "kind": "import",
-      "line": 9
+      "line": 10
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/database/logDao.ts",
       "kind": "import",
-      "line": 10
+      "line": 11
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/database/feedbackDao.ts",
       "kind": "import",
-      "line": 11
+      "line": 12
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/database/announcementDao.ts",
       "kind": "import",
-      "line": 12
+      "line": 13
     },
     {
       "source": "server/api/routes.ts",
       "target": "src/shared/filingSource.ts",
       "kind": "import",
-      "line": 13
+      "line": 14
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/services/gemini.ts",
       "kind": "import",
-      "line": 14
+      "line": 15
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/utils/helpers.ts",
       "kind": "import",
-      "line": 15
+      "line": 16
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/utils/telegramTarget.ts",
       "kind": "import",
-      "line": 16
+      "line": 17
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/database/firebase.ts",
       "kind": "import",
-      "line": 17
+      "line": 18
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/security/auth.ts",
       "kind": "import",
-      "line": 18
+      "line": 19
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/security/hardening.ts",
       "kind": "import",
-      "line": 19
+      "line": 20
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/utils/bseDocument.ts",
       "kind": "import",
-      "line": 20
+      "line": 21
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/api/pdfOpen.ts",
       "kind": "import",
-      "line": 21
+      "line": 22
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/database/watchlistDao.ts",
       "kind": "import",
-      "line": 22
+      "line": 23
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/services/bse.ts",
       "kind": "import",
-      "line": 40
+      "line": 41
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/utils/stockResolver.ts",
       "kind": "import",
-      "line": 41
+      "line": 42
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/services/monitor.ts",
       "kind": "import",
-      "line": 42
+      "line": 43
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/utils/alertDecision.ts",
       "kind": "import",
-      "line": 43
+      "line": 44
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/services/telegram.ts",
       "kind": "import",
-      "line": 44
+      "line": 45
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/services/resultsCalendarService.ts",
       "kind": "import",
-      "line": 45
+      "line": 46
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/services/storageMonitor.ts",
       "kind": "import",
-      "line": 57
-    },
-    {
-      "source": "server/api/routes.ts",
-      "target": "server/database/localStore.ts",
-      "kind": "import",
       "line": 58
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/services/companyIntelService.ts",
+      "target": "server/database/localStore.ts",
       "kind": "import",
       "line": 59
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/database/notificationDao.ts",
+      "target": "server/services/companyIntelService.ts",
       "kind": "import",
       "line": 60
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/utils/circuitBreaker.ts",
+      "target": "server/database/notificationDao.ts",
       "kind": "import",
       "line": 61
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/services/stockNewsService.ts",
+      "target": "server/utils/circuitBreaker.ts",
       "kind": "import",
       "line": 62
     },
     {
       "source": "server/api/routes.ts",
+      "target": "server/services/stockNewsService.ts",
+      "kind": "import",
+      "line": 63
+    },
+    {
+      "source": "server/api/routes.ts",
       "target": "server/database/usersDao.ts",
       "kind": "import",
-      "line": 71
+      "line": 72
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/database/alertRulesDao.ts",
       "kind": "import",
-      "line": 80
+      "line": 81
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/services/aiQuotaService.ts",
       "kind": "import",
-      "line": 81
+      "line": 82
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/services/ai/providerQuotaLedger.ts",
       "kind": "import",
-      "line": 82
+      "line": 83
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/services/ai/modelRegistry.ts",
       "kind": "import",
-      "line": 83
+      "line": 84
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/services/ai/verifyModels.ts",
       "kind": "import",
-      "line": 84
+      "line": 85
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/database/localStore.ts",
       "kind": "import",
-      "line": 85
+      "line": 86
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/services/timelineClassifier.ts",
       "kind": "import",
-      "line": 86
+      "line": 87
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/api/search.ts",
       "kind": "import",
-      "line": 87
+      "line": 88
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/services/marketIndicesService.ts",
       "kind": "import",
-      "line": 88
+      "line": 89
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/services/adrService.ts",
       "kind": "import",
-      "line": 89
+      "line": 90
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/services/storyFeedService.ts",
       "kind": "import",
-      "line": 90
+      "line": 91
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/services/oneSignal.ts",
       "kind": "import",
-      "line": 91
+      "line": 92
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/database/diagnosticsDao.ts",
       "kind": "import",
-      "line": 92
+      "line": 93
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/api/seoRoutes.ts",
       "kind": "import",
-      "line": 101
+      "line": 102
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/database/paymentEntitlementsDao.ts",
       "kind": "import",
-      "line": 102
+      "line": 103
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/database/paymentStore.ts",
       "kind": "import",
-      "line": 103
+      "line": 104
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/api/giftAccess.ts",
       "kind": "import",
-      "line": 104
+      "line": 105
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/services/subscriptionAccess.ts",
       "kind": "import",
-      "line": 105
+      "line": 106
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/api/payments.ts",
       "kind": "import",
-      "line": 106
+      "line": 107
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/api/referrals.ts",
       "kind": "import",
-      "line": 107
+      "line": 108
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/api/faq.ts",
       "kind": "import",
-      "line": 108
+      "line": 109
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/api/notes.ts",
       "kind": "import",
-      "line": 109
+      "line": 110
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/api/impactRadar.ts",
       "kind": "import",
-      "line": 110
+      "line": 111
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/utils/renderCache.ts",
       "kind": "import",
-      "line": 111
+      "line": 112
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/services/marketGuidesService.ts",
       "kind": "import",
-      "line": 112
+      "line": 113
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/database/watchlistDao.ts",
       "kind": "import",
-      "line": 113
+      "line": 114
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/ai/http.ts",
       "kind": "import",
-      "line": 114
+      "line": 115
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/ai/policy.ts",
       "kind": "import",
-      "line": 115
+      "line": 116
     },
     {
       "source": "server/api/routes.ts",
       "target": "server/api/aiPlugin.ts",
       "kind": "import",
-      "line": 116
+      "line": 117
     },
     {
       "source": "server/api/search.ts",
@@ -6986,7 +7124,7 @@
       "source": "server/database/announcementDao.ts",
       "target": "server/services/storageMonitor.ts",
       "kind": "dynamic",
-      "line": 754
+      "line": 759
     },
     {
       "source": "server/database/calendarHistoryDao.ts",
@@ -7889,6 +8027,18 @@
       "line": 4
     },
     {
+      "source": "server/services/cardImage.ts",
+      "target": "server/services/publicCards.ts",
+      "kind": "import",
+      "line": 2
+    },
+    {
+      "source": "server/services/cardImage.ts",
+      "target": "server/utils/readCache.ts",
+      "kind": "import",
+      "line": 3
+    },
+    {
       "source": "server/services/companyIntelService.ts",
       "target": "server/utils/companyPeers.ts",
       "kind": "import",
@@ -8442,19 +8592,37 @@
     },
     {
       "source": "server/services/publicCalendar.ts",
-      "target": "server/ai/calendarRead.ts",
+      "target": "server/services/publicCards.ts",
       "kind": "import",
       "line": 1
     },
     {
       "source": "server/services/publicCalendar.ts",
-      "target": "server/ai/policy.ts",
+      "target": "server/ai/calendarRead.ts",
       "kind": "import",
       "line": 2
     },
     {
       "source": "server/services/publicCalendar.ts",
+      "target": "server/ai/policy.ts",
+      "kind": "import",
+      "line": 3
+    },
+    {
+      "source": "server/services/publicCalendar.ts",
       "target": "server/services/resultsCalendarService.ts",
+      "kind": "import",
+      "line": 4
+    },
+    {
+      "source": "server/services/publicCards.ts",
+      "target": "src/config/companyDirectory.ts",
+      "kind": "import",
+      "line": 2
+    },
+    {
+      "source": "server/services/publicCards.ts",
+      "target": "src/utils/timeFormat.ts",
       "kind": "import",
       "line": 3
     },
@@ -8736,15 +8904,21 @@
     },
     {
       "source": "server/services/seoPrerender.ts",
+      "target": "server/services/publicCards.ts",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "source": "server/services/seoPrerender.ts",
       "target": "server/database/announcementDao.ts",
       "kind": "import",
-      "line": 3
+      "line": 4
     },
     {
       "source": "server/services/seoPrerender.ts",
       "target": "server/utils/helpers.ts",
       "kind": "import",
-      "line": 4
+      "line": 5
     },
     {
       "source": "server/services/seoService.ts",
@@ -9885,6 +10059,30 @@
       "target": "src/shared/performanceSummary.ts",
       "kind": "import",
       "line": 6
+    },
+    {
+      "source": "server/tests/discoveryArchive.test.ts",
+      "target": "server/api/filingArchive.ts",
+      "kind": "import",
+      "line": 5
+    },
+    {
+      "source": "server/tests/discoveryArchive.test.ts",
+      "target": "server/services/publicCards.ts",
+      "kind": "import",
+      "line": 6
+    },
+    {
+      "source": "server/tests/discoveryArchive.test.ts",
+      "target": "server/services/cardImage.ts",
+      "kind": "import",
+      "line": 7
+    },
+    {
+      "source": "server/tests/discoveryArchive.test.ts",
+      "target": "server/services/seoPrerender.ts",
+      "kind": "import",
+      "line": 8
     },
     {
       "source": "server/tests/egressCache.test.ts",
@@ -11220,69 +11418,75 @@
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "src/shared/filingPresentation.ts",
+      "target": "server/services/publicCards.ts",
       "kind": "import",
       "line": 1
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "src/utils/timeFormat.ts",
+      "target": "src/shared/filingPresentation.ts",
       "kind": "import",
       "line": 2
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "server/utils/companyPeers.ts",
+      "target": "src/utils/timeFormat.ts",
       "kind": "import",
       "line": 3
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "server/utils/routeHeading.ts",
+      "target": "server/utils/companyPeers.ts",
       "kind": "import",
       "line": 4
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "src/shared/companyFilings.ts",
+      "target": "server/utils/routeHeading.ts",
       "kind": "import",
       "line": 5
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "src/shared/scripMatching.ts",
+      "target": "src/shared/companyFilings.ts",
       "kind": "import",
-      "line": 12
+      "line": 6
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "src/config/topCompanies.ts",
+      "target": "src/shared/scripMatching.ts",
       "kind": "import",
       "line": 13
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "src/config/exchangeCompanies.ts",
+      "target": "src/config/topCompanies.ts",
       "kind": "import",
       "line": 14
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "src/config/companyDirectory.ts",
+      "target": "src/config/exchangeCompanies.ts",
       "kind": "import",
       "line": 15
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "server/utils/stockResolver.ts",
+      "target": "src/config/companyDirectory.ts",
       "kind": "import",
       "line": 16
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "server/utils/helpers.ts",
+      "target": "server/utils/stockResolver.ts",
       "kind": "import",
       "line": 17
+    },
+    {
+      "source": "server/tests/sevenFixes.test.ts",
+      "target": "server/utils/helpers.ts",
+      "kind": "import",
+      "line": 18
     },
     {
       "source": "server/tests/spaRouteParity.test.ts",
@@ -11988,189 +12192,195 @@
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/hooks/useCalendarDialog.ts",
+      "target": "src/components/FilingArchive.tsx",
       "kind": "import",
       "line": 1
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/utils/sourceHealth.ts",
+      "target": "src/hooks/useCalendarDialog.ts",
       "kind": "import",
       "line": 2
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/components/ui/PageHeading.tsx",
+      "target": "src/utils/sourceHealth.ts",
       "kind": "import",
       "line": 3
     },
     {
       "source": "src/components/Announcements.tsx",
+      "target": "src/components/ui/PageHeading.tsx",
+      "kind": "import",
+      "line": 4
+    },
+    {
+      "source": "src/components/Announcements.tsx",
       "target": "src/api.ts",
       "kind": "import",
-      "line": 6
+      "line": 7
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/developerMode.ts",
       "kind": "import",
-      "line": 15
+      "line": 16
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/cashfree.ts",
       "kind": "import",
-      "line": 16
+      "line": 17
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/components/ui/CustomDropdown.tsx",
       "kind": "import",
-      "line": 17
+      "line": 18
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/timeFormat.ts",
       "kind": "import",
-      "line": 20
+      "line": 21
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/cleanBseSubject.ts",
       "kind": "import",
-      "line": 21
+      "line": 22
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/pdfHelper.ts",
       "kind": "import",
-      "line": 22
+      "line": 23
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/shareUrls.ts",
       "kind": "import",
-      "line": 23
+      "line": 24
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/context/AuthContext.tsx",
       "kind": "import",
-      "line": 24
+      "line": 25
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/context/IntelModalContext.tsx",
       "kind": "import",
-      "line": 25
+      "line": 26
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/aiQuota.ts",
       "kind": "import",
-      "line": 26
+      "line": 27
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/hooks/useBodyScrollLock.ts",
       "kind": "import",
-      "line": 27
+      "line": 28
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/hooks/useFeedDensity.ts",
       "kind": "import",
-      "line": 28
+      "line": 29
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/hooks/usePullToRefresh.ts",
       "kind": "import",
-      "line": 29
+      "line": 30
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/hooks/useVisibilityInterval.ts",
       "kind": "import",
-      "line": 30
+      "line": 31
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/components/ui/PullToRefreshIndicator.tsx",
       "kind": "import",
-      "line": 31
+      "line": 32
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/components/ui/ActionButton.tsx",
       "kind": "import",
-      "line": 32
+      "line": 33
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/clusterAnnouncements.ts",
       "kind": "import",
-      "line": 33
+      "line": 34
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/noiseFilter.ts",
       "kind": "import",
-      "line": 34
+      "line": 35
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/cache.ts",
       "kind": "import",
-      "line": 35
+      "line": 36
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/announcementFeed.ts",
       "kind": "import",
-      "line": 36
+      "line": 37
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/motionTokens.ts",
       "kind": "import",
-      "line": 37
+      "line": 38
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/components/AiSummaryViewer.tsx",
       "kind": "import",
-      "line": 50
+      "line": 51
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/components/ui/helios.tsx",
       "kind": "import",
-      "line": 51
+      "line": 52
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/components/ui/motion/WatchlistStarButton.tsx",
       "kind": "import",
-      "line": 52
+      "line": 53
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/components/ui/motion/ShareActionMenu.tsx",
       "kind": "import",
-      "line": 53
+      "line": 54
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/components/notes/SaveNoteButton.tsx",
       "kind": "import",
-      "line": 54
+      "line": 55
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/components/ui/motion/RollingNumber.tsx",
       "kind": "import",
-      "line": 55
+      "line": 56
     },
     {
       "source": "src/components/AuthModal.tsx",
@@ -12270,177 +12480,183 @@
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/shared/productFacts.ts",
+      "target": "src/components/FilingArchive.tsx",
       "kind": "import",
       "line": 1
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/hooks/useForegroundRefresh.ts",
+      "target": "src/shared/productFacts.ts",
       "kind": "import",
       "line": 2
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/utils/companyIntelSnapshots.ts",
+      "target": "src/hooks/useForegroundRefresh.ts",
       "kind": "import",
       "line": 3
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/shared/resultFiling.ts",
+      "target": "src/utils/companyIntelSnapshots.ts",
       "kind": "import",
       "line": 4
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/shared/companyFilings.ts",
+      "target": "src/shared/resultFiling.ts",
       "kind": "import",
       "line": 5
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/components/ui/ListPagination.tsx",
+      "target": "src/shared/companyFilings.ts",
       "kind": "import",
       "line": 6
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/styles/overnight-adr.css",
+      "target": "src/components/ui/ListPagination.tsx",
       "kind": "import",
       "line": 7
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/components/adr/OvernightAdr.tsx",
+      "target": "src/styles/overnight-adr.css",
       "kind": "import",
       "line": 8
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/utils/motionTokens.ts",
+      "target": "src/components/adr/OvernightAdr.tsx",
       "kind": "import",
-      "line": 18
+      "line": 9
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/components/ui/motion/ShareActionMenu.tsx",
+      "target": "src/utils/motionTokens.ts",
       "kind": "import",
       "line": 19
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/components/notes/SaveNoteButton.tsx",
+      "target": "src/components/ui/motion/ShareActionMenu.tsx",
       "kind": "import",
       "line": 20
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/components/ui/motion/RollingNumber.tsx",
+      "target": "src/components/notes/SaveNoteButton.tsx",
       "kind": "import",
       "line": 21
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/api.ts",
+      "target": "src/components/ui/motion/RollingNumber.tsx",
       "kind": "import",
       "line": 22
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/utils/cashfree.ts",
+      "target": "src/api.ts",
       "kind": "import",
       "line": 23
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/utils/pdfHelper.ts",
+      "target": "src/utils/cashfree.ts",
       "kind": "import",
       "line": 24
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/utils/cleanBseSubject.ts",
+      "target": "src/utils/pdfHelper.ts",
       "kind": "import",
       "line": 25
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/utils/timeFormat.ts",
+      "target": "src/utils/cleanBseSubject.ts",
       "kind": "import",
       "line": 26
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/context/IntelModalContext.tsx",
+      "target": "src/utils/timeFormat.ts",
       "kind": "import",
-      "line": 29
+      "line": 27
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/context/AuthContext.tsx",
+      "target": "src/context/IntelModalContext.tsx",
       "kind": "import",
       "line": 30
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/utils/aiQuota.ts",
+      "target": "src/context/AuthContext.tsx",
       "kind": "import",
       "line": 31
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/hooks/useBodyScrollLock.ts",
+      "target": "src/utils/aiQuota.ts",
       "kind": "import",
       "line": 32
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/components/ui/ComponentSkeleton.tsx",
+      "target": "src/hooks/useBodyScrollLock.ts",
       "kind": "import",
       "line": 33
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/components/ui/DesignedSkeletons.tsx",
+      "target": "src/components/ui/ComponentSkeleton.tsx",
       "kind": "import",
       "line": 34
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/components/ui/HonestProgressBar.tsx",
+      "target": "src/components/ui/DesignedSkeletons.tsx",
       "kind": "import",
       "line": 35
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/components/ui/TimeoutRetryState.tsx",
+      "target": "src/components/ui/HonestProgressBar.tsx",
       "kind": "import",
       "line": 36
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/components/ui/ActionButton.tsx",
+      "target": "src/components/ui/TimeoutRetryState.tsx",
       "kind": "import",
       "line": 37
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
-      "target": "src/components/ui/helios.tsx",
+      "target": "src/components/ui/ActionButton.tsx",
       "kind": "import",
       "line": 38
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
+      "target": "src/components/ui/helios.tsx",
+      "kind": "import",
+      "line": 39
+    },
+    {
+      "source": "src/components/CompanyIntelligenceModal.tsx",
       "target": "src/components/QuarterlyResultsLedger.tsx",
       "kind": "import",
-      "line": 40
+      "line": 41
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
       "target": "src/components/AiSummaryViewer.tsx",
       "kind": "import",
-      "line": 41
+      "line": 42
     },
     {
       "source": "src/components/CookieConsentBanner.tsx",
@@ -12457,6 +12673,18 @@
     {
       "source": "src/components/DeviceNotificationControl.tsx",
       "target": "src/components/ui/Switch.tsx",
+      "kind": "import",
+      "line": 4
+    },
+    {
+      "source": "src/components/FilingArchive.tsx",
+      "target": "src/utils/timeFormat.ts",
+      "kind": "import",
+      "line": 3
+    },
+    {
+      "source": "src/components/FilingArchive.tsx",
+      "target": "src/utils/shareUrls.ts",
       "kind": "import",
       "line": 4
     },
@@ -12768,75 +12996,81 @@
     },
     {
       "source": "src/components/ImpactRadar.tsx",
-      "target": "src/components/RadarReactionBrief.tsx",
+      "target": "src/components/RadarArchive.tsx",
       "kind": "import",
       "line": 1
     },
     {
       "source": "src/components/ImpactRadar.tsx",
-      "target": "src/shared/radarReaction.ts",
+      "target": "src/components/RadarReactionBrief.tsx",
       "kind": "import",
       "line": 2
     },
     {
       "source": "src/components/ImpactRadar.tsx",
-      "target": "src/api.ts",
+      "target": "src/shared/radarReaction.ts",
       "kind": "import",
-      "line": 6
+      "line": 3
     },
     {
       "source": "src/components/ImpactRadar.tsx",
-      "target": "src/context/AuthContext.tsx",
+      "target": "src/api.ts",
       "kind": "import",
       "line": 7
     },
     {
       "source": "src/components/ImpactRadar.tsx",
-      "target": "src/hooks/useVisibilityInterval.ts",
+      "target": "src/context/AuthContext.tsx",
       "kind": "import",
       "line": 8
     },
     {
       "source": "src/components/ImpactRadar.tsx",
-      "target": "src/components/RadarWindow.tsx",
+      "target": "src/hooks/useVisibilityInterval.ts",
       "kind": "import",
       "line": 9
     },
     {
       "source": "src/components/ImpactRadar.tsx",
-      "target": "src/components/RadarMovementPanel.tsx",
+      "target": "src/components/RadarWindow.tsx",
       "kind": "import",
       "line": 10
     },
     {
       "source": "src/components/ImpactRadar.tsx",
-      "target": "src/components/ui/ActionButton.tsx",
+      "target": "src/components/RadarMovementPanel.tsx",
       "kind": "import",
       "line": 11
     },
     {
       "source": "src/components/ImpactRadar.tsx",
-      "target": "src/utils/impactRadarFeed.ts",
+      "target": "src/components/ui/ActionButton.tsx",
       "kind": "import",
       "line": 12
     },
     {
       "source": "src/components/ImpactRadar.tsx",
-      "target": "src/utils/radarCompanyGroups.ts",
+      "target": "src/utils/impactRadarFeed.ts",
       "kind": "import",
       "line": 13
     },
     {
       "source": "src/components/ImpactRadar.tsx",
-      "target": "src/shared/impactRadar.ts",
+      "target": "src/utils/radarCompanyGroups.ts",
       "kind": "import",
       "line": 14
     },
     {
       "source": "src/components/ImpactRadar.tsx",
+      "target": "src/shared/impactRadar.ts",
+      "kind": "import",
+      "line": 15
+    },
+    {
+      "source": "src/components/ImpactRadar.tsx",
       "target": "src/styles/impact-radar.css",
       "kind": "import",
-      "line": 16
+      "line": 17
     },
     {
       "source": "src/components/LandingPage.tsx",
@@ -13689,6 +13923,18 @@
       "target": "src/components/ui/ActionButton.tsx",
       "kind": "import",
       "line": 28
+    },
+    {
+      "source": "src/components/RadarArchive.tsx",
+      "target": "src/shared/impactRadar.ts",
+      "kind": "import",
+      "line": 2
+    },
+    {
+      "source": "src/components/RadarArchive.tsx",
+      "target": "src/utils/timeFormat.ts",
+      "kind": "import",
+      "line": 3
     },
     {
       "source": "src/components/RadarMovementPanel.tsx",
@@ -16515,7 +16761,8 @@
         "server/api/faq.ts",
         "server/database/faqQuotaDao.ts",
         "server/services/faqQuestionLog.ts",
-        "supabase/migrations/20261030114813_durable_faq_quota.sql"
+        "supabase/migrations/20261030114813_durable_faq_quota.sql",
+        "server/api/filingArchive.ts"
       ],
       "tests": [
         "server/tests/storageQuotaSwitch.test.ts",
@@ -16549,7 +16796,10 @@
         "server/utils/routeHeading.ts",
         "server/security/cspNonce.ts",
         "server/security/cspReports.ts",
-        "server/security/responseHeaders.ts"
+        "server/security/responseHeaders.ts",
+        "server/api/filingArchive.ts",
+        "server/services/publicCards.ts",
+        "server/services/cardImage.ts"
       ],
       "tests": [
         "server/tests/routeResolution.test.ts",
@@ -16722,7 +16972,11 @@
         "server/database/announcementDao.ts",
         "server/services/monitor.ts",
         "server/utils/stockResolver.ts",
-        "server/utils/routeHeading.ts"
+        "server/utils/routeHeading.ts",
+        "server/services/publicCards.ts",
+        "server/services/cardImage.ts",
+        "server/tests/discoveryArchive.test.ts",
+        "scripts/verify-filing-social-preview.mjs"
       ],
       "tests": [
         "server/tests/faqBank.test.ts",
@@ -16835,7 +17089,10 @@
         "src/components/LandingPage.tsx",
         "src/components/NotificationInbox.tsx",
         "src/utils/haptics.ts",
-        "src/components/ui/PageHeading.tsx"
+        "src/components/ui/PageHeading.tsx",
+        "src/components/FilingArchive.tsx",
+        "src/components/RadarArchive.tsx",
+        "scripts/verify-command-palette-focus.mjs"
       ],
       "tests": [
         "server/tests/routeResolution.test.ts",
@@ -16948,7 +17205,9 @@
         "src/utils/resultTiming.ts",
         "src/components/ResultTimingPanel.tsx",
         "src/components/ui/CalendarDateBadge3D.tsx",
-        "src/styles/calendar-material.css"
+        "src/styles/calendar-material.css",
+        "src/components/filingArchive.css",
+        "scripts/verify-command-palette-focus.mjs"
       ],
       "tests": [
         "server/tests/homeNews.test.ts",
@@ -17030,7 +17289,11 @@
         "src/utils/companyIntelSnapshots.ts",
         "server/services/currentResultEvidence.ts",
         "src/shared/newsRelevance.ts",
-        "src/utils/sourceHealth.ts"
+        "src/utils/sourceHealth.ts",
+        "src/components/FilingArchive.tsx",
+        "src/components/filingArchive.css",
+        "server/api/filingArchive.ts",
+        "server/tests/discoveryArchive.test.ts"
       ],
       "tests": [
         "server/tests/core.test.ts",
@@ -17361,7 +17624,8 @@
         "server/database/radarCompanyContextDao.ts",
         "server/services/radarCompanyContextService.ts",
         "supabase/migrations/20261103161436_radar_company_relative_volatility.sql",
-        "src/shared/newsRelevance.ts"
+        "src/shared/newsRelevance.ts",
+        "src/components/RadarArchive.tsx"
       ],
       "tests": [
         "server/tests/impactRadar.test.ts",
@@ -17661,7 +17925,7 @@
     },
     {
       "file": "server.ts",
-      "line": 83,
+      "line": 85,
       "receiver": "app",
       "method": "USE",
       "path": "compression({ threshold: 1024, // Don't compress payloads under 1KB level: 6, // Optimal balance between CPU usage and compression ratio filter: (req, res) => { // 1. Honor client bypass header if requested if (req.headers['x-no-compression",
@@ -17669,7 +17933,7 @@
     },
     {
       "file": "server.ts",
-      "line": 115,
+      "line": 117,
       "receiver": "app",
       "method": "USE",
       "path": "responseHeaders(undefined, cspTrialEnabled)",
@@ -17677,7 +17941,7 @@
     },
     {
       "file": "server.ts",
-      "line": 116,
+      "line": 118,
       "receiver": "app",
       "method": "USE",
       "path": "cspReportRouter()",
@@ -17685,7 +17949,7 @@
     },
     {
       "file": "server.ts",
-      "line": 117,
+      "line": 119,
       "receiver": "app",
       "method": "USE",
       "path": "/api/payments/webhook",
@@ -17695,7 +17959,7 @@
     },
     {
       "file": "server.ts",
-      "line": 118,
+      "line": 120,
       "receiver": "app",
       "method": "USE",
       "path": "['/mcp','/register']",
@@ -17705,7 +17969,7 @@
     },
     {
       "file": "server.ts",
-      "line": 119,
+      "line": 121,
       "receiver": "app",
       "method": "USE",
       "path": "['/token','/revoke']",
@@ -17715,7 +17979,7 @@
     },
     {
       "file": "server.ts",
-      "line": 120,
+      "line": 122,
       "receiver": "app",
       "method": "USE",
       "path": "express.json({ limit: '1mb' })",
@@ -17723,7 +17987,7 @@
     },
     {
       "file": "server.ts",
-      "line": 121,
+      "line": 123,
       "receiver": "app",
       "method": "USE",
       "path": "cookieParser()",
@@ -17731,7 +17995,7 @@
     },
     {
       "file": "server.ts",
-      "line": 123,
+      "line": 125,
       "receiver": "app",
       "method": "GET",
       "path": "/api/cron/poll-announcements",
@@ -17741,7 +18005,7 @@
     },
     {
       "file": "server.ts",
-      "line": 141,
+      "line": 143,
       "receiver": "app",
       "method": "USE",
       "path": "/activate-gift",
@@ -17751,7 +18015,7 @@
     },
     {
       "file": "server.ts",
-      "line": 144,
+      "line": 146,
       "receiver": "app",
       "method": "USE",
       "path": "authMiddleware",
@@ -17759,7 +18023,7 @@
     },
     {
       "file": "server.ts",
-      "line": 148,
+      "line": 150,
       "receiver": "app",
       "method": "GET",
       "path": "/sw.js",
@@ -17769,7 +18033,7 @@
     },
     {
       "file": "server.ts",
-      "line": 169,
+      "line": 171,
       "receiver": "app",
       "method": "GET",
       "path": "/OneSignalSDKWorker.js",
@@ -17779,7 +18043,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5363,
+      "line": 5379,
       "receiver": "app",
       "method": "GET",
       "path": "['/health', '/healthz']",
@@ -17789,7 +18053,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5369,
+      "line": 5385,
       "receiver": "app",
       "method": "GET",
       "path": "/robots.txt",
@@ -17799,7 +18063,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5375,
+      "line": 5391,
       "receiver": "app",
       "method": "GET",
       "path": "['/sitemap.xml', '/sitemap', '/sitemap_index.xml', '/sitemap.txt']",
@@ -17809,7 +18073,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5384,
+      "line": 5400,
       "receiver": "app",
       "method": "GET",
       "path": "/sitemap-core.xml",
@@ -17819,7 +18083,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5422,
+      "line": 5437,
       "receiver": "app",
       "method": "GET",
       "path": "/sitemap-filings-hot.xml",
@@ -17829,7 +18093,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5459,
+      "line": 5470,
       "receiver": "app",
       "method": "GET",
       "path": "['/rss.xml', '/rss', '/feed.xml', '/feed']",
@@ -17839,7 +18103,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5525,
+      "line": 5536,
       "receiver": "app",
       "method": "GET",
       "path": "[/^\\/https?:\\/?\\/?(?:www\\.)?bsenexus\\.in\\/sitemap(?:\\.xml)?$/i]",
@@ -17849,7 +18113,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5530,
+      "line": 5541,
       "receiver": "app",
       "method": "GET",
       "path": "[`/${INDEXNOW_KEY}.txt`, '/indexnow-key.txt']",
@@ -17859,7 +18123,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5538,
+      "line": 5549,
       "receiver": "app",
       "method": "GET",
       "path": "/opensearch.xml",
@@ -17869,7 +18133,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5545,
+      "line": 5556,
       "receiver": "app",
       "method": "GET",
       "path": "['/.well-known/ai-plugin.json', '/ai-plugin.json']",
@@ -17879,7 +18143,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5571,
+      "line": 5580,
       "receiver": "app",
       "method": "GET",
       "path": "[sourcePath, sourcePath + '/']",
@@ -17889,7 +18153,17 @@
     },
     {
       "file": "server.ts",
-      "line": 5578,
+      "line": 5586,
+      "receiver": "app",
+      "method": "GET",
+      "path": "/share-card/v1/:kind/:id/:revision",
+      "middleware": [
+        "cardImageHandler(id=>getAnnouncementById(id,true))"
+      ]
+    },
+    {
+      "file": "server.ts",
+      "line": 5589,
       "receiver": "app",
       "method": "GET",
       "path": "/filing/:symbol/:newsId",
@@ -17899,7 +18173,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5638,
+      "line": 5648,
       "receiver": "app",
       "method": "GET",
       "path": "/filing/:symbol",
@@ -17909,7 +18183,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5649,
+      "line": 5659,
       "receiver": "app",
       "method": "GET",
       "path": "['/filing', '/filing/']",
@@ -17919,7 +18193,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5655,
+      "line": 5665,
       "receiver": "app",
       "method": "GET",
       "path": "/announcement/:newsId",
@@ -17929,7 +18203,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5985,
+      "line": 5989,
       "receiver": "app",
       "method": "GET",
       "path": "/results/:symbol/:quarterKey",
@@ -17939,7 +18213,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6040,
+      "line": 6044,
       "receiver": "app",
       "method": "GET",
       "path": "/ai-docs",
@@ -17949,7 +18223,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6043,
+      "line": 6047,
       "receiver": "app",
       "method": "GET",
       "path": "['/company/:symbol', '/stock/:symbol']",
@@ -17959,7 +18233,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6118,
+      "line": 6127,
       "receiver": "app",
       "method": "GET",
       "path": "/guides/:slug",
@@ -17969,7 +18243,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6164,
+      "line": 6173,
       "receiver": "app",
       "method": "GET",
       "path": "['/faq', '/faqs']",
@@ -17979,7 +18253,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6171,
+      "line": 6180,
       "receiver": "app",
       "method": "GET",
       "path": "['/pricing', '/pricing/']",
@@ -17989,7 +18263,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6178,
+      "line": 6187,
       "receiver": "app",
       "method": "GET",
       "path": "['/plans', '/plans/']",
@@ -17999,7 +18273,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6183,
+      "line": 6192,
       "receiver": "app",
       "method": "GET",
       "path": "['/guides', '/guides/']",
@@ -18009,7 +18283,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6190,
+      "line": 6199,
       "receiver": "app",
       "method": "GET",
       "path": "['/market-guides', '/market-guides/']",
@@ -18019,7 +18293,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6195,
+      "line": 6204,
       "receiver": "app",
       "method": "GET",
       "path": "['/companies', '/companies/']",
@@ -18029,7 +18303,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6202,
+      "line": 6211,
       "receiver": "app",
       "method": "GET",
       "path": "['/company-directory', '/company-directory/']",
@@ -18039,7 +18313,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6207,
+      "line": 6216,
       "receiver": "app",
       "method": "GET",
       "path": "['/about', '/about/']",
@@ -18049,7 +18323,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6214,
+      "line": 6223,
       "receiver": "app",
       "method": "GET",
       "path": "['/contact', '/contact/']",
@@ -18059,7 +18333,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6221,
+      "line": 6230,
       "receiver": "app",
       "method": "GET",
       "path": "['/disclaimer', '/disclaimer/']",
@@ -18069,7 +18343,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6228,
+      "line": 6237,
       "receiver": "app",
       "method": "GET",
       "path": "['/privacy-policy', '/privacy-policy/']",
@@ -18079,7 +18353,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6235,
+      "line": 6244,
       "receiver": "app",
       "method": "GET",
       "path": "['/privacy', '/privacy/']",
@@ -18089,7 +18363,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6241,
+      "line": 6250,
       "receiver": "app",
       "method": "GET",
       "path": "['/terms', '/terms/']",
@@ -18099,7 +18373,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6248,
+      "line": 6257,
       "receiver": "app",
       "method": "GET",
       "path": "['/terms-of-service', '/terms-of-service/']",
@@ -18109,7 +18383,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6253,
+      "line": 6262,
       "receiver": "app",
       "method": "GET",
       "path": "/embed/widget",
@@ -18119,7 +18393,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6307,
+      "line": 6316,
       "receiver": "app",
       "method": "GET",
       "path": "/sitemap-companies.xml",
@@ -18129,7 +18403,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6327,
+      "line": 6335,
       "receiver": "app",
       "method": "GET",
       "path": "/sitemap-guides.xml",
@@ -18139,7 +18413,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6345,
+      "line": 6353,
       "receiver": "app",
       "method": "GET",
       "path": "/llms.txt",
@@ -18149,7 +18423,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6350,
+      "line": 6358,
       "receiver": "app",
       "method": "GET",
       "path": "/llms-full.txt",
@@ -18159,7 +18433,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6360,
+      "line": 6368,
       "receiver": "app",
       "method": "GET",
       "path": "/^\\/google([a-zA-Z0-9_-]+)\\.html$/",
@@ -18169,7 +18443,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6370,
+      "line": 6378,
       "receiver": "app",
       "method": "GET",
       "path": "/",
@@ -18179,7 +18453,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6373,
+      "line": 6381,
       "receiver": "app",
       "method": "USE",
       "path": "express.static(path.join(process.cwd(), 'public'), { maxAge: '1d', immutable: false, setHeaders: (res, filePath) => { if (filePath.includes(`${path.sep}fonts${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=2592000'); if (fileP",
@@ -18187,7 +18461,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6383,
+      "line": 6391,
       "receiver": "app",
       "method": "USE",
       "path": "['/api', '/auth']",
@@ -18197,7 +18471,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6389,
+      "line": 6397,
       "receiver": "app",
       "method": "USE",
       "path": "/auth",
@@ -18207,7 +18481,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6392,
+      "line": 6400,
       "receiver": "app",
       "method": "POST",
       "path": "/api/security/verify-recaptcha",
@@ -18218,7 +18492,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6433,
+      "line": 6441,
       "receiver": "app",
       "method": "USE",
       "path": "/api",
@@ -18229,7 +18503,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6437,
+      "line": 6445,
       "receiver": "app",
       "method": "USE",
       "path": "['/api/*', '/auth/*']",
@@ -18239,7 +18513,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6442,
+      "line": 6450,
       "receiver": "app",
       "method": "USE",
       "path": "(err: any, req: express.Request, res: express.Response, next: express.NextFunction) => { if (req.path.startsWith('/api') || req.path.startsWith('/auth')) { console.error(\"API Error handler caught:\", err?.message || err); const isProd = proc",
@@ -18247,7 +18521,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6867,
+      "line": 6875,
       "receiver": "app",
       "method": "GET",
       "path": "SPA_PATHS",
@@ -18257,7 +18531,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6903,
+      "line": 6911,
       "receiver": "app",
       "method": "USE",
       "path": "(req, res, next) => { if (req.method !== 'GET' && req.method !== 'HEAD') return next(); const p = normalizeSpaPath(req.path); if ( p === '/' || p === '/announcements' || p === '/results-calendar' || p === '/watchlist' || p === '/watchlists'",
@@ -18265,7 +18539,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6941,
+      "line": 6949,
       "receiver": "app",
       "method": "USE",
       "path": "vite.middlewares",
@@ -18273,7 +18547,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6952,
+      "line": 6960,
       "receiver": "app",
       "method": "GET",
       "path": "/index.html",
@@ -18283,7 +18557,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6955,
+      "line": 6963,
       "receiver": "app",
       "method": "USE",
       "path": "express.static(distPath, { maxAge: '1y', immutable: true, index: false, setHeaders: (res, filePath) => { if (filePath.endsWith('.html')) { res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600'); } } }",
@@ -18291,7 +18565,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6975,
+      "line": 6983,
       "receiver": "app",
       "method": "GET",
       "path": "['/announcements', '/announcements/']",
@@ -18301,7 +18575,7 @@
     },
     {
       "file": "server.ts",
-      "line": 7022,
+      "line": 7030,
       "receiver": "app",
       "method": "GET",
       "path": "*",
@@ -18530,7 +18804,7 @@
     },
     {
       "file": "server/api/impactRadar.ts",
-      "line": 10,
+      "line": 11,
       "receiver": "impactRadarRouter",
       "method": "USE",
       "path": "(_req, res, next) => { res.setHeader('Cache-Control', 'private, no-store'); next(); }",
@@ -18538,7 +18812,7 @@
     },
     {
       "file": "server/api/impactRadar.ts",
-      "line": 20,
+      "line": 25,
       "receiver": "impactRadarRouter",
       "method": "GET",
       "path": "/",
@@ -18549,7 +18823,18 @@
     },
     {
       "file": "server/api/impactRadar.ts",
-      "line": 33,
+      "line": 39,
+      "receiver": "impactRadarRouter",
+      "method": "GET",
+      "path": "/archive/events",
+      "middleware": [
+        "apiRateLimiter",
+        "<handler>"
+      ]
+    },
+    {
+      "file": "server/api/impactRadar.ts",
+      "line": 53,
       "receiver": "impactRadarRouter",
       "method": "GET",
       "path": "/categories",
@@ -18560,7 +18845,7 @@
     },
     {
       "file": "server/api/impactRadar.ts",
-      "line": 36,
+      "line": 56,
       "receiver": "impactRadarRouter",
       "method": "GET",
       "path": "/following",
@@ -18571,7 +18856,7 @@
     },
     {
       "file": "server/api/impactRadar.ts",
-      "line": 40,
+      "line": 60,
       "receiver": "impactRadarRouter",
       "method": "PUT",
       "path": "/:id/follow",
@@ -18583,7 +18868,7 @@
     },
     {
       "file": "server/api/impactRadar.ts",
-      "line": 50,
+      "line": 70,
       "receiver": "impactRadarRouter",
       "method": "POST",
       "path": "/admin/publish",
@@ -18596,7 +18881,7 @@
     },
     {
       "file": "server/api/impactRadar.ts",
-      "line": 64,
+      "line": 84,
       "receiver": "impactRadarRouter",
       "method": "GET",
       "path": "/:id/movement",
@@ -18607,7 +18892,7 @@
     },
     {
       "file": "server/api/impactRadar.ts",
-      "line": 74,
+      "line": 94,
       "receiver": "impactRadarRouter",
       "method": "GET",
       "path": "/:id",
@@ -18905,7 +19190,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 119,
+      "line": 120,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "telegramLinksRouter",
@@ -18913,7 +19198,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 122,
+      "line": 123,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "/ai/connections",
@@ -18923,7 +19208,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 123,
+      "line": 124,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "/ai",
@@ -18933,7 +19218,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 126,
+      "line": 127,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "/seo",
@@ -18945,7 +19230,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 129,
+      "line": 130,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "/payments",
@@ -18955,7 +19240,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 130,
+      "line": 131,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "/gifts",
@@ -18965,7 +19250,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 133,
+      "line": 134,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "/referrals",
@@ -18975,7 +19260,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 136,
+      "line": 137,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "/faq",
@@ -18985,7 +19270,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 139,
+      "line": 140,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "/notes",
@@ -18995,7 +19280,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 140,
+      "line": 141,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "/impact-radar",
@@ -19005,7 +19290,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 143,
+      "line": 144,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/market-guides",
@@ -19015,7 +19300,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 152,
+      "line": 153,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/market-guides/:slug",
@@ -19025,7 +19310,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 165,
+      "line": 166,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/config/public",
@@ -19035,7 +19320,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 172,
+      "line": 173,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/health",
@@ -19045,7 +19330,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 196,
+      "line": 197,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/cron/poll",
@@ -19055,7 +19340,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 201,
+      "line": 202,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/ping",
@@ -19065,7 +19350,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 206,
+      "line": 207,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/cache/stats",
@@ -19076,7 +19361,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 216,
+      "line": 217,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/cache/clear",
@@ -19087,7 +19372,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 237,
+      "line": 238,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/circuit-breakers",
@@ -19098,7 +19383,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 245,
+      "line": 246,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/circuit-breakers/:name/reset",
@@ -19109,7 +19394,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 260,
+      "line": 261,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/circuit-breakers/reset-all",
@@ -19120,7 +19405,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 295,
+      "line": 296,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/settings",
@@ -19130,7 +19415,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 336,
+      "line": 337,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/settings",
@@ -19141,7 +19426,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 359,
+      "line": 360,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/logs",
@@ -19152,7 +19437,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 370,
+      "line": 371,
       "receiver": "apiRouter",
       "method": "DELETE",
       "path": "/logs",
@@ -19163,7 +19448,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 380,
+      "line": 381,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/admin/ai-usage",
@@ -19174,7 +19459,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 441,
+      "line": 442,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/admin/ai-verify",
@@ -19185,7 +19470,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 452,
+      "line": 453,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/client-log",
@@ -19196,7 +19481,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 469,
+      "line": 470,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/feedback",
@@ -19207,7 +19492,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 500,
+      "line": 501,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/feedback",
@@ -19218,7 +19503,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 509,
+      "line": 510,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/test-gemini",
@@ -19230,7 +19515,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 539,
+      "line": 540,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/announcements",
@@ -19241,7 +19526,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 587,
+      "line": 588,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/announcements/:id",
@@ -19251,7 +19536,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 601,
+      "line": 602,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/announcements/refresh",
@@ -19263,7 +19548,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 611,
+      "line": 612,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/billing/quota",
@@ -19273,7 +19558,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 621,
+      "line": 622,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/billing/reset-quota",
@@ -19284,7 +19569,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 654,
+      "line": 655,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/announcements/:id/generate-summary",
@@ -19296,7 +19581,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 785,
+      "line": 786,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/watchlists",
@@ -19307,7 +19592,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 791,
+      "line": 792,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/watchlists",
@@ -19318,7 +19603,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 797,
+      "line": 798,
       "receiver": "apiRouter",
       "method": "DELETE",
       "path": "/watchlists/:id",
@@ -19329,7 +19614,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 809,
+      "line": 810,
       "receiver": "apiRouter",
       "method": "DELETE",
       "path": "/watchlists/all/symbols",
@@ -19340,7 +19625,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 816,
+      "line": 817,
       "receiver": "apiRouter",
       "method": "DELETE",
       "path": "/watchlists/:id/symbols",
@@ -19351,7 +19636,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 823,
+      "line": 824,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/watchlists/reset-default",
@@ -19362,7 +19647,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 830,
+      "line": 831,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "[\"/watchlists/sync\", \"/watchlists/sync-historical\"]",
@@ -19373,7 +19658,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 841,
+      "line": 842,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/watchlists/sync-stock",
@@ -19384,7 +19669,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 856,
+      "line": 857,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/results-calendar/sync-stock",
@@ -19395,7 +19680,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 871,
+      "line": 872,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/stock-master",
@@ -19406,7 +19691,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 879,
+      "line": 880,
       "receiver": "apiRouter",
       "method": "PATCH",
       "path": "/watchlists/:id/toggle",
@@ -19417,7 +19702,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 887,
+      "line": 888,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/watchlists/:id/symbols",
@@ -19428,7 +19713,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 906,
+      "line": 907,
       "receiver": "apiRouter",
       "method": "PATCH",
       "path": "/watchlists/:id/symbols/:symbol/priority",
@@ -19439,7 +19724,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 914,
+      "line": 915,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/watchlists/:id/symbols/bulk",
@@ -19450,7 +19735,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 952,
+      "line": 953,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/search-company",
@@ -19460,7 +19745,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 966,
+      "line": 967,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/stock/resolve",
@@ -19470,7 +19755,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1013,
+      "line": 1014,
       "receiver": "apiRouter",
       "method": "DELETE",
       "path": "/watchlists/:id/symbols/:symbol",
@@ -19481,7 +19766,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1020,
+      "line": 1021,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/watchlists/:id/symbols/remove-batch",
@@ -19492,7 +19777,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1034,
+      "line": 1035,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/watchlists/:id/symbols/priority-batch",
@@ -19503,7 +19788,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1064,
+      "line": 1065,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/toggle",
@@ -19514,7 +19799,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1065,
+      "line": 1066,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/toggle-engine",
@@ -19525,7 +19810,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1067,
+      "line": 1068,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/test-telegram",
@@ -19537,7 +19822,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1093,
+      "line": 1094,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/admin/push/broadcast",
@@ -19548,7 +19833,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1120,
+      "line": 1121,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/push/status",
@@ -19558,7 +19843,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1128,
+      "line": 1129,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/users/test-telegram",
@@ -19570,7 +19855,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1180,
+      "line": 1181,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/users/check-username",
@@ -19580,7 +19865,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1206,
+      "line": 1207,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/users/profile",
@@ -19591,7 +19876,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1267,
+      "line": 1268,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/users/profile",
@@ -19602,7 +19887,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1403,
+      "line": 1404,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/users/telegram/settings",
@@ -19613,7 +19898,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1506,
+      "line": 1507,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/test-bse",
@@ -19624,7 +19909,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1526,
+      "line": 1527,
       "receiver": "apiRouter",
       "method": "PATCH",
       "path": "/watchlists/:id/name",
@@ -19635,7 +19920,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1533,
+      "line": 1534,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/send-to-telegram-manual",
@@ -19647,7 +19932,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1589,
+      "line": 1590,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/send-holiday-telegram",
@@ -19659,7 +19944,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1629,
+      "line": 1630,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/results-calendar",
@@ -19669,7 +19954,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1644,
+      "line": 1645,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/results-calendar/refresh",
@@ -19681,7 +19966,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1676,
+      "line": 1677,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/results-calendar/telegram-broadcast",
@@ -19693,7 +19978,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1689,
+      "line": 1690,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/market/adr",
@@ -19703,7 +19988,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1691,
+      "line": 1692,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/story/feed",
@@ -19713,7 +19998,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1704,
+      "line": 1705,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "[\"/news\", \"/news/general\"]",
@@ -19723,7 +20008,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1716,
+      "line": 1717,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/news/watchlist",
@@ -19733,7 +20018,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1727,
+      "line": 1728,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/news/sources",
@@ -19744,7 +20029,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1745,
+      "line": 1746,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/news/stock/:symbol",
@@ -19754,7 +20039,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1756,
+      "line": 1757,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/news/summarize",
@@ -19766,7 +20051,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1856,
+      "line": 1857,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/news/telegram/send",
@@ -19778,7 +20063,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1875,
+      "line": 1876,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/news/telegram/digest",
@@ -19790,7 +20075,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1893,
+      "line": 1894,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/news/telegram/preferences",
@@ -19800,7 +20085,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1921,
+      "line": 1922,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/news/telegram/toggle-auto",
@@ -19811,7 +20096,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1978,
+      "line": 1979,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/news/telegram/trigger-worker",
@@ -19822,7 +20107,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1988,
+      "line": 1989,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/storage/status",
@@ -19833,7 +20118,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1997,
+      "line": 1998,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/storage/cleanup",
@@ -19844,7 +20129,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2007,
+      "line": 2008,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/storage/test-alert",
@@ -19855,7 +20140,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2025,
+      "line": 2026,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/storage/quota-mode",
@@ -19865,7 +20150,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2037,
+      "line": 2038,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/storage/quota-mode",
@@ -19876,7 +20161,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2062,
+      "line": 2063,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/storage/reset-quota",
@@ -19887,7 +20172,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2075,
+      "line": 2076,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/storage/reset-permission",
@@ -19898,7 +20183,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2088,
+      "line": 2089,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/admin/announcements/prune-percentage",
@@ -19909,7 +20194,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2119,
+      "line": 2120,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/stock-results-history",
@@ -19919,7 +20204,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2138,
+      "line": 2139,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/stocks/:scripCode/fetch-deep-history",
@@ -19931,7 +20216,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2151,
+      "line": 2152,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/stocks/:scripCode/fetch-deep-history",
@@ -19942,7 +20227,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2161,
+      "line": 2162,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/watchlist/fetch-deep-history",
@@ -19954,7 +20239,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2172,
+      "line": 2173,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/stocks/:scripCode/boost-runup-priority",
@@ -19965,7 +20250,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2184,
+      "line": 2185,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/stocks/:scripCode/runup-announcements",
@@ -19975,7 +20260,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2198,
+      "line": 2199,
       "receiver": "apiRouter",
       "method": "PATCH",
       "path": "/watchlists/symbols/:symbol/priority-sync",
@@ -19986,7 +20271,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2215,
+      "line": 2216,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/help/ask-ai",
@@ -19998,7 +20283,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2232,
+      "line": 2233,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "pdfOpenRouter",
@@ -20006,7 +20291,17 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2238,
+      "line": 2239,
+      "receiver": "apiRouter",
+      "method": "GET",
+      "path": "/filing-archive",
+      "middleware": [
+        "filingArchive"
+      ]
+    },
+    {
+      "file": "server/api/routes.ts",
+      "line": 2241,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/company-filing-counts",
@@ -20016,7 +20311,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2252,
+      "line": 2255,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/company-intel/:identifier",
@@ -20026,7 +20321,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2265,
+      "line": 2269,
       "receiver": "apiRouter",
       "method": "ALL",
       "path": "/company-intel/:identifier/ai-overview",
@@ -20038,7 +20333,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2330,
+      "line": 2334,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/stocks/:symbol/quote",
@@ -20048,7 +20343,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2346,
+      "line": 2350,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/material-events",
@@ -20058,7 +20353,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2384,
+      "line": 2388,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/notifications",
@@ -20068,7 +20363,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2414,
+      "line": 2418,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/notifications/unread-count",
@@ -20079,7 +20374,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2433,
+      "line": 2437,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/notifications/:id/read",
@@ -20090,7 +20385,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2443,
+      "line": 2447,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/notifications/read-batch",
@@ -20101,7 +20396,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2454,
+      "line": 2458,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/notifications/read-all",
@@ -20112,7 +20407,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2464,
+      "line": 2468,
       "receiver": "apiRouter",
       "method": "DELETE",
       "path": "/notifications",
@@ -20123,7 +20418,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2474,
+      "line": 2478,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/notifications/toggle-mute",
@@ -20134,7 +20429,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2533,
+      "line": 2537,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/alert-rules",
@@ -20145,7 +20440,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2544,
+      "line": 2548,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/alert-rules",
@@ -20156,7 +20451,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2554,
+      "line": 2558,
       "receiver": "apiRouter",
       "method": "PATCH",
       "path": "/alert-rules/:id/toggle",
@@ -20167,7 +20462,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2565,
+      "line": 2569,
       "receiver": "apiRouter",
       "method": "DELETE",
       "path": "/alert-rules/:id",
@@ -20178,7 +20473,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2575,
+      "line": 2579,
       "receiver": "apiRouter",
       "method": "PUT",
       "path": "/alert-rules/presets",
@@ -20189,7 +20484,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2584,
+      "line": 2588,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/market/indices",
@@ -20200,7 +20495,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2597,
+      "line": 2601,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/market/status",
@@ -20211,7 +20506,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2619,
+      "line": 2623,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/telemetry/event",
@@ -20222,7 +20517,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2654,
+      "line": 2658,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/admin/diagnostics",
@@ -20233,7 +20528,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2680,
+      "line": 2684,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/admin/diagnostics/clear",
@@ -20244,7 +20539,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2690,
+      "line": 2694,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/admin/diagnostics/test-alert",
@@ -20255,7 +20550,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2727,
+      "line": 2731,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/admin/diagnostics/approved-bugs",
@@ -20266,7 +20561,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2737,
+      "line": 2741,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/admin/diagnostics/approved-bugs",
@@ -20277,7 +20572,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2751,
+      "line": 2755,
       "receiver": "apiRouter",
       "method": "DELETE",
       "path": "/admin/diagnostics/approved-bugs/:id",
@@ -20288,7 +20583,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2761,
+      "line": 2765,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/admin/diagnostics/toggle-mute-alerts",
@@ -20299,7 +20594,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2778,
+      "line": 2782,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/security/audit",
@@ -20310,7 +20605,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2789,
+      "line": 2793,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/security/pen-test",
@@ -20321,7 +20616,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2800,
+      "line": 2804,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/admin/bloom-stats",
@@ -20332,7 +20627,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2810,
+      "line": 2814,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/admin/bloom-test",
@@ -20972,6 +21267,16 @@
       ]
     },
     {
+      "file": "server/tests/discoveryArchive.test.ts",
+      "line": 51,
+      "receiver": "app",
+      "method": "GET",
+      "path": "/share-card/v1/:kind/:id/:revision",
+      "middleware": [
+        "cardImageHandler(async()=>{reads++;return null;})"
+      ]
+    },
+    {
       "file": "server/tests/faqQuota.test.ts",
       "line": 36,
       "receiver": "app",
@@ -21236,7 +21541,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6560,
+      "line": 6568,
       "function": "fetch",
       "target": "`http://127.0.0.1:${port}/api/health`"
     },
@@ -21799,6 +22104,18 @@
       "target": "base+'/api/users/telegram/link'"
     },
     {
+      "file": "server/tests/discoveryArchive.test.ts",
+      "line": 56,
+      "function": "fetch",
+      "target": "url+new URL(card.image).pathname"
+    },
+    {
+      "file": "server/tests/discoveryArchive.test.ts",
+      "line": 61,
+      "function": "fetch",
+      "target": "url+'/share-card/v1/filing/missing/0123456789abcdef0123.png'"
+    },
+    {
       "file": "server/tests/followupAudit.test.ts",
       "line": 119,
       "function": "fetch",
@@ -22070,93 +22387,99 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 159,
+      "line": 160,
       "function": "customFetch",
       "target": "`/api/announcements/${encodeURIComponent(annId)}`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 375,
+      "line": 376,
       "function": "customFetch",
       "target": "'/api/watchlists'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 418,
+      "line": 419,
       "function": "customFetch",
       "target": "`/api/watchlists/${targetList.id}/symbols/${encodeURIComponent(symbolOrScrip)}`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 446,
+      "line": 447,
       "function": "customFetch",
       "target": "'/api/watchlists'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 457,
+      "line": 458,
       "function": "customFetch",
       "target": "`/api/watchlists/${targetList.id}/symbols`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 500,
+      "line": 501,
       "function": "customFetch",
       "target": "'/api/settings'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 524,
+      "line": 525,
       "function": "customFetch",
       "target": "'/api/toggle'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 586,
+      "line": 587,
       "function": "customFetch",
       "target": "'/api/send-to-telegram-manual'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 646,
+      "line": 647,
       "function": "customFetch",
       "target": "`/api/announcements/${id}/generate-summary`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 795,
+      "line": 796,
       "function": "customFetch",
       "target": "`/api/announcements/${encodeURIComponent(String(id))}`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 810,
+      "line": 811,
       "function": "customFetch",
       "target": "'/api/announcements?limit=300'"
     },
     {
       "file": "src/components/CompanyIntelligenceModal.tsx",
-      "line": 123,
+      "line": 124,
       "function": "customFetch",
       "target": "`/api/company-intel/${encodeURIComponent(scripCode || symbol)}?${query}`"
     },
     {
       "file": "src/components/CompanyIntelligenceModal.tsx",
-      "line": 171,
+      "line": 179,
       "function": "customFetch",
       "target": "`/api/stocks/${encodeURIComponent(historyJob.scripCode)}/fetch-deep-history?${query}`"
     },
     {
       "file": "src/components/CompanyIntelligenceModal.tsx",
-      "line": 211,
+      "line": 219,
       "function": "customFetch",
       "target": "`/api/company-intel/${identifier}/ai-overview?scripCode=${effectiveScrip}&symbol=${effectiveSymbol}`"
     },
     {
       "file": "src/components/CompanyIntelligenceModal.tsx",
-      "line": 267,
+      "line": 275,
       "function": "customFetch",
       "target": "`/api/stocks/${encodeURIComponent(effectiveScrip)}/fetch-deep-history`"
+    },
+    {
+      "file": "src/components/FilingArchive.tsx",
+      "line": 51,
+      "function": "fetch",
+      "target": "'/api/filing-archive?'+params"
     },
     {
       "file": "src/components/GiftActivationPage.tsx",
@@ -22196,13 +22519,13 @@
     },
     {
       "file": "src/components/ImpactRadar.tsx",
-      "line": 62,
+      "line": 63,
       "function": "customFetch",
       "target": "`/api/impact-radar/${encodeURIComponent(event.id)}`"
     },
     {
       "file": "src/components/ImpactRadar.tsx",
-      "line": 128,
+      "line": 129,
       "function": "customFetch",
       "target": "'/api/impact-radar/categories'"
     },
@@ -22331,6 +22654,12 @@
       "line": 131,
       "function": "customFetch",
       "target": "'/api/referrals/apply'"
+    },
+    {
+      "file": "src/components/RadarArchive.tsx",
+      "line": 24,
+      "function": "fetch",
+      "target": "'/api/impact-radar/archive/events?'+params"
     },
     {
       "file": "src/components/RadarMovementPanel.tsx",
@@ -23073,6 +23402,12 @@
       "key": "'bse_nexus_fb_id_token'"
     },
     {
+      "file": "scripts/verify-filing-social-preview.mjs",
+      "line": 28,
+      "function": "Array.from",
+      "key": "title"
+    },
+    {
       "file": "scripts/verify-mobile-ui.mjs",
       "line": 12,
       "function": "Array.from",
@@ -23253,6 +23588,18 @@
       "key": "\"ai_connection_operations\""
     },
     {
+      "file": "server/api/filingArchive.ts",
+      "line": 34,
+      "function": "Buffer.from",
+      "key": "cursor"
+    },
+    {
+      "file": "server/api/filingArchive.ts",
+      "line": 60,
+      "function": "Buffer.from",
+      "key": "JSON.stringify({bound,time:first.published,id:first.id,hash:hash(sorted.slice(25))})"
+    },
+    {
       "file": "server/api/payments.ts",
       "line": 1027,
       "function": "Buffer.from",
@@ -23350,67 +23697,73 @@
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 127,
+      "line": 131,
       "function": "getSupabase()\n      .from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 161,
+      "line": 165,
       "function": "Array.from",
       "key": "mergedMap.values()"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 228,
+      "line": 232,
       "function": "getSupabase()\n        .from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 265,
+      "line": 270,
       "function": "getSupabase()\n      .from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 381,
+      "line": 386,
       "function": "getSupabase()\n          .from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 401,
+      "line": 406,
       "function": "getSupabase()\n          .from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 562,
+      "line": 567,
       "function": "getSupabase()\n          .from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 835,
+      "line": 840,
       "function": "getSupabase().from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 857,
+      "line": 862,
       "function": "Array.from",
       "key": "byId.values()"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 902,
+      "line": 891,
       "function": "getSupabase().from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 940,
+      "line": 950,
+      "function": "getSupabase().from",
+      "key": "ANNOUNCEMENTS_TABLE"
+    },
+    {
+      "file": "server/database/announcementDao.ts",
+      "line": 988,
       "function": "getSupabase().from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
@@ -23512,43 +23865,49 @@
     },
     {
       "file": "server/database/impactRadarDao.ts",
-      "line": 86,
+      "line": 85,
       "function": "getSupabase().from",
       "key": "'impact_radar_events'"
     },
     {
       "file": "server/database/impactRadarDao.ts",
-      "line": 94,
+      "line": 103,
       "function": "getSupabase().from",
       "key": "'impact_radar_events'"
     },
     {
       "file": "server/database/impactRadarDao.ts",
-      "line": 102,
+      "line": 111,
+      "function": "getSupabase().from",
+      "key": "'impact_radar_events'"
+    },
+    {
+      "file": "server/database/impactRadarDao.ts",
+      "line": 119,
       "function": "getSupabase().from",
       "key": "'impact_radar_updates'"
     },
     {
       "file": "server/database/impactRadarDao.ts",
-      "line": 108,
+      "line": 125,
       "function": "getSupabase().from",
       "key": "'impact_radar_updates'"
     },
     {
       "file": "server/database/impactRadarDao.ts",
-      "line": 117,
+      "line": 134,
       "function": "getSupabase().rpc",
       "key": "'publish_impact_radar_records'"
     },
     {
       "file": "server/database/impactRadarDao.ts",
-      "line": 123,
+      "line": 140,
       "function": "getSupabase().from",
       "key": "'impact_radar_follows'"
     },
     {
       "file": "server/database/impactRadarDao.ts",
-      "line": 133,
+      "line": 150,
       "function": "getSupabase().from",
       "key": "'impact_radar_follows'"
     },
@@ -24021,20 +24380,26 @@
       "key": "'announcements'"
     },
     {
+      "file": "server/services/cardImage.ts",
+      "line": 9,
+      "function": "Buffer.from",
+      "key": "'<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1200\" height=\"630\">'+ '<defs><linearGradient id=\"bg\" x2=\"1\" y2=\"1\"><stop stop-color=\"#101c32\"/><stop offset=\"1\" stop-color=\"#071522\"/></linearGradient>'+ '<pattern id=\"grid\" width=\"50\" height="
+    },
+    {
       "file": "server/services/companyIntelService.ts",
-      "line": 229,
+      "line": 234,
       "function": "Array.from",
       "key": "resultMap.values()"
     },
     {
       "file": "server/services/companyIntelService.ts",
-      "line": 284,
+      "line": 280,
       "function": "Array.from",
       "key": "filingMap.values()"
     },
     {
       "file": "server/services/companyIntelService.ts",
-      "line": 288,
+      "line": 284,
       "function": "Array.from",
       "key": "filingMap.values()"
     },
@@ -24049,6 +24414,12 @@
       "line": 40,
       "function": "getSupabase().from",
       "key": "'announcements'"
+    },
+    {
+      "file": "server/services/publicCards.ts",
+      "line": 9,
+      "function": "Array.from",
+      "key": "s"
     },
     {
       "file": "server/services/radarMovementService.ts",
@@ -24231,6 +24602,12 @@
       "key": "{length:1103}"
     },
     {
+      "file": "server/tests/companyFilingHistory.test.ts",
+      "line": 180,
+      "function": "Array.from",
+      "key": "{length:511}"
+    },
+    {
       "file": "server/tests/companyStoryBudget.test.ts",
       "line": 16,
       "function": "Array.from",
@@ -24277,6 +24654,18 @@
       "line": 40,
       "function": "Array.from",
       "key": "{ length: 100 }"
+    },
+    {
+      "file": "server/tests/discoveryArchive.test.ts",
+      "line": 13,
+      "function": "Array.from",
+      "key": "{length:396}"
+    },
+    {
+      "file": "server/tests/discoveryArchive.test.ts",
+      "line": 58,
+      "function": "Buffer.from",
+      "key": "await response.arrayBuffer()"
     },
     {
       "file": "server/tests/faqQuotaSql.test.ts",
@@ -24387,6 +24776,12 @@
       "key": "{length:12}"
     },
     {
+      "file": "server/tests/radarReaction.test.ts",
+      "line": 68,
+      "function": "Array.from",
+      "key": "{length:12}"
+    },
+    {
       "file": "server/tests/radarReportQueue.test.ts",
       "line": 6,
       "function": "Buffer.from",
@@ -24400,19 +24795,19 @@
     },
     {
       "file": "server/tests/sevenFixes.test.ts",
-      "line": 99,
+      "line": 100,
       "function": "Array.from",
       "key": "result.recentFilings"
     },
     {
       "file": "server/tests/sevenFixes.test.ts",
-      "line": 100,
+      "line": 101,
       "function": "Array.from",
       "key": "result.quarterlyResults"
     },
     {
       "file": "server/tests/sevenFixes.test.ts",
-      "line": 194,
+      "line": 195,
       "function": "Array.from",
       "key": "intel.recentFilings"
     },
@@ -24616,55 +25011,55 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 126,
+      "line": 127,
       "function": "sessionStorage.getItem",
       "key": "'bse_shared_query'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 128,
+      "line": 129,
       "function": "sessionStorage.removeItem",
       "key": "'bse_shared_query'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 188,
+      "line": 189,
       "function": "localStorage.getItem",
       "key": "'nexus_announcements_view_mode'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 199,
+      "line": 200,
       "function": "localStorage.setItem",
       "key": "'nexus_announcements_view_mode'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 206,
+      "line": 207,
       "function": "localStorage.getItem",
       "key": "'nexus_last_checked_ts'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 330,
+      "line": 331,
       "function": "localStorage.setItem",
       "key": "'nexus_last_checked_ts'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 337,
+      "line": 338,
       "function": "localStorage.getItem",
       "key": "'nexus_read_filings'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 350,
+      "line": 351,
       "function": "localStorage.setItem",
       "key": "'nexus_read_filings'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 350,
+      "line": 351,
       "function": "Array.from",
       "key": "next"
     },
@@ -24681,8 +25076,14 @@
       "key": "new Set(DIRECTORY_COMPANIES.map(c => c.sector.split(' / ')[0].split(' & ')[0]))"
     },
     {
+      "file": "src/components/FilingArchive.tsx",
+      "line": 40,
+      "function": "Array.from",
+      "key": "dialog.current.querySelectorAll<HTMLAnchorElement>('a[data-filing]')"
+    },
+    {
       "file": "src/components/ImpactRadar.tsx",
-      "line": 177,
+      "line": 199,
       "function": "Array.from",
       "key": "{ length: count }"
     },
@@ -25649,6 +26050,16 @@
       "name": "PLAYWRIGHT_CHROMIUM_EXECUTABLE"
     },
     {
+      "file": "scripts/verify-command-palette-focus.mjs",
+      "line": 26,
+      "name": "PLAYWRIGHT_CHROMIUM_EXECUTABLE"
+    },
+    {
+      "file": "scripts/verify-command-palette-focus.mjs",
+      "line": 26,
+      "name": "PLAYWRIGHT_CHROMIUM_EXECUTABLE"
+    },
+    {
       "file": "scripts/verify-gift-access.mjs",
       "line": 53,
       "name": "PLAYWRIGHT_CHROMIUM_EXECUTABLE"
@@ -25725,72 +26136,72 @@
     },
     {
       "file": "scripts/verify-radar-research.mjs",
-      "line": 44,
+      "line": 48,
       "name": "PLAYWRIGHT_CHROMIUM_EXECUTABLE"
     },
     {
       "file": "scripts/verify-radar-research.mjs",
-      "line": 44,
+      "line": 48,
       "name": "PLAYWRIGHT_CHROMIUM_EXECUTABLE"
     },
     {
       "file": "server.ts",
-      "line": 79,
+      "line": 81,
       "name": "TRUST_PROXY_HOPS"
     },
     {
       "file": "server.ts",
-      "line": 151,
+      "line": 153,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 6358,
+      "line": 6366,
       "name": "GOOGLE_SITE_VERIFICATION_HASH"
     },
     {
       "file": "server.ts",
-      "line": 6358,
+      "line": 6366,
       "name": "GOOGLE_SITE_VERIFICATION_HASH"
     },
     {
       "file": "server.ts",
-      "line": 6445,
+      "line": 6453,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 6856,
+      "line": 6864,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 6861,
+      "line": 6869,
       "name": "DISABLE_HMR"
     },
     {
       "file": "server.ts",
-      "line": 7085,
+      "line": 7093,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 7137,
+      "line": 7145,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 7152,
+      "line": 7160,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 7166,
+      "line": 7174,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 7166,
+      "line": 7174,
       "name": "TEST_RUNNER"
     },
     {
@@ -25955,92 +26366,92 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 167,
+      "line": 168,
       "name": "SENTRY_DSN"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 167,
+      "line": 168,
       "name": "VITE_SENTRY_DSN"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 313,
+      "line": 314,
       "name": "TELEGRAM_BOT_TOKEN"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 325,
+      "line": 326,
       "name": "GEMINI_API_KEY"
-    },
-    {
-      "file": "server/api/routes.ts",
-      "line": 327,
-      "name": "TELEGRAM_BOT_TOKEN"
     },
     {
       "file": "server/api/routes.ts",
       "line": 328,
-      "name": "TELEGRAM_CHAT_ID"
-    },
-    {
-      "file": "server/api/routes.ts",
-      "line": 329,
-      "name": "APP_PIN"
-    },
-    {
-      "file": "server/api/routes.ts",
-      "line": 330,
-      "name": "GEMINI_API_KEY"
-    },
-    {
-      "file": "server/api/routes.ts",
-      "line": 511,
-      "name": "GEMINI_API_KEY"
-    },
-    {
-      "file": "server/api/routes.ts",
-      "line": 1140,
       "name": "TELEGRAM_BOT_TOKEN"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1148,
+      "line": 329,
       "name": "TELEGRAM_CHAT_ID"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1373,
+      "line": 330,
+      "name": "APP_PIN"
+    },
+    {
+      "file": "server/api/routes.ts",
+      "line": 331,
+      "name": "GEMINI_API_KEY"
+    },
+    {
+      "file": "server/api/routes.ts",
+      "line": 512,
+      "name": "GEMINI_API_KEY"
+    },
+    {
+      "file": "server/api/routes.ts",
+      "line": 1141,
+      "name": "TELEGRAM_BOT_TOKEN"
+    },
+    {
+      "file": "server/api/routes.ts",
+      "line": 1149,
       "name": "TELEGRAM_CHAT_ID"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1478,
+      "line": 1374,
       "name": "TELEGRAM_CHAT_ID"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1865,
+      "line": 1479,
       "name": "TELEGRAM_CHAT_ID"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1865,
+      "line": 1866,
       "name": "TELEGRAM_CHAT_ID"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1882,
+      "line": 1866,
       "name": "TELEGRAM_CHAT_ID"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1882,
+      "line": 1883,
       "name": "TELEGRAM_CHAT_ID"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2791,
+      "line": 1883,
+      "name": "TELEGRAM_CHAT_ID"
+    },
+    {
+      "file": "server/api/routes.ts",
+      "line": 2795,
       "name": "PORT"
     },
     {
@@ -26100,12 +26511,17 @@
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 821,
+      "line": 826,
       "name": "NODE_ENV"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 932,
+      "line": 885,
+      "name": "NODE_ENV"
+    },
+    {
+      "file": "server/database/announcementDao.ts",
+      "line": 980,
       "name": "NODE_ENV"
     },
     {
@@ -28112,7 +28528,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 143,
+      "line": 144,
       "target": "window",
       "kind": "listen",
       "name": "bse-share-target",
@@ -28120,7 +28536,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 144,
+      "line": 145,
       "target": "window",
       "kind": "remove",
       "name": "bse-share-target",
@@ -28128,7 +28544,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 396,
+      "line": 397,
       "target": "window",
       "kind": "listen",
       "name": "auth-state-changed",
@@ -28136,7 +28552,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 397,
+      "line": 398,
       "target": "window",
       "kind": "remove",
       "name": "auth-state-changed",
@@ -28160,7 +28576,7 @@
     },
     {
       "file": "src/components/CompanyIntelligenceModal.tsx",
-      "line": 133,
+      "line": 141,
       "target": "window",
       "kind": "dispatch",
       "name": "company-intel-updated",
@@ -28168,7 +28584,7 @@
     },
     {
       "file": "src/components/CompanyIntelligenceModal.tsx",
-      "line": 160,
+      "line": 168,
       "target": "window",
       "kind": "listen",
       "name": "auth-state-changed",
@@ -28176,7 +28592,7 @@
     },
     {
       "file": "src/components/CompanyIntelligenceModal.tsx",
-      "line": 161,
+      "line": 169,
       "target": "window",
       "kind": "remove",
       "name": "auth-state-changed",
@@ -28184,7 +28600,7 @@
     },
     {
       "file": "src/components/CompanyIntelligenceModal.tsx",
-      "line": 180,
+      "line": 188,
       "target": "window",
       "kind": "dispatch",
       "name": "company-filings-changed",
@@ -28192,7 +28608,7 @@
     },
     {
       "file": "src/components/CompanyIntelligenceModal.tsx",
-      "line": 280,
+      "line": 288,
       "target": "window",
       "kind": "dispatch",
       "name": "company-filings-changed",
@@ -28261,6 +28677,14 @@
       "kind": "remove",
       "name": "visibilitychange",
       "expression": "document.removeEventListener('visibilitychange', visible)"
+    },
+    {
+      "file": "src/components/FilingArchive.tsx",
+      "line": 117,
+      "target": "window",
+      "kind": "dispatch",
+      "name": "popstate",
+      "expression": "window.dispatchEvent(new PopStateEvent('popstate'))"
     },
     {
       "file": "src/components/GiftActivationPage.tsx",
@@ -28344,7 +28768,7 @@
     },
     {
       "file": "src/components/ImpactRadar.tsx",
-      "line": 145,
+      "line": 146,
       "target": "document",
       "kind": "listen",
       "name": "visibilitychange",
@@ -28352,7 +28776,7 @@
     },
     {
       "file": "src/components/ImpactRadar.tsx",
-      "line": 145,
+      "line": 146,
       "target": "window",
       "kind": "listen",
       "name": "bse_nav_tab_refresh",
@@ -28360,7 +28784,7 @@
     },
     {
       "file": "src/components/ImpactRadar.tsx",
-      "line": 146,
+      "line": 147,
       "target": "window",
       "kind": "listen",
       "name": "online",
@@ -28368,7 +28792,7 @@
     },
     {
       "file": "src/components/ImpactRadar.tsx",
-      "line": 146,
+      "line": 147,
       "target": "window",
       "kind": "listen",
       "name": "pageshow",
@@ -28376,7 +28800,7 @@
     },
     {
       "file": "src/components/ImpactRadar.tsx",
-      "line": 147,
+      "line": 148,
       "target": "document",
       "kind": "remove",
       "name": "visibilitychange",
@@ -28384,7 +28808,7 @@
     },
     {
       "file": "src/components/ImpactRadar.tsx",
-      "line": 147,
+      "line": 148,
       "target": "window",
       "kind": "remove",
       "name": "bse_nav_tab_refresh",
@@ -28392,7 +28816,7 @@
     },
     {
       "file": "src/components/ImpactRadar.tsx",
-      "line": 147,
+      "line": 148,
       "target": "window",
       "kind": "remove",
       "name": "online",
@@ -28400,7 +28824,7 @@
     },
     {
       "file": "src/components/ImpactRadar.tsx",
-      "line": 147,
+      "line": 148,
       "target": "window",
       "kind": "remove",
       "name": "pageshow",
