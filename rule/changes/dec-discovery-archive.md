@@ -12,6 +12,8 @@ Started on 90f9c04 and integrated the independent ADR changes through 96a5b0b. T
 - **background work** changed. IndexNow backs off on empty probes with periodic recovery. New local enqueue still wakes delivery. Durable claims and acknowledgement remain authoritative across instances. Radar reuses identical price windows within a run and batches writes before moving the cursor. Public research reuse is brief. Authoritative changes, database permissions and learning eligibility remain server owned. No exchange polling change.
 - **Reviewed and compatible**. Account isolation, notifications, calendar eligibility, paid gates, story navigation, import actions and provider credentials retain their owners. No deletion policy or subscription change. Release and provider work are separate.
 
+- **header alignment** changed. A layout fixture with the subscriber badge reproduced a second utility row at 320 px. Below 360 px the badge sits below the brand inside the same Home action. Existing Story, Search, Inbox, Settings and Profile handlers are unchanged. A browser check measures row alignment, overlap and touch dimensions at 320, 360, 390 and 430 px without changing account entitlements.
+
 ## Evidence and rollback
 
 Reviewed import and semantic relationships with map:impact, plus route strings, portal CSS, browser history, storage, invalidation and rendering consumers. New files have no base graph entry. Regenerate and check the map and run its tests. Host compile_applet and lint_applet are unavailable. Use npm run lint, npm test with isolated fixtures, production build without release hooks, public startup, test:dev-runtime, verify-mobile-ui and verify-radar-research. The development gate includes search and social regressions.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceDigest": "528b82dd2d8b60b3e520879a8dbdf7ed0e82b39de0305b2da0dbee5dfb7920cd",
+  "sourceDigest": "70b389cf45ba4090c371fe77d86f70a595abf8bfe98f3c022813da8fa15e0a99",
   "limitations": [
     "Static call sites and reviewed domain membership, not a complete runtime graph.",
     "Mount middleware, computed references, SQL effects, external systems and production state require manual verification.",
@@ -140,7 +140,7 @@
     },
     {
       "path": "scripts/check-dev-runtime.mjs",
-      "sha256": "debb3fb6b359b4b08a88fefe933576eab497ac9cb1b44cacfd94aa3d85cb79e9",
+      "sha256": "09eecf4232f75dd8354b43c9b38fbb7945c2f2bf548b8bbd7fd016530dc68df9",
       "importedBy": []
     },
     {
@@ -3130,7 +3130,7 @@
     },
     {
       "path": "src/components/Layout.tsx",
-      "sha256": "c023d5985546ee77da73b63ec6b0dfe195f78d6fe131f713c7c4537228b8f754",
+      "sha256": "ca52763b29f0ccb2f555dd719f8eca60d11c2941142e9e28de3596cdf207c547",
       "importedBy": [
         "src/App.tsx"
       ]

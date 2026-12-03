@@ -1,7 +1,7 @@
 // Exercise the real dev module graph, lazy tabs, styles and Sentry SDK.
 // APIs have empty offline fixtures; external requests never reach a provider.
 import assert from 'node:assert/strict';
-import {mkdtemp, rm} from 'node:fs/promises';
+import {mkdtemp, readFile, rm} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {createServer} from 'vite';
@@ -137,6 +137,27 @@ try {
       await page.getByRole('button',{name:'Back to feed'}).click();
       await openFiling.waitFor();
       await page.waitForFunction(() => document.activeElement?.id === 'open-filing-keyboard-filing');
+      // Exercise the actual brand and utility row with the same badge dimensions
+      // as a subscriber. This visual fixture grants no account entitlement.
+      const layoutSource=await readFile('src/components/Layout.tsx','utf8');
+      const badgeClass=layoutSource.match(/className="([^"]+)"\s+aria-label="Pro subscriber"/)?.[1];
+      assert.ok(badgeClass);
+      const brand=page.getByRole('button',{name:'BSE Nexus home — For You'});
+      await brand.evaluate((el,css)=>{
+        const badge=document.createElement('span');
+        badge.dataset.qaBadge='true';badge.textContent='PRO';badge.className=css;el.append(badge);
+      },badgeClass);
+      for(const phone of [320,360,390,430]){
+        await page.setViewportSize({width:phone,height:844});
+        const boxes=await brand.evaluate(el=>[el,...document.querySelectorAll('.shell-utilities .shell-utility-button')]
+          .filter(b=>b.getBoundingClientRect().width>0).map(b=>b.getBoundingClientRect().toJSON()));
+        assert.equal(boxes.length,5);
+        const centers=boxes.map(b=>b.y+b.height/2);
+        assert.ok(Math.max(...centers)-Math.min(...centers)<2,'Brand and actions must stay on one row at '+phone);
+        assert.ok(boxes.every((b,i)=>b.width>=44&&b.height>=44&&b.right<=phone&&(!i||b.left>=boxes[i-1].right)));
+      }
+      await brand.evaluate(el=>el.querySelector('[data-qa-badge]')?.remove());
+      await page.setViewportSize({width,height:900});
       let archiveReads=0;
       await page.route('**/api/filing-archive?*',route=>{
         archiveReads++;
