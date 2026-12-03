@@ -1,7 +1,7 @@
 // Exercise the real dev module graph, lazy tabs, styles and Sentry SDK.
 // APIs have empty offline fixtures; external requests never reach a provider.
 import assert from 'node:assert/strict';
-import {mkdtemp, readFile, rm} from 'node:fs/promises';
+import {mkdtemp, rm} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {createServer} from 'vite';
@@ -91,7 +91,7 @@ try {
       await page.goto(origin+'/announcements?design=softglass');
       await page.getByRole('heading', {name:'Filings',exact:true}).waitFor();
       assert.equal(await page.locator('html').getAttribute('data-design-theme'),'softglass');
-      assert.equal(await page.getByRole('button',{name:/Switch to (light|dark) mode/i}).count(),0);
+      assert.equal(await page.getByRole('button',{name:/Switch to (light|dark) mode/i}).count(),1);
       await page.getByRole('button',{name:/Search companies, filings, commands/}).click();
       const palette=page.getByRole('dialog',{name:'Command Palette'});
       await page.setViewportSize({width:740,height:360});
@@ -101,10 +101,20 @@ try {
       assert.ok(bounds && bounds.x >= 0 && bounds.y >= 0 && bounds.x+bounds.width <= 740 && bounds.y+bounds.height <= 360);
       await page.locator('html').evaluate(el=>el.style.removeProperty('font-size'));
       await page.setViewportSize({width:1440,height:900});
-      await palette.getByRole('textbox').fill('switch to light mode');
-      assert.equal(await palette.getByText('Switch to Light Mode',{exact:true}).count(),0);
       await page.keyboard.press('Escape');
-      assert.ok(await page.getByRole('button',{name:/Search companies, filings, commands/}).evaluate(el=>el===document.activeElement));
+      const searchTrigger=page.getByRole('button',{name:/Search companies, filings, commands/});
+      assert.ok(await searchTrigger.evaluate(el=>el===document.activeElement));
+      const lightSwitch=page.getByRole('button',{name:'Switch to light mode',exact:true});
+      await lightSwitch.click();
+      await page.waitForFunction(()=>localStorage.getItem('theme')==='light');
+      // URL canonicalization deliberately drops the development-only query.
+      await page.goto(origin+'/announcements?design=softglass');
+      await page.getByRole('button',{name:'Switch to dark mode',exact:true}).waitFor();
+      await page.waitForFunction(()=>document.documentElement.dataset.designTheme==='softglass' && !document.documentElement.classList.contains('dark'));
+      await searchTrigger.click();
+      await palette.getByRole('textbox').fill('switch to dark mode');
+      await palette.getByText('Switch to Dark Mode',{exact:true}).click();
+      await page.waitForFunction(()=>document.documentElement.classList.contains('dark')&&localStorage.getItem('theme')==='dark');
       const inbox = page.getByRole('button',{name:/In-app notifications/});
       await inbox.press('Enter');
       await page.getByRole('button',{name:'Close notification inbox'}).waitFor();
@@ -137,16 +147,7 @@ try {
       await page.getByRole('button',{name:'Back to feed'}).click();
       await openFiling.waitFor();
       await page.waitForFunction(() => document.activeElement?.id === 'open-filing-keyboard-filing');
-      // Exercise the actual brand and utility row with the same badge dimensions
-      // as a subscriber. This visual fixture grants no account entitlement.
-      const layoutSource=await readFile('src/components/Layout.tsx','utf8');
-      const badgeClass=layoutSource.match(/className="([^"]+)"\s+aria-label="Pro subscriber"/)?.[1];
-      assert.ok(badgeClass);
       const brand=page.getByRole('button',{name:'BSE Nexus home — For You'});
-      await brand.evaluate((el,css)=>{
-        const badge=document.createElement('span');
-        badge.dataset.qaBadge='true';badge.textContent='PRO';badge.className=css;el.append(badge);
-      },badgeClass);
       for(const phone of [320,360,390,430]){
         await page.setViewportSize({width:phone,height:844});
         const boxes=await brand.evaluate(el=>[el,...document.querySelectorAll('.shell-utilities .shell-utility-button')]
@@ -156,7 +157,6 @@ try {
         assert.ok(Math.max(...centers)-Math.min(...centers)<2,'Brand and actions must stay on one row at '+phone);
         assert.ok(boxes.every((b,i)=>b.width>=44&&b.height>=44&&b.right<=phone&&(!i||b.left>=boxes[i-1].right)));
       }
-      await brand.evaluate(el=>el.querySelector('[data-qa-badge]')?.remove());
       await page.setViewportSize({width,height:900});
       let archiveReads=0;
       await page.route('**/api/filing-archive?*',route=>{
@@ -228,8 +228,11 @@ try {
       await preview.click();
       await page.getByText('Demo · Quarterly Earnings Deck',{exact:true}).waitFor({state:'detached'});
       await page.emulateMedia({reducedMotion:'no-preference'});
-      await page.getByRole('button',{name:'Pause market ticker'}).click();
       const ticker=page.getByRole('region',{name:'Market indices'});
+      assert.equal(await page.getByRole('button',{name:'Pause market ticker'}).count(),0);
+      assert.equal(await ticker.locator('.animate-ticker-smooth').evaluate(el=>getComputedStyle(el).animationName),'none');
+      await page.setViewportSize({width:1280,height:800});
+      await page.getByRole('button',{name:'Pause market ticker'}).click();
       assert.equal(await ticker.locator('.animate-ticker-smooth').evaluate(element=>getComputedStyle(element).animationName),'none');
       assert.equal(await ticker.locator('.market-ticker-copy[aria-hidden="true"]').count(),3);
       await page.getByRole('button',{name:'Resume market ticker'}).click();

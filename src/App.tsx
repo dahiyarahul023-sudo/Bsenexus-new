@@ -445,13 +445,14 @@ function AppContent() {
   const [theme, setTheme] = useState(() => {
     try {
       if (typeof window !== 'undefined') {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') return saved;
         const raw = localStorage.getItem('bse_nexus_auth_session');
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed?.designTheme === 'softglass' || parsed?.profile?.notificationPreferences?.designTheme === 'softglass') return 'light';
           if (parsed?.theme === 'light' || parsed?.theme === 'dark') return parsed.theme;
         }
-        return localStorage.getItem('theme') || 'dark';
+        return 'dark';
       }
     } catch {}
     return 'dark';
@@ -870,20 +871,12 @@ function AppContent() {
     return true;
   }, [canUseSoftGlass, user, setIsProModalOpen, updateNotificationPreferences]);
 
-  // Apply the theme to <html>. Soft-glass is inherently light: while active the
-  // dark class is forced off (the user's dark/light choice is kept and restored
-  // when they switch back to Classic).
+  // The paid design is independent of the user's light/dark appearance.
   useEffect(() => {
     const root = document.documentElement;
-    if (designTheme === 'softglass') {
-      root.dataset.designTheme = 'softglass';
-      root.classList.remove('dark');
-    } else {
-      delete root.dataset.designTheme;
-      if (theme === 'dark') root.classList.add('dark');
-      else root.classList.remove('dark');
-    }
-  }, [designTheme, theme]);
+    if (designTheme === 'softglass') root.dataset.designTheme = 'softglass';
+    else delete root.dataset.designTheme;
+  }, [designTheme]);
 
   // Hydrate from the profile (cross-device) once auth resolves, and enforce the
   // PRO gate: a stored softglass choice without active PRO falls back to classic
@@ -1264,7 +1257,6 @@ function AppContent() {
         activeTab={activeTab} 
         onTabChange={handleTabChange} 
         theme={theme}
-        themeLocked={designTheme === 'softglass'}
         setTheme={setTheme} 
         onLogout={handleLogout}
         bseHealth={health.bse}

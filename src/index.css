@@ -329,11 +329,17 @@ html, body {
 }
 
 
-/* Item 8: Crisp, accessible focus rings across all interactive controls */
-:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px #10B981, 0 0 0 4px rgba(16, 185, 129, 0.2);
-  border-radius: inherit;
+/* Programmatic focus on headings remains available to assistive technology;
+   only interactive stops receive the visual keyboard outline. */
+:root { --ui-keyboard-focus: #395ca2; }
+:root.dark { --ui-keyboard-focus: #a6bdff; }
+:is(button, a[href], input, select, textarea, summary, [role="button"], [role="tab"], [role="menuitem"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--ui-keyboard-focus);
+  outline-offset: 2px;
+}
+:is(h1,h2,h3,h4,h5,h6)[tabindex="-1"]:focus { outline: none; box-shadow: none; }
+@media (forced-colors: active) {
+  :root, :root.dark { --ui-keyboard-focus: Highlight; }
 }
 
 /* Item 10: Smooth hover transitions on interactive elements */
@@ -489,7 +495,7 @@ body {
  * Design language (from the @rondesignlab reference): warm-gray dotted canvas,
  * frosted-white cards, oversized corner radii, soft diffused shadows,
  * sage-green gradient accents, geometric sans (Outfit).
- * While active, dark mode is forced off — the language is inherently light.
+ * Day and Night variants share geometry but use separate surface tokens.
  * ========================================================================== */
 
 [data-design-theme="softglass"] {
@@ -727,16 +733,10 @@ body {
   border-color: rgba(190, 197, 182, 0.5);
 }
 
-/* --- Focus rings: sage glow --- */
-[data-design-theme="softglass"] :focus-visible {
-  outline: 2px solid rgba(47, 158, 119, 0.6);
-  outline-offset: 2px;
-}
-
 /* Show one whole-row focus indicator, not two overlapping rings on the bare input.
    Close and Clear keep their own normal keyboard focus styles. */
 .command-palette-search:has(> input:focus-visible) {
-  outline: 2px solid var(--rich-focus, #047857);
+  outline: 2px solid var(--ui-keyboard-focus);
   outline-offset: -2px;
 }
 .command-palette-search > input:focus-visible,

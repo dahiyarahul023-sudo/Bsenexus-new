@@ -233,24 +233,6 @@ function readCachedSession(): CachedSessionSnapshot | null {
     );
     if (isGuest) return null;
 
-    // Synchronously apply the cached theme preference before first paint
-    if (typeof document !== 'undefined') {
-      const targetTheme = parsed.theme || localStorage.getItem('theme') || 'dark';
-      const targetDesignTheme = parsed.designTheme || p.notificationPreferences?.designTheme || localStorage.getItem('bse_design_theme') || 'classic';
-      const root = document.documentElement;
-      if (targetDesignTheme === 'softglass') {
-        root.dataset.designTheme = 'softglass';
-        root.classList.remove('dark');
-      } else {
-        delete root.dataset.designTheme;
-        if (targetTheme === 'dark') {
-          root.classList.add('dark');
-        } else {
-          root.classList.remove('dark');
-        }
-      }
-    }
-
     return {
       user: u,
       profile: p,
@@ -421,7 +403,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (currentDesignTheme === 'softglass') {
         localStorage.setItem('bse_design_theme', 'softglass');
-        localStorage.setItem('theme', 'light');
       }
 
       localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify({

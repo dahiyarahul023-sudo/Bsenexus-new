@@ -173,7 +173,7 @@ export function UserProfileModal({
         <div className="p-4 sm:p-5 overflow-y-auto space-y-4">
           {/* Identity Block: Photo, Name, Watching Since */}
           <div className="flex items-center gap-3.5">
-            <UserAvatar photoURL={profile?.photoURL} name={displayName} size={52} className="rounded-2xl" />
+            <UserAvatar photoURL={profile?.photoURL} name={displayName} size={52} className="rounded-2xl" replayable />
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 mb-0.5">

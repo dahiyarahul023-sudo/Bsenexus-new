@@ -264,7 +264,7 @@
         "server/tests/newsIssuerRelevance.test.ts",
         "server/tests/telegramHealth.test.ts"
       ],
-      "reason": "Poll → normalize/dedupe → persistence → feed and alert decisions → recipient-specific delivery/inbox. Global and personal recipients must remain distinct. Preset saves replace stable per-owner IDs atomically; confirmed cloud settings feed every poll. Personal channels supersede inherited defaults once presets are saved. Live polling has a CRON_SECRET bearer-protected HTTP trigger, a 60-second in-container watchdog timer, a continuous 15-second active poller, and a 15-second-stale traffic trigger. The shared process-local monitor lock skips running cycles without queueing. Request lifetime covers bounded ingestion, raw delivery/write drain and then result AI after releasing the ingestion lock; cron source failure eligibility is capped at 60 seconds. External Scheduler remains necessary for idle request-based Cloud Run; legacy cron returns 410. Numbered IST worker summaries and cron request summaries have distinct event fields. Automatic Telegram AI applies only to actual financial results with a stable security-code/period identity. Private durable claims share one valid analysis per period/language and reserve one reply per chat across exchange copies, languages and restart. Failed evidence uses a bounded newer-source retry; uncertain send acceptance never replays. Private admin delivery timings retain exchange, observed, processed and Telegram acceptance dates without recipient identity. Migration must precede runtime release. Confirmed public filing changes queue company/announcements IndexNow URLs after successful upsert; the poll collection hold is idempotently released in finally. Indexing I/O runs outside ingestion and does not change alert recipients or intake. Overnight ADR adds one existing Market pulse screen and an opt-in private morning inbox digest; source dates and fetch times remain distinct, and durable insertion prevents per-session repeats. Stored 30-day filing counts share one exact-company projection with company detail, independently of the seven-day updates feed. Durable per-company history uses keyset pages; company Filings and Material Actions expose numbered pages. Explicit paid archive imports all categories over selected years with bounded workers, source failure and storage confirmation, and does not persist PDFs. Process restart or another instance may make worker status unavailable; saved evidence remains and no success is invented. Financial result titles include Results For Quarter/Q1 and board Outcome - Results. Generic outcomes need identity-bound proof from bounded official BSE PDF text; no PDF is persisted. Archive receipts distinguish saved filings from documents awaiting verification. Calendar retains one lower history control; Stock 360 and automatic readers share completion copy. Background watchlist readers share a paged uid/revision/update-time inventory, fetching only changed list bodies and retaining the original 60-second check time in owner read caches. Writes keep fresh CAS; local changes invalidate snapshots. Public cloud-only filing lookups are bounded/coalesced and invalidated before and after writes; failures never become cached successful empties. Telegram health readers share one two-minute bounded probe per instance; a newer send result supersedes an older probe. BSE rows capture source-observation time immediately on receipt, before deep-history waits, for the existing delivery timing ledger."
+      "reason": "Poll → normalize/dedupe → persistence → feed and alert decisions → recipient-specific delivery/inbox. Global and personal recipients must remain distinct. Preset saves replace stable per-owner IDs atomically; confirmed cloud settings feed every poll. Personal channels supersede inherited defaults once presets are saved. Live polling has a CRON_SECRET bearer-protected HTTP trigger, a 60-second in-container watchdog timer, a continuous 15-second active poller, and a 15-second-stale traffic trigger. The shared process-local monitor lock skips running cycles without queueing. Request lifetime covers bounded ingestion, raw delivery/write drain and then result AI after releasing the ingestion lock; cron source failure eligibility is capped at 60 seconds. External Scheduler remains necessary for idle request-based Cloud Run; legacy cron returns 410. Numbered IST worker summaries and cron request summaries have distinct event fields. Automatic Telegram AI applies only to actual financial results with a stable security-code/period identity. Private durable claims share one valid analysis per period/language and reserve one reply per chat across exchange copies, languages and restart. Failed evidence uses a bounded newer-source retry; uncertain send acceptance never replays. Private admin delivery timings retain exchange, observed, processed and Telegram acceptance dates without recipient identity. Migration must precede runtime release. Confirmed public filing changes queue company/announcements IndexNow URLs after successful upsert; the poll collection hold is idempotently released in finally. Indexing I/O runs outside ingestion and does not change alert recipients or intake. Overnight ADR adds one existing Market pulse screen and an opt-in private morning inbox digest; source dates and fetch times remain distinct, and durable insertion prevents per-session repeats. Stored 30-day filing counts share one exact-company projection with company detail, independently of the seven-day updates feed. Count revalidation retains a confirmed same-owner value with an explicit stale state and never removes the filings action. Durable per-company history uses keyset pages; company Filings and Material Actions expose numbered pages. Explicit paid archive imports all categories over selected years with bounded workers, source failure and storage confirmation, and does not persist PDFs. Process restart or another instance may make worker status unavailable; saved evidence remains and no success is invented. Financial result titles include Results For Quarter/Q1 and board Outcome - Results. Generic outcomes need identity-bound proof from bounded official BSE PDF text; no PDF is persisted. Archive receipts distinguish saved filings from documents awaiting verification. Calendar retains one lower history control; Stock 360 and automatic readers share completion copy. Background watchlist readers share a paged uid/revision/update-time inventory, fetching only changed list bodies and retaining the original 60-second check time in owner read caches. Writes keep fresh CAS; local changes invalidate snapshots. Public cloud-only filing lookups are bounded/coalesced and invalidated before and after writes; failures never become cached successful empties. Telegram health readers share one two-minute bounded probe per instance; a newer send result supersedes an older probe. BSE rows capture source-observation time immediately on receipt, before deep-history waits, for the existing delivery timing ledger."
     },
     {
       "id": "user-data",
@@ -660,7 +660,8 @@
         "src/components/ui/PageHeading.tsx",
         "src/components/FilingArchive.tsx",
         "src/components/RadarArchive.tsx",
-        "scripts/verify-command-palette-focus.mjs"
+        "scripts/verify-command-palette-focus.mjs",
+        "scripts/verify-glass-interactions.mjs"
       ],
       "tests": [
         "server/tests/routeResolution.test.ts",
@@ -675,7 +676,7 @@
         "server/tests/routeHeading.test.ts",
         "scripts/check-preview-restart.mjs"
       ],
-      "reason": "URL and active tab must agree across direct links, refresh, browser Back/Forward and share pages. Loading, focus and scroll restoration are part of navigation; route tests do not prove browser behavior. Saved scroll positions restore silently; App does not mount the restored-position notification. Settings Companies/AI entries use the App route owner and existing PageSkeleton during cold lazy imports; native history/popstate preserves Back/Forward without a full document reload. Ordinary login and generic app launch retain For You; explicit feed/calendar/watchlist/share intents remain. Original Nexus branding replaces text tiles. The shell keeps the same-owner inbox mounted while closed, and Settings supplies quiet vibration plus visual pressed/focus feedback."
+      "reason": "Light/Dark appearance and the Soft Glass design are independent through pre-paint and runtime; keep the paid gate. The phone dock keeps fixed hit targets and one active tab. URL and active tab must agree across direct links, refresh, browser Back/Forward and share pages. Loading, focus and scroll restoration are part of navigation; route tests do not prove browser behavior. Saved scroll positions restore silently; App does not mount the restored-position notification. Settings Companies/AI entries use the App route owner and existing PageSkeleton during cold lazy imports; native history/popstate preserves Back/Forward without a full document reload. Ordinary login and generic app launch retain For You; explicit feed/calendar/watchlist/share intents remain. Original Nexus branding replaces text tiles. The shell keeps the same-owner inbox mounted while closed, and Settings supplies quiet vibration plus visual pressed/focus feedback."
     },
     {
       "id": "frontend-session",
@@ -702,7 +703,8 @@
         "src/hooks/useForegroundRefresh.ts",
         "src/shared/watchlistResultStatus.ts",
         "src/utils/companyIntelSnapshots.ts",
-        "src/utils/adminElevation.ts"
+        "src/utils/adminElevation.ts",
+        "scripts/verify-glass-interactions.mjs"
       ],
       "tests": [
         "server/tests/preferenceSaveQueue.test.ts",
@@ -775,7 +777,11 @@
         "src/components/ui/CalendarDateBadge3D.tsx",
         "src/styles/calendar-material.css",
         "src/components/filingArchive.css",
-        "scripts/verify-command-palette-focus.mjs"
+        "scripts/verify-command-palette-focus.mjs",
+        "index.html",
+        "src/components/ui/MarketTickerTape.tsx",
+        "src/components/CookieConsentBanner.tsx",
+        "scripts/verify-glass-interactions.mjs"
       ],
       "tests": [
         "server/tests/homeNews.test.ts",
@@ -861,7 +867,8 @@
         "src/components/FilingArchive.tsx",
         "src/components/filingArchive.css",
         "server/api/filingArchive.ts",
-        "server/tests/discoveryArchive.test.ts"
+        "server/tests/discoveryArchive.test.ts",
+        "scripts/verify-glass-interactions.mjs"
       ],
       "tests": [
         "server/tests/core.test.ts",

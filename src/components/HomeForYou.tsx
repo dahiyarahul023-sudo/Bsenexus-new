@@ -503,7 +503,7 @@ export function HomeForYou({ accountLists, onNavigate, isActive = true }: HomeFo
                   onChange={e => setModalSearch(e.target.value)}
                   aria-label="Find stock to add"
                   placeholder="Search any company or symbol"
-                  className="w-full h-10 pl-9 pr-3 bg-slate-50 dark:bg-[#201E2E] border border-slate-200 dark:border-[#2D283E] rounded-xl text-xs font-medium focus:outline-none focus:ring-1 focus:ring-slate-400 text-slate-900 dark:text-white"
+                  className="w-full h-10 pl-9 pr-3 bg-slate-50 dark:bg-[#201E2E] border border-slate-200 dark:border-[#2D283E] rounded-xl text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ui-keyboard-focus)] text-slate-900 dark:text-white"
                 />
               </div>
 

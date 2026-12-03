@@ -76,12 +76,27 @@ function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+export function ProSubscriberBadge() {
+  const [replay, setReplay] = useState(0);
+  const reduced = useReducedMotion();
+  const replaySheen = () => { if (!reduced) setReplay(value => value + 1); };
+  return <button type="button" aria-label="Pro subscriber, replay badge shimmer" title="Pro subscription active"
+    onClick={replaySheen} className="inline-flex min-h-7 min-w-9 sm:min-h-11 shrink-0 items-center justify-center rounded-md">
+    <span aria-hidden="true" className="relative overflow-hidden inline-flex text-[10px] font-black tracking-wide px-1.5 py-0.5 rounded-md bg-slate-900/10 text-slate-900 dark:bg-white/10 dark:text-white border border-slate-900/15 dark:border-white/20">
+      PRO
+      {!reduced && <motion.span key={replay} data-pro-sheen="" aria-hidden="true"
+        initial={{ x: '-140%', opacity: 1 }} animate={{ x: '240%', opacity: 0 }}
+        transition={{ duration: replay === 0 ? 1.3 : 0.55, ease: 'easeInOut', delay: replay === 0 ? 0.5 : 0 }}
+        className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-amber-300/90 to-transparent" />}
+    </span>
+  </button>;
+}
+
 interface LayoutProps {
   children: React.ReactNode;
   activeTab: string;
   onTabChange: (tab: string) => void;
   theme: string;
-  themeLocked?: boolean;
   setTheme: (theme: string) => void;
   onLogout: () => void;
   bseHealth?: { status: string; latency?: number };
@@ -95,7 +110,6 @@ export function Layout({
   activeTab, 
   onTabChange, 
   theme,
-  themeLocked = false,
   setTheme, 
   bseHealth = { status: 'unknown', latency: 0 },
   telegramHealth = { status: 'unknown', latency: 0 },
@@ -307,12 +321,12 @@ export function Layout({
 
     return (
       <motion.div
-        variants={tabIconBounceVariants}
-        animate={isActive ? "active" : "idle"}
+        variants={reduceMotion ? undefined : tabIconBounceVariants}
+        animate={reduceMotion ? undefined : isActive ? "active" : "idle"}
         className={`rich-nav-icon ${isActive ? 'is-active' : ''} flex items-center justify-center shrink-0`}
         data-nav={itemId}
       >
-        {isActive ? <RichIcon tone="emerald" className="rich-nav-tile">{iconElement}</RichIcon> : iconElement}
+        {isActive ? <RichIcon tone={itemId === "home" ? "sky" : itemId === "dashboard" ? "amber" : itemId === "watchlists" ? "violet" : itemId === "results-calendar" ? "rose" : itemId === "news" ? "sky" : "slate"} className="rich-nav-tile">{iconElement}</RichIcon> : iconElement}
       </motion.div>
     );
   };
@@ -337,6 +351,8 @@ export function Layout({
   ].filter(i => i.id !== 'watchlists' || canUseWatchlist);
 
   // Mobile Bottom Bar: Clean 5 tabs strictly adhering to touch-friendly mobile design
+  const showProBadge = isPaidProActive
+    || Boolean(profile?.subscriptionAccess?.gift && profile.subscriptionAccess.gift.expiresAt > Date.now());
   const mobileNavItems: NavItem[] = [
     { id: 'home', label: 'For You', shortLabel: 'For You', icon: Home },
     { id: 'dashboard', label: 'Filings', shortLabel: 'Filings', icon: Flame },
@@ -386,34 +402,14 @@ export function Layout({
                 </div>
               </motion.button>
 
-              <button
-                type="button"
-                className="flex min-h-11 items-center justify-center gap-1 max-[360px]:flex-col max-[360px]:items-start max-[360px]:gap-0 sm:min-h-0 sm:gap-2 cursor-pointer select-none"
-                onClick={() => handleTabClick('home')}
-                aria-label="BSE Nexus home — For You"
-              >
-                <span className="font-black text-[13px] sm:text-[18px] tracking-tight text-slate-900 dark:text-white font-display">
-                  BSE<span className="text-emerald-500">NEXUS</span>
-                </span>
-                {/* PRO badge — paid subscription active (or admin). Simple monochrome pill;
-                    a one-time gold sheen sweeps across on mount, then it stays simple. */}
-                {(isPaidProActive || profile?.subscriptionAccess?.gift && profile.subscriptionAccess.gift.expiresAt > Date.now()) && (
-                  <span
-                    className="relative overflow-hidden inline-flex items-center shrink-0 text-[10px] font-black tracking-wide px-1 py-[2.5px] sm:px-2 sm:tracking-[1.2px] rounded-md bg-slate-900/10 text-slate-900 dark:bg-white/10 dark:text-white border border-slate-900/15 dark:border-white/20"
-                    aria-label="Pro subscriber"
-                    title="Pro subscription active"
-                  >
-                    PRO
-                    <motion.span
-                      aria-hidden="true"
-                      initial={{ x: '-140%', opacity: 1 }}
-                      animate={{ x: '240%', opacity: 0 }}
-                      transition={{ duration: 1.3, ease: 'easeInOut', delay: 0.5 }}
-                      className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-amber-300/90 to-transparent"
-                    />
+              <div className="shell-brand flex min-h-11 items-center gap-1 max-[359px]:flex-col max-[359px]:items-start max-[359px]:gap-0 sm:gap-2">
+                <button type="button" className={cn("min-h-11 cursor-pointer select-none rounded-sm", showProBadge && "max-[359px]:min-h-7")} onClick={() => handleTabClick('home')} aria-label="BSE Nexus home — For You">
+                  <span className="font-black text-[13px] sm:text-[18px] tracking-tight text-slate-900 dark:text-white font-display">
+                    BSE<span className="text-emerald-500">NEXUS</span>
                   </span>
-                )}
-              </button>
+                </button>
+                {showProBadge && <ProSubscriberBadge />}
+              </div>
             </div>
 
             {/* Right Tools: Status, Clock, Theme, Profile */}
@@ -482,7 +478,7 @@ export function Layout({
 
 
               {/* Item 9: Quick Sun/Moon Dark Mode Toggle - Hidden on Settings tab to prevent duplicate appearance controls */}
-              {activeTab !== 'settings' && !themeLocked && (
+              {activeTab !== 'settings' && (
                 <motion.button
                   whileHover={{ scale: 1.03 }}
                   whileTap={buttonTap}
@@ -1005,7 +1001,6 @@ export function Layout({
         activeTab={activeTab}
         onTabChange={onTabChange}
         theme={theme}
-        themeLocked={themeLocked}
         setTheme={setTheme}
         isRunning={isRunning}
         onToggleEngine={onToggleEngine}
