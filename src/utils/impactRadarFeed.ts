@@ -11,6 +11,12 @@ export interface RadarFeedState {
   sourceCheckedAt: number | null; sourcePending: boolean; newsUnavailable: boolean;
 }
 const merge = (items: RadarEvent[], followed: RadarEvent[]) => [...new Map([...followed, ...items].map(e => [e.id, e])).values()];
+// Fresh tracked copies replace stale ones in place; order and untracked cards stay put.
+const refreshTracked = (current: RadarEvent[], fresh: RadarEvent[]) => {
+  const byId = new Map(current.map(e => [e.id, e]));
+  for (const e of fresh) byId.set(e.id, e);
+  return [...byId.values()];
+};
 export class ImpactRadarFeed {
   private state: RadarFeedState;
   private listeners = new Set<() => void>();
@@ -67,8 +73,10 @@ export class ImpactRadarFeed {
         followedItems = followed.events.filter((e: unknown): e is RadarEvent => isRadarEvent(e) && idSet.has(e.id)).map(publicRadarEvent);
         // Hydrating personal tracking after public paint is not a newly
         // published update. Do not make users accept it to see tracked history.
-        const items = publicItems ? merge(this.state.items, followedItems) : this.state.items;
-        const pending = publicItems && this.state.pending ? merge(this.state.pending, followedItems) : this.state.pending;
+        // Fresh tracked copies must replace stale ones: a tracked event past
+        // the public cap only ever refreshes through this read.
+        const items = refreshTracked(this.state.items, followedItems);
+        const pending = this.state.pending ? refreshTracked(this.state.pending, followedItems) : this.state.pending;
         this.set({ following: ids, followingReady: true, followingError: false, actionError: null, items, pending });
       } catch {
         if (revision === this.revision && followRevision === this.followingRevision) this.set({ followingError: true });
