@@ -32,7 +32,11 @@ createRoot(document.getElementById('root')).render(<LazyMotion features={domAnim
 const server=await createServer({root,configFile:root+'/vite.config.ts',server:{host:'127.0.0.1',port:0,hmr:false},plugins:[{name:'radar-qa',enforce:'pre',resolveId(s,i){if(s==='/@radar-qa')return '\0radar-qa';if(i&&/AuthContext/.test(s))return '\0auth';if(i&&s.endsWith('/api'))return '\0api';},load(id){if(id==='\0auth')return 'export const useAuth=()=>({setIsAuthModalOpen(){}})';if(id==='\0api')return 'export const customFetch=(...a)=>fetch(...a)';if(id==='\0radar-qa')return entry;},async transform(s,id){if(id==='\0radar-qa')return (await import('esbuild')).transform(s,{loader:'jsx',jsx:'automatic'});},configureServer(v){v.middlewares.use(async(req,res,next)=>{
  if(req.url.startsWith('/api/impact-radar')){res.setHeader('Content-Type','application/json');let out;
  const activeResearch=unavailable?{...research,status:'unavailable',rows:[]}:research;
- if(req.url.endsWith('/following'))out={success:true,ids:[],events:[]};
+ if(req.url.startsWith('/api/impact-radar/archive/events?'))out={items:[observed],next:null};
+ else if(req.url.endsWith('/follow') && req.method==='PUT'){
+   let body='';req.on('data',part=>body+=part);req.on('end',()=>res.end(JSON.stringify({success:true,id:req.url.split('/').at(-2),followed:JSON.parse(body).followed})));return;
+ }
+ else if(req.url.endsWith('/following'))out={success:true,ids:[],events:[]};
  else if(req.url.endsWith('/categories'))out={success:true,categories:[]};
  else if(req.url.endsWith('/movement'))out={success:true,id:req.url.split('/').at(-2),movement:{basis:'report-date',anchorDate:'2026-11-03',afterClose:true,status:'unavailable',checkedAt:new Date(now).toISOString(),companies:[]}};
  else if(req.url==='/api/impact-radar')out={success:true,items:[observed,pending],intake:{checkedAt:now},research:activeResearch};
@@ -52,7 +56,29 @@ try {
  }
  await page.setViewportSize({width:390,height:844});
  await page.getByRole('button',{name:/See more/}).click();
- const dialog=page.getByRole('dialog');await dialog.getByRole('button',{name:'Morning watch',exact:true}).click();
+ const dialog=page.getByRole('dialog');
+ await dialog.getByText('Search older Radar reports').click();
+ for(const dark of [false,true]){
+   await page.locator('html').evaluate((e,d)=>e.classList.toggle('dark',d),dark);
+   await page.setViewportSize({width:320,height:844});
+   await page.waitForFunction(d=>[...document.querySelectorAll('.radar-archive-field')].length===3 &&
+     [...document.querySelectorAll('.radar-archive-field')].every(el=>{
+       const style=getComputedStyle(el);
+       return style.color===(d?'rgb(241, 245, 255)':'rgb(22, 35, 51)') &&
+         style.backgroundColor===(d?'rgb(23, 29, 43)':'rgb(255, 255, 255)') &&
+         el.getBoundingClientRect().right<=innerWidth;
+     }),dark);
+ }
+ await page.setViewportSize({width:390,height:844});
+ await dialog.getByRole('button',{name:'Search stored reports'}).click();
+ const archived=dialog.locator('details').getByRole('button',{name:/PNC/});
+ await archived.waitFor();
+ await archived.click();
+ await dialog.getByRole('heading',{name:'What changed & market reaction'}).waitFor();
+ await dialog.getByRole('button',{name:/Back/}).first().click();
+ await archived.waitFor();
+ await dialog.getByText('Search older Radar reports').click();
+ await dialog.getByRole('button',{name:'Morning watch',exact:true}).click();
  assert.equal(await dialog.locator('article').count(),1);assert.match(await dialog.locator('article').innerText(),/Yes Bank/);
  await dialog.getByRole('button',{name:'Historical volatility watch',exact:true}).click();assert.equal(await dialog.locator('article').count(),1);assert.match(await dialog.locator('article').innerText(),/Yes Bank/);
  await dialog.getByRole('button',{name:/^Yes Bank Ltd: Court granted interim stay/}).click();await dialog.getByText(/Stated amount: 5% of market cap/).waitFor();await dialog.getByText(/14\/20 matched archived observations/).waitFor();
@@ -89,10 +115,19 @@ try {
  await first(200,[{is_active:1,items:[{symbol:'532648'}]},{is_active:0,items:['PNCINFRA']}]);
  await page.getByRole('button',{name:/^Yes Bank Ltd: Court granted/}).waitFor();
  assert.equal(await page.locator('article').count(),1);
+ const follow=page.getByRole('button',{name:/^Track /}).first();
+ await follow.click();
+ const stop=page.getByRole('button',{name:/^Stop tracking /}).first();
+ await stop.click();
+ await page.getByRole('button',{name:'Undo',exact:true}).click();
+ await stop.waitFor();
+ await stop.click();
+ await page.getByRole('button',{name:'Undo',exact:true}).waitFor();
  const second=await request(()=>page.getByText('Second account').click());
  await scope.click();
  await page.getByText('Checking your watchlist…').waitFor();
  assert.equal(await page.locator('article').count(),0);
+ assert.equal(await page.getByRole('button',{name:'Undo',exact:true}).count(),0);
  await second(503,[]);
  const retry=await request(()=>page.getByRole('button',{name:'Retry watchlist'}).click());
  await retry(200,[]);

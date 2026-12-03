@@ -370,6 +370,7 @@ export const ShareActionMenu: React.FC<ShareActionMenuProps> = ({
             ? "bg-slate-200 dark:bg-[#2C2740] text-slate-900 dark:text-white border-slate-300 dark:border-[#3D3754] shadow-xs"
             : "bg-slate-100 hover:bg-slate-200 dark:bg-[#252233] dark:hover:bg-[#2F2B40] text-slate-700 dark:text-slate-300 border-slate-200/90 dark:border-[#352F48]",
           sizeStyles,
+          "max-md:min-h-11 max-md:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600",
           className
         )}
       >

@@ -4,7 +4,7 @@ import { hasExactScripCode, matchesCompanyFiling } from '../../src/shared/scripM
 import YahooFinance from 'yahoo-finance2';
 import { getStockResultsHistory, getResultsCalendarSnapshot } from './resultsCalendarService.js';
 import { classifyMaterialEvent, MaterialEvent } from './timelineClassifier.js';
-import { getRecentAnnouncements, getCachedAnnouncementsForScrip, getBseOperatorAnnouncements } from '../database/announcementDao.js';
+import { compactCompanyFilings, getRecentAnnouncements, getCachedAnnouncementsForScrip, getBseOperatorAnnouncements } from '../database/announcementDao.js';
 import { generateDirectSummary } from './gemini.js';
 import { parseBseDate } from '../utils/helpers.js';
 import { getAllStockEntries } from '../utils/stockResolver.js';
@@ -159,13 +159,18 @@ export async function getCompanyIntelligence(scripCode: string, symbol: string):
   const nseOnly = targetSym === 'BSE';
 
   // Independent providers run together; the company read has no user-watchlist dependency.
-  const filingsRead = nseOnly ? getBseOperatorAnnouncements(true) : getCachedAnnouncementsForScrip(targetScrip);
+  const filingsRead = (nseOnly ? getBseOperatorAnnouncements(true) : getCachedAnnouncementsForScrip(targetScrip))
+    .catch(() => null);
   const [quote, rawHistory, calendarData, storedFilings] = await Promise.all([
     targetSym ? fetchStockQuote(targetSym).catch(() => null) : Promise.resolve(null),
-    nseOnly ? Promise.resolve([]) : filingsRead.then(rows => getStockResultsHistory(targetScrip, targetSym, undefined, rows)).then(rows => rows.filter(h => hasExactScripCode(h, targetScrip))),
+    nseOnly ? Promise.resolve([]) : filingsRead.then(rows => rows ? getStockResultsHistory(targetScrip, targetSym, undefined, rows) : [])
+      .then(rows => rows.filter(h => hasExactScripCode(h, targetScrip)))
+      .catch(() => null),
     nseOnly ? Promise.resolve({items: []}) : getResultsCalendarSnapshot(),
     filingsRead
   ]);
+
+  const filingCoverage = storedFilings === null || rawHistory === null ? 'partial' : 'stored';
 
   // Find strictly upcoming or today event from calendarData
   const upcomingItem = (calendarData.items || []).find((c: any) => 
@@ -229,19 +234,10 @@ export async function getCompanyIntelligence(scripCode: string, symbol: string):
   let quarterlyResults = Array.from(resultMap.values()).sort((a, b) => (b.submissionTimestamp || 0) - (a.submissionTimestamp || 0));
 
   // 4. Extract Material Corporate Events Timeline & All Recent Filings
-  const recentAnnouncements = nseOnly ? await getBseOperatorAnnouncements(true) : await getRecentAnnouncements(10000);
-  let announcementPool: any[] = recentAnnouncements;
-  let filingCoverage: 'stored' | 'partial' = 'stored';
-  if (targetScrip) {
-    try {
-      const durable = storedFilings;
-      if (durable.length > 0) {
-        const byId = new Map(announcementPool.map((a: any) => [a.id || a.newsId, a]));
-        for (const row of durable) byId.set(row.id || row.newsId, row);
-        announcementPool = [...byId.values()];
-      }
-    } catch (e) { filingCoverage = 'partial'; }
-  }
+  const recentAnnouncements = nseOnly ? (storedFilings || []) : await getRecentAnnouncements(10000);
+  const byId = new Map(recentAnnouncements.map((a:any)=>[a.id || a.newsId,a] as const));
+  for (const row of storedFilings || []) byId.set(row.id || row.newsId,row);
+  const announcementPool:any[]=[...byId.values()];
   const rawStockAnnouncements = announcementPool.filter((ann: any) => matchesCompanyFiling(ann, targetScrip, targetSym));
 
   const filingMap = new Map<string, any>();
@@ -323,7 +319,7 @@ export async function getCompanyIntelligence(scripCode: string, symbol: string):
     quarterlyResults,
     materialTimeline: uniqueTimeline,
     recentFilings: allStockFilings,
-    filingStats: companyFilingStats(allStockFilings),
+    filingStats: filingCoverage==='partial' ? undefined : companyFilingStats(allStockFilings),
     filingCoverage
   };
 }
@@ -331,6 +327,7 @@ export async function getCompanyIntelligence(scripCode: string, symbol: string):
 export async function generateCompanyAiOverview(scripCode: string, symbol: string, lang: 'hinglish' | 'english' = 'hinglish'): Promise<string> {
   const intel = await getCompanyIntelligence(scripCode, symbol);
   
+  if(intel.filingCoverage==='partial')throw Error('Company history is incomplete. Retry when history is available.');
   const filingsSummary = (intel.recentFilings || []).slice(0, 8).map(f => `- ${f.bseTime || 'Recent'}: ${f.subject}`).join('\n');
   const resultsSummary = (intel.quarterlyResults || []).slice(0, 4).map(q => `- ${q.periodOrMeeting}: Declared on ${q.declarationDate || q.meetingDate}`).join('\n');
 
@@ -352,6 +349,6 @@ ${filingsSummary || 'None'}
 
 /** Lightweight public card read; no quotes, AI, calendar import or paid work. */
 export async function getCompanyFilingCount(scripCode: string, symbol: string) {
-  const rows = symbol === 'BSE' ? await getBseOperatorAnnouncements(true) : await getCachedAnnouncementsForScrip(scripCode);
+  const rows = symbol === 'BSE' ? await getBseOperatorAnnouncements(true) : await compactCompanyFilings(scripCode);
   return companyFilingStats(rows.filter(row => matchesCompanyFiling(row, scripCode, symbol)));
 }

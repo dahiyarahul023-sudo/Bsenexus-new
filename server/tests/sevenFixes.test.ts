@@ -1,3 +1,4 @@
+import { filingCard,companyCard } from '../services/publicCards.js';
 import { publicFilingPresentation } from '../../src/shared/filingPresentation.js';
 import { formatFullDateTime, parseFilingTimestamp } from '../../src/utils/timeFormat.js';
 import { selectCompanyPeers } from '../utils/companyPeers.js';
@@ -19,7 +20,7 @@ import { isSymbolMatch, scriptSafeJson } from '../utils/helpers.js';
 const targets = [['RELIANCE', '500325'], ['CLEAN', '543318'], ['CONCOR', '531344'], ['HAL', '541154'], ['IDEA', '532822'], ['OIL', '533106']];
 function load(source: string, globals: any = {}) {
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-  const context = vm.createContext({ exports: {}, console, injectRouteHeading, DIRECTORY_COMPANIES, directoryDescription, directoryBadge, exchangeCompany, matchesCompanyFiling, scriptSafeJson, formatFullDateTime, parseFilingTimestamp, publicFilingPresentation, ...globals });
+  const context = vm.createContext({ exports: {}, console, filingCard,companyCard,injectRouteHeading, DIRECTORY_COMPANIES, directoryDescription, directoryBadge, exchangeCompany, matchesCompanyFiling, scriptSafeJson, formatFullDateTime, parseFilingTimestamp, publicFilingPresentation, ...globals });
   vm.runInContext(code, context);
   return context;
 }

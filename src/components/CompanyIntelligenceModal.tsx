@@ -1,3 +1,4 @@
+import { FilingArchive } from './FilingArchive';
 import { AI_ALLOWANCE_COPY } from '../shared/productFacts';
 import { useForegroundRefresh } from '../hooks/useForegroundRefresh';
 import { readCompanyIntelSnapshot, storeCompanyIntelSnapshot, clearCompanyIntelSnapshots } from '../utils/companyIntelSnapshots';
@@ -127,6 +128,13 @@ export function CompanyIntelligenceModal({
       if (res.status === 401 || res.status === 403) { clearCompanyIntelSnapshots(); setIntelData(null); }
       if (!res.ok || !Array.isArray(data.recentFilings)) throw new Error(data.error || 'Company data unavailable. Please retry.');
       const key = `${user?.uid || 'guest'}:${scripCode}:${symbol}`;
+      if (data.filingCoverage === 'partial') {
+        setIntelData((prior:any)=>prior?._selectionKey===key && prior.filingCoverage==='stored'
+          ? {...prior,filingCoverage:'partial',retainedHistory:true}
+          : prior?._selectionKey===key && prior.retainedHistory ? prior : {...data,_selectionKey:key});
+        setLoadError('Some company history is unavailable. Available records may be incomplete.');
+        return;
+      }
       const snapshot = { ...data, _selectionKey: key };
       storeCompanyIntelSnapshot(key, snapshot);
       setIntelData(snapshot);
@@ -573,7 +581,7 @@ export function CompanyIntelligenceModal({
         {/* Modal Body Container - Scrollable area (flex-1 min-h-0 overflow-y-auto) */}
         <div ref={contentRef} className="p-4 sm:p-6 flex-1 min-h-0 overflow-y-auto space-y-4 overscroll-contain">
           <CompanyAdr symbol={effectiveSymbol} scripCode={effectiveScrip} />
-          {loadError && visibleIntel && <p role="status" className="text-xs text-amber-700 dark:text-amber-300">Showing saved company data. {loadError} <button type="button" onClick={loadIntelligence} className="underline min-h-10 px-2">Retry</button></p>}
+          {loadError && visibleIntel && <p role="status" className="text-xs text-amber-700 dark:text-amber-300">Showing available company data. {loadError} <button type="button" onClick={loadIntelligence} className="underline min-h-10 px-2">Retry</button></p>}
           {loadError && !visibleIntel ? (
             <div className="py-8">
               <TimeoutRetryState
@@ -1031,6 +1039,7 @@ export function CompanyIntelligenceModal({
               {visibleIntel?.filingCoverage === 'partial' && <p role="status" className="text-xs">Stored history could not be fully read. These are available cached records; retry to check counts.</p>}
               {activeTab === 'filings' && (
                 <div className="space-y-3 animate-in fade-in duration-150">
+                  {effectiveScrip && effectiveSymbol!=="BSE" && <FilingArchive key={effectiveScrip} initial={effectiveScrip} owner={user?.uid||"guest"} company />}
                   <h3 ref={pageHeadingRef} tabIndex={-1} className="text-xs font-bold text-slate-900 dark:text-white">
                     {recentScope ? 'BSE filings · last 30 days' : 'Chronological BSE Filings Archive'}
                     {visibleIntel?.filingCoverage !== 'partial' && ` (${selectedFilings.length} items)`}

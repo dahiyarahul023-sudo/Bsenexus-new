@@ -12,20 +12,50 @@ export function createRadarReactionLearning(overrides:Partial<Dependencies>={}) 
    const now=deps.now(),deadline=Date.now()+25000;let saved=0,failed=false,contextFailures=0;
    try {
     const [batch,calendar]=await Promise.all([deps.candidates(now),deps.calendar(now)]);
-    let checkpoint=false;
+    let checkpoint=false, priceReads=0, reused=0, writes=0;
+    // Same exact security and effective session window share one read within this pass.
+    // A new pass always sees corrected exchange prices.
+    const reads=new Map<string,ReturnType<Dependencies['prices']>>();
+    const staged: Parameters<Dependencies['save']>[0]=[];
+    const flush=async()=>{
+      while(staged.length){
+        const rows=staged.splice(0,60);
+        await deps.save(rows);
+        writes++;saved+=rows.length;
+        // Context enrichment retains its original small input and concurrency bounds.
+        for(let i=0;i<rows.length;i+=9){
+          await Promise.all([0,3,6].map(async offset=>{
+            const part=rows.slice(i+offset,i+offset+3);
+            if(part.length)try{await deps.enrich(part);}catch{contextFailures++;}
+          }));
+        }
+      }
+    };
     for(let start=0;start<batch.items.length;start+=3) {
      if(Date.now()>=deadline){failed=true;break;}
-     await Promise.all(batch.items.slice(start,start+3).map(async({event,update})=>{
-      for(let i=0;i<event.companies.length;i+=3) {
+     const groups=await Promise.all(batch.items.slice(start,start+3).map(async({event,update})=>{
+      const rows:typeof staged=[];
+      for(const company of event.companies) {
        if(Date.now()>=deadline)throw Error('Research time budget reached');
-       const companies=event.companies.slice(i,i+3),prices=await deps.prices(companies.map(c=>c.scripCode),companies.map(c=>c.symbol),now,update.publishedAt);
-       const rows=companies.map(company=>evaluateRadarReaction(event,update,company,prices,now,calendar));
-       await deps.save(rows);saved+=rows.length;
-       try{await deps.enrich(rows);}catch{contextFailures++;}
+       const through=Math.min(now,Date.parse(update.publishedAt)+15*86400000);
+       const day=new Date(through+19800000).toISOString().slice(0,10);
+       const key=JSON.stringify([company.scripCode,company.symbol,day]);
+       let prices=reads.get(key);
+       if(!prices){
+         prices=deps.prices([company.scripCode],[company.symbol],now,update.publishedAt);
+         reads.set(key,prices);priceReads++;
+       }else reused++;
+       rows.push(evaluateRadarReaction(event,update,company,await prices,now,calendar));
       }
+      return rows;
      }));
-     if(!checkpoint&&batch.historyCount!==undefined&&start+3>=batch.historyCount) {await deps.cursor(batch.cursor,now);checkpoint=true;}
+     staged.push(...groups.flat());
+     const checkpointDue=!checkpoint && batch.historyCount!==undefined && start+3>=batch.historyCount;
+     if(staged.length>=12 || checkpointDue)await flush();
+     if(checkpointDue){await deps.cursor(batch.cursor,now);checkpoint=true;}
     }
+    await flush();
+    if(saved&&!contextFailures&&!failed)deps.log('[RadarResearch] '+JSON.stringify({priceReads,reused,writes,saved}));
     if(!failed&&!checkpoint)await deps.cursor(batch.cursor,now);
    } catch{failed=true;}
    finally{if(failed||contextFailures){retryAt=deps.now()+60000;deps.log(`[RadarResearch] ${JSON.stringify({saved,failed,contextFailures})}`);}running=null;}

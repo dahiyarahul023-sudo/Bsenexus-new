@@ -47,11 +47,11 @@ describe('Server-Side SEO Pre-Hydration & Validation Architecture', () => {
     const html = prerenderFilingHtml(mockAnnouncement, 'RELIANCE', 'ann_500325_20261014_01', mockTemplate);
 
     // Title & Canonical
-    assert.ok(html.includes('<title>Reliance Industries Limited — Outcome of Board Meeting - Financial Results | Bsenexus</title>'));
+    assert.ok(html.includes('<title>Reliance Industries Limited: Outcome of Board Meeting - Financial Results | Bsenexus</title>'));
     assert.ok(html.includes('<link rel="canonical" href="https://bsenexus.in/filing/RELIANCE/ann_500325_20261014_01"'));
 
     // OpenGraph & Twitter
-    assert.ok(html.includes('<meta property="og:title" content="Reliance Industries Limited — Outcome of Board Meeting - Financial Results | Bsenexus"'));
+    assert.ok(html.includes('<meta property="og:title" content="Reliance Industries Limited: Outcome of Board Meeting - Financial Results"'));
     assert.ok(html.includes('<meta property="og:type" content="article"'));
     assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image"'));
 
@@ -125,7 +125,7 @@ describe('Server-Side SEO Pre-Hydration & Validation Architecture', () => {
     assert.ok(xml.includes('<loc>https://bsenexus.in/sitemap-core.xml</loc>'));
     assert.ok(xml.includes('<loc>https://bsenexus.in/sitemap-companies.xml</loc>'));
     assert.ok(xml.includes('<loc>https://bsenexus.in/sitemap-filings-hot.xml</loc>'));
-    assert.ok(xml.includes('<lastmod>2026-10-15</lastmod>'));
+    assert.ok(!xml.includes('<lastmod>'));
   });
 
   // Test 5: server.ts routes handle dynamic entity validation with HTTP 404 and robots noindex

@@ -1,0 +1,54 @@
+.archive-trigger{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;font-size:14px;font-weight:650;color:#086653;border-radius:10px}
+.dark .archive-trigger{color:#78debc}
+.archive-trigger:is(:hover,:active){background:#10b98115}
+.filing-archive{margin:auto;width:min(560px,calc(100vw - 20px));max-height:90dvh;border:1px solid #94a3b855;border-radius:18px;padding:0;background:white;color:#142337;font-size:15px;line-height:1.55;overscroll-behavior:contain;scroll-padding-top:76px}
+.filing-archive::backdrop{background:#08152699}
+.dark .filing-archive{background:#171923;color:#eff5ff;color-scheme:dark}
+body:has(.filing-archive[open]){overflow:hidden}
+.filing-archive header,.filing-archive nav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 16px}
+.filing-archive header{position:sticky;top:0;z-index:1;background:inherit;border-bottom:1px solid #94a3b844;font-size:18px}
+.filing-archive :is(form,.archive-body){display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:16px}
+.filing-archive label{display:grid;gap:4px;min-width:0;font-weight:600}
+.filing-archive input:not([type=checkbox]),.filing-archive button{min-height:44px;border:1px solid #94a3b888;border-radius:10px;padding:8px 12px;font-size:16px}
+.filing-archive input:not([type=checkbox]){width:100%;min-width:0;background:transparent;color:inherit}
+.filing-archive .archive-check{display:flex;align-items:center;min-height:44px;gap:10px;font-weight:400}
+.archive-check input{width:20px;height:20px;accent-color:#08755b}
+.archive-dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:12px}
+.filing-archive button[type=submit]{background:#076551;color:white;font-weight:700}
+.filing-archive button:disabled{opacity:.55}
+.filing-archive a{display:grid;gap:5px;padding:16px 0;border-top:1px solid #94a3b844;overflow-wrap:anywhere}
+.filing-archive :is(b,nav button,a:last-child){color:#076551}
+.dark .filing-archive :is(b,nav button,a:last-child){color:#79ddbd}
+.filing-archive small{font-size:13px}
+.filing-archive :focus-visible,.archive-trigger:focus-visible{outline:2px solid #159b79;outline-offset:2px}
+@media(max-height:460px){.filing-archive{max-height:96dvh}}
+
+.filing-archive .archive-filter{border-block:1px solid #94a3b844}
+.archive-filter summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:600}
+.archive-filter p{margin:0 0 8px;font-size:14px}
+.filing-archive h3{font-weight:700;font-size:17px}
+.filing-archive .archive-undated{justify-self:start;font-size:14px}
+.filing-archive nav{padding-inline:0;flex-wrap:wrap}
+.filing-archive input[type=date]{display:block;max-width:100%;box-sizing:border-box}
+.filing-archive button:enabled:active{filter:brightness(.9)}
+@media(prefers-reduced-motion:no-preference){
+  .filing-archive button:enabled{transition:transform 120ms ease-out}
+  .filing-archive button:enabled:active{transform:scale(.98)}
+}
+
+/* Dialog portals can inherit a different color scheme from the dashboard. */
+.impact-radar-window .radar-archive-field{
+  color-scheme:light;
+  background:#fff;
+  color:#162333;
+  max-width:100%;
+  box-sizing:border-box;
+}
+.impact-radar-window .radar-archive-field::placeholder{color:#556579;opacity:1}
+.dark .impact-radar-window .radar-archive-field{
+  color-scheme:dark;
+  background:#171d2b;
+  color:#f1f5ff;
+}
+.dark .impact-radar-window .radar-archive-field::placeholder{color:#adbdd1}
+.impact-radar-window .radar-archive-field:focus-visible{outline:2px solid #159b79;outline-offset:2px}

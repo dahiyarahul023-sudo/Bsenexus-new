@@ -41,7 +41,7 @@ function storedReader(rows: any[], unavailable = false) {
     }})};
     return {};
   }});
-  return {read:exports.getAnnouncementsForScrip,calls};
+  return {read:exports.getAnnouncementsForScrip,compact:exports.compactCompanyFilings,calls};
 }
 test('actual durable DAO reaches beyond both 25 and 400 rows with stable keyset pages; outage cannot become a confirmed zero', async () => {
   const rows=Array.from({length:1103},(_,i)=>({id:String(i).padStart(5,'0'),scrip_cd:'532424',data:{scrip_cd:'532424',bseTime:'2026-10-20T10:00:00Z'}}));
@@ -174,4 +174,15 @@ test('the actual company modal uses the same hook order when closed, opened and 
   assert.deepEqual(run(true), closed);
   assert.deepEqual(run(false), closed);
   assert.deepEqual(run(true), closed);
+});
+
+test('compact history pages through projected records and excludes conflicting codes and large fields',async()=>{
+  const rows=Array.from({length:511},(_,i)=>({id:String(i).padStart(5,'0'),scrip_cd:'532424',embeddedCode:i?'532424':'500325',subject:'Update',details:'large text'}));
+  const reader=storedReader(rows);
+  const result=await reader.compact('532424');
+  assert.equal(result.length,510);
+  assert.equal(result[0].subject,'Update');
+  assert.equal(result[0].details,undefined);
+  assert.equal(reader.calls.length,2);
+  await assert.rejects(storedReader([],true).compact('532424'),/Archive read failed/);
 });

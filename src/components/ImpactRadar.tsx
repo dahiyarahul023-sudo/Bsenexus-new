@@ -1,3 +1,4 @@
+import { RadarArchive } from './RadarArchive';
 import { RadarReactionBrief, ReactionBadge, matchesReactionView, REACTION_VIEWS, type ReactionView } from './RadarReactionBrief';
 import { isRadarResearch, type RadarResearch } from '../shared/radarReaction';
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -161,7 +162,28 @@ export function ImpactRadar({ active, identity, onNavigate, density, watched = [
   const savedMessage = state.items.length ? ' Saved events remain available.' : '';
   const close = () => { setOpened(false); setSelected(null); };
   const signIn = () => { close(); setIsAuthModalOpen(true); };
-  const track = (event: RadarEvent) => { if (identity === 'guest') signIn(); else void feed.toggle(event.id); };
+  // Keep undo local to the owning feed. Only offer it after an acknowledged removal.
+  const [removed, setRemoved] = useState<{owner: ImpactRadarFeed; id:string; title:string}[]>([]);
+  const track = async (event: Pick<RadarEvent,'id'|'title'>, restore=false) => {
+    if (identity === 'guest') { signIn(); return; }
+    const before = feed.getSnapshot();
+    const removing = before.following.includes(event.id);
+    if (!before.followingReady || before.saving.includes(event.id) || (restore && removing)) return;
+    await feed.toggle(event.id);
+    const after=feed.getSnapshot();
+    if (after.following.includes(event.id)===removing) return;
+    setRemoved(list => [
+      ...list.filter(item=>item.owner===feed && item.id!==event.id),
+      ...(removing ? [{owner:feed,id:event.id,title:event.title}] : []),
+    ]);
+  };
+  const undo = removed.filter(item=>item.owner===feed && !tracked.has(item.id)).map(item=>
+    <div key={item.id} className="impact-radar-status" role="status" style={{overflowWrap:'anywhere',flexWrap:'wrap'}}>
+      <span>Stopped tracking {item.title}.</span>
+      <button type="button" style={{minHeight:44,minWidth:44}} disabled={!state.followingReady || state.saving.includes(item.id)}
+        onClick={()=>void track(item,true)}>Undo</button>
+      <button type="button" style={{minHeight:44,minWidth:44}} onClick={()=>setRemoved(list=>list.filter(v=>v!==item))}>Dismiss</button>
+    </div>);
   const open = (event: RadarEvent, button: HTMLButtonElement) => { opener.current = button; setSelected(event); setOpened(true); };
   const back = () => { setSelected(null); requestAnimationFrame(() => { if (opener.current?.isConnected) opener.current.focus({ preventScroll: true }); }); };
   const initial = state.checkedAt === null && !state.error;
@@ -195,13 +217,16 @@ export function ImpactRadar({ active, identity, onNavigate, density, watched = [
   return <section className={`impact-radar impact-radar-preview impact-radar--${density}`} aria-labelledby="impact-radar-title">
     <div className="impact-radar-heading"><div className="impact-radar-brand"><span className="impact-radar-mark" data-timing={markTone}><Radar size={23} aria-hidden="true" /></span><div><h2 id="impact-radar-title">Impact Radar</h2><p>Know the event. Follow the developments.</p></div></div>
       <div className="impact-radar-heading-actions"><ActionButton type="button" variant="ghost" size="sm" aria-haspopup="dialog" onClick={() => { setSelected(null); setOpened(true); }}>See more<ArrowRight size={14} aria-hidden="true" /></ActionButton>{refreshButton}</div></div>
-    {scopeControls}{check}{feedback}
+    {scopeControls}{check}{feedback}{!opened && undo}
     {watchlistMessage ?? (initial ? skeleton(2) : preview.length ? cards(preview) : sourceIncomplete ? null :
       <p className="impact-radar-status">{scope === 'watchlist' ? 'No open events match your watchlist. See more for earlier reports.' : 'No open events right now. See more for earlier reports.'}</p>)}
     <p className="impact-radar-note"><Clock3 size={13} aria-hidden="true" /><span>{RADAR_NOTICE}</span></p>
     {opened && <RadarWindow onClose={close} onBack={selected ? back : undefined} detailKey={selected?.id || null}>
+      {undo}
+      {selected && state.actionError && <p role="alert" className="impact-radar-status">{state.actionError}</p>}
+      {!selected && <div className="impact-radar-heading"><div className="impact-radar-brand"><span className="impact-radar-mark" data-timing={markTone}><Radar size={23} aria-hidden="true" /></span><div><h2 id="impact-radar-dashboard-title" tabIndex={-1}>Impact Radar</h2><p>News reports, official disclosures and event history</p></div></div>{refreshButton}</div>}
+      {scope==='all' && <RadarArchive hidden={Boolean(selected)} open={open}/>}
       {selected ? <RadarDetail research={state.research} key={selected.id} event={state.items.find(e => e.id === selected.id) || selected} now={now} onRelated={setSelected} onRefreshKey={state.checkedAt} tracked={tracked.has(selected.id)} saving={state.saving.includes(selected.id)} disabled={identity !== 'guest' && !state.followingReady} onTrack={() => track(selected)} /> : <>
-        <div className="impact-radar-heading"><div className="impact-radar-brand"><span className="impact-radar-mark" data-timing={markTone}><Radar size={23} aria-hidden="true" /></span><div><h2 id="impact-radar-dashboard-title" tabIndex={-1}>Impact Radar</h2><p>News reports, official disclosures and event history</p></div></div>{refreshButton}</div>
         {scopeControls}
         <div className="impact-radar-controls"><div className="impact-radar-filters" role="group" aria-label="Event period">{FILTERS.map(f => <button type="button" key={f.id} aria-pressed={filter === f.id} className={filter === f.id ? 'is-selected' : ''} onClick={() => { setFilter(f.id); setLimit(12); }}>{f.id === 'live' ? <Radio size={14} aria-hidden="true" /> : f.id === 'tracking' ? <BookmarkCheck size={14} aria-hidden="true" /> : null}{f.label}{f.id === 'tracking' && <span>{identity !== 'guest' && state.followingReady ? state.following.length : '—'}</span>}</button>)}</div>
           <label className="impact-radar-category-filter"><span className="sr-only">Event category</span><select value={category} onChange={e => { setCategory(e.target.value); setLimit(12); }}><option value="all">All categories</option>{Object.entries(categories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label></div>

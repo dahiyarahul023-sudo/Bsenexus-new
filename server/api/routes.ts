@@ -1,3 +1,4 @@
+import { filingArchive } from './filingArchive.js';
 import { readResultHistory } from '../services/resultHistoryRead.js';
 import { telegramLinksRouter } from './telegramLinks.js';
 import { requireVerifiedTelegramTarget, telegramLinkCommand } from '../database/telegramLinksDao.js';
@@ -2235,6 +2236,8 @@ apiRouter.use(pdfOpenRouter);
 // FEATURE 1: COMPANY INTELLIGENCE & QUOTE
 // ==========================================
 
+apiRouter.get("/filing-archive", filingArchive);
+
 apiRouter.get("/company-filing-counts", async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const stocks = typeof req.query.stocks === 'string' ? [...new Set(req.query.stocks.split(','))] : [];
@@ -2256,6 +2259,7 @@ apiRouter.get("/company-intel/:identifier", async (req, res) => {
     const symbol = (req.query.symbol as string) || (!/^\d+$/.test(identifier) ? identifier : '');
 
     const intel = await getCompanyIntelligence(scripCode, symbol);
+    if(intel.filingCoverage==='partial')res.setHeader('Cache-Control','no-store');
     res.json(intel);
   } catch (err: any) {
     res.status(500).json({ success: false, error: err.message });

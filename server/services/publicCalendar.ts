@@ -1,3 +1,4 @@
+import { calendarCard } from './publicCards.js';
 import { selectCalendarMeetings, istDay } from "../ai/calendarRead.js";
 import { publicOrigin } from "../ai/policy.js";
 import type { ResultCalendarItem } from "./resultsCalendarService.js";
@@ -45,6 +46,9 @@ export function renderPublicCalendarShell(html: string, snapshot: { items: Resul
       itemListElement:rows.map((m, i) => ({ "@type":"ListItem", position:i+1, name:m.companyName + " — " + m.meetingDate, url:sourceUrl(m.scripCode) })) },
   };
   const json = JSON.stringify(structured).replace(/</g, "\\u003c");
+  const art = calendarCard();
+  html=html.replace(/(<meta\s+(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image)["']\s+content=["'])[^"']*/gi,(_,prefix)=>prefix+art.image)
+    .replace(/(<meta\s+(?:property|name)=["'](?:og|twitter):image:alt["']\s+content=["'])[^"']*/gi,(_,prefix)=>prefix+escape(art.alt));
   const root = /<div\s+id=["']root["']\s*>/i.exec(html);
   const noScript = root ? html.indexOf("<noscript", root.index) : -1;
   const noScriptEnd = noScript >= 0 ? html.indexOf("</noscript>", noScript) : -1;

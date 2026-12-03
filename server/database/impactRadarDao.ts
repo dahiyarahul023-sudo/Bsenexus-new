@@ -81,6 +81,23 @@ export async function listRadarEvents(): Promise<RadarEvent[]> {
   })();
   return eventsRead;
 }
+export async function radarArchivePage(code:string,status:string,before:string,id:string,day:string) {
+  let query=getSupabase().from('impact_radar_events').select('id,updated_at,data')
+    .order('updated_at',{ascending:false}).order('id',{ascending:false}).limit(26);
+  if(code)query=query.contains('data',{companies:[{scripCode:code}]});
+  if(status)query=query.eq('status',status);
+  if(day){
+    const start=Date.parse(day+'T00:00:00+05:30');
+    query=query.gte('updated_at',new Date(start).toISOString()).lt('updated_at',new Date(start+86400000).toISOString());
+  }
+  // Preserve the database's sub-millisecond precision. Both inputs are validated before interpolation.
+  if(before)query=query.or(`updated_at.lt.${before},and(updated_at.eq.${before},id.lt."${id}")`);
+  const rows=checked(await query.abortSignal(AbortSignal.timeout(6000)))||[];
+  const events=rows.slice(0,25).map(r=>r.data).filter(e=>isRadarEvent(e)&&isRadarEventInScope(e));
+  const items=await repairRadarIdentities(events);
+  return {items,next:rows.length>25?{before:rows[24].updated_at,id:rows[24].id}:null};
+}
+
 export async function getRadarEvent(id: string): Promise<RadarEvent | null> {
   try {
     const row = checked(await getSupabase().from('impact_radar_events').select('data').eq('id', id).abortSignal(AbortSignal.timeout(6000)).maybeSingle());

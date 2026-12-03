@@ -61,3 +61,13 @@ test('interim/final scope and monetary amounts retain exact saved wording instea
  const final=evaluateRadarReaction({...event,title:'Final order'},{...update,title:'Final order',information:'The final order imposed a penalty of ₹10 crore.'},company,[],after);
  assert.equal(final.scope,'final');assert.deepEqual(final.amounts,['₹10 crore']);
 });
+
+test('same-session reports share exact price reads, batch writes and persist before cursor',async()=>{
+ const order:string[]=[];let reads=0;
+ const work=createRadarReactionLearning({now:()=>after,
+   candidates:async()=>({items:Array.from({length:12},(_,i)=>({event,update:{...update,id:'report-'+i}})),cursor:'done',historyCount:12}),
+   calendar:async()=>RADAR_CALENDAR_2026,prices:async()=>{reads++;return [price()];},
+   save:async rows=>{order.push('save '+rows.length);},enrich:async()=>{},
+   cursor:async()=>{order.push('cursor');},log:()=>{}});
+ await work();assert.equal(reads,1);assert.deepEqual(order,['save 12','cursor']);
+});

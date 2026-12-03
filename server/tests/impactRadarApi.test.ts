@@ -153,3 +153,20 @@ test('public feed serves a dated last-good result during a storage outage and ba
  assert.equal(recovered.refreshFailed, undefined);
  assert.ok(Date.parse(recovered.checkedAt) > Date.parse(saved.checkedAt));
 });
+
+test('public archive validates dates and cursors and scopes the query to an IST day and company',async()=>{
+  fail=false;relatedEvents=null;
+  for(const query of ['day=2026-02-30','code=abc','status=unknown','before=2026-12-01T00:00:00Z']){
+    assert.equal((await originalFetch(url+'/archive/events?'+query)).status,400);
+  }
+  calls.length=0;
+  const response=await originalFetch(url+'/archive/events?day=2026-12-03&code=532540&status=active');
+  assert.equal(response.status,200);
+  const page=await response.json();
+  assert.equal(page.items[0].id,event.id);
+  const params=new URL(calls.find(c=>c.url.includes('/impact_radar_events?'))!.url).searchParams;
+  assert.deepEqual(params.getAll('updated_at'),['gte.2026-12-02T18:30:00.000Z','lt.2026-12-03T18:30:00.000Z']);
+  assert.equal(params.get('status'),'eq.active');
+  assert.match(params.get('data')!,/532540/);
+  assert.equal(params.get('limit'),'26');
+});

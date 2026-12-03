@@ -1,3 +1,4 @@
+import { filingCard } from './publicCards.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getRecentAnnouncements } from '../database/announcementDao.js';
@@ -98,6 +99,7 @@ export interface PrehydrateOptions {
   canonical: string;
   ogType?: 'website' | 'article';
   ogImage?: string;
+  social?: {title:string;description:string;alt:string};
   robots?: string;
   jsonLd?: Record<string, any>;
   rootInnerHtml: string;
@@ -114,82 +116,89 @@ export function buildPrehydratedHtml(options: PrehydrateOptions, customTemplate?
   const description = options.description.trim();
   const robots = options.robots || 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
   const ogType = options.ogType || 'website';
+  const social=options.social || {title,description,alt:'BSE Nexus'};
   const ogImage = options.ogImage || 'https://bsenexus.in/og-image.png';
 
   let html = baseHtml;
 
   // 1. Replace or inject <title>
   if (/<title>[\s\S]*?<\/title>/i.test(html)) {
-    html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtmlText(title)}</title>`);
+    html = html.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtmlText(title)}</title>`);
   } else {
-    html = html.replace('</head>', `  <title>${escapeHtmlText(title)}</title>\n</head>`);
+    html = html.replace('</head>', () => `  <title>${escapeHtmlText(title)}</title>\n</head>`);
   }
 
   // 2. Canonical URL
   if (/<link\s+rel=["']canonical["'][^>]*\/?>/i.test(html)) {
     html = html.replace(
       /<link\s+rel=["']canonical["'][^>]*\/?>/i,
-      `<link rel="canonical" href="${escapeHtmlAttr(canonicalUrl)}" />`
+      () => `<link rel="canonical" href="${escapeHtmlAttr(canonicalUrl)}" />`
     );
   } else {
-    html = html.replace('</head>', `  <link rel="canonical" href="${escapeHtmlAttr(canonicalUrl)}" />\n</head>`);
+    html = html.replace('</head>', () => `  <link rel="canonical" href="${escapeHtmlAttr(canonicalUrl)}" />\n</head>`);
   }
 
   // 3. Meta description
   if (/<meta\s+name=["']description["'][^>]*\/?>/i.test(html)) {
     html = html.replace(
       /<meta\s+name=["']description["'][^>]*\/?>/i,
-      `<meta name="description" content="${escapeHtmlAttr(description)}" />`
+      () => `<meta name="description" content="${escapeHtmlAttr(description)}" />`
     );
   } else {
-    html = html.replace('</head>', `  <meta name="description" content="${escapeHtmlAttr(description)}" />\n</head>`);
+    html = html.replace('</head>', () => `  <meta name="description" content="${escapeHtmlAttr(description)}" />\n</head>`);
   }
 
   // 4. Meta robots
   if (/<meta\s+name=["']robots["'][^>]*\/?>/i.test(html)) {
     html = html.replace(
       /<meta\s+name=["']robots["'][^>]*\/?>/i,
-      `<meta name="robots" content="${escapeHtmlAttr(robots)}" />`
+      () => `<meta name="robots" content="${escapeHtmlAttr(robots)}" />`
     );
   } else {
-    html = html.replace('</head>', `  <meta name="robots" content="${escapeHtmlAttr(robots)}" />\n</head>`);
+    html = html.replace('</head>', () => `  <meta name="robots" content="${escapeHtmlAttr(robots)}" />\n</head>`);
   }
 
   // 5. OpenGraph Tags
   const ogTags = [
-    `<meta property="og:title" content="${escapeHtmlAttr(title)}" />`,
-    `<meta property="og:description" content="${escapeHtmlAttr(description)}" />`,
+    `<meta property="og:title" content="${escapeHtmlAttr(social.title)}" />`,
+    `<meta property="og:description" content="${escapeHtmlAttr(social.description)}" />`,
     `<meta property="og:url" content="${escapeHtmlAttr(canonicalUrl)}" />`,
     `<meta property="og:type" content="${escapeHtmlAttr(ogType)}" />`,
     `<meta property="og:image" content="${escapeHtmlAttr(ogImage)}" />`,
+    `<meta property="og:image:secure_url" content="${escapeHtmlAttr(ogImage)}" />`,
+    `<meta property="og:image:alt" content="${escapeHtmlAttr(social.alt)}" />`,
+    `<meta property="og:image:type" content="image/png" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
     `<meta property="og:site_name" content="Bsenexus" />`,
   ];
 
-  for (const tag of ['title', 'description', 'url', 'type', 'image', 'site_name']) {
+  for (const tag of ['title', 'description', 'url', 'type', 'image','image:secure_url','image:alt','image:type','image:width','image:height','site_name']) {
     const regex = new RegExp(`<meta\\s+property=["']og:${tag}["'][^>]*\\/?>`, 'i');
-    const replacement = ogTags.find(t => t.includes(`og:${tag}`)) || '';
+    const replacement = ogTags.find(t => t.includes(`og:${tag}"`)) || '';
     if (regex.test(html)) {
-      html = html.replace(regex, replacement);
+      html = html.replace(regex, () => replacement);
     } else {
-      html = html.replace('</head>', `  ${replacement}\n</head>`);
+      html = html.replace('</head>', () => `  ${replacement}\n</head>`);
     }
   }
 
   // 6. Twitter Card Tags
   const twitterTags = [
     `<meta name="twitter:card" content="summary_large_image" />`,
-    `<meta name="twitter:title" content="${escapeHtmlAttr(title)}" />`,
-    `<meta name="twitter:description" content="${escapeHtmlAttr(description)}" />`,
+    `<meta name="twitter:title" content="${escapeHtmlAttr(social.title)}" />`,
+    `<meta name="twitter:description" content="${escapeHtmlAttr(social.description)}" />`,
+    `<meta name="twitter:image:alt" content="${escapeHtmlAttr(social.alt)}" />`,
     `<meta name="twitter:image" content="${escapeHtmlAttr(ogImage)}" />`,
   ];
 
-  for (const tag of ['card', 'title', 'description', 'image']) {
+  for (const tag of ['card', 'title', 'description', 'image','image:alt']) {
     const regex = new RegExp(`<meta\\s+name=["']twitter:${tag}["'][^>]*\\/?>`, 'i');
-    const replacement = twitterTags.find(t => t.includes(`twitter:${tag}`)) || '';
+    const replacement = twitterTags.find(t => t.includes(`twitter:${tag}"`)) || '';
     if (regex.test(html)) {
-      html = html.replace(regex, replacement);
+      html = html.replace(regex, () => replacement);
     } else {
-      html = html.replace('</head>', `  ${replacement}\n</head>`);
+      html = html.replace('</head>', () => `  ${replacement}\n</head>`);
     }
   }
 
@@ -197,16 +206,16 @@ export function buildPrehydratedHtml(options: PrehydrateOptions, customTemplate?
   if (options.jsonLd) {
     const jsonString = scriptSafeJson(JSON.stringify(options.jsonLd, null, 2));
     const jsonLdScript = `  <script type="application/ld+json">\n${jsonString}\n  </script>\n`;
-    html = html.replace('</head>', `${jsonLdScript}</head>`);
+    html = html.replace('</head>', () => `${jsonLdScript}</head>`);
   }
 
   // 8. Inject Semantic Content inside <div id="root">...</div>
   const rootRegex = /<div\s+id=["']root["']>([\s\S]*?)<\/div>/i;
   if (rootRegex.test(html)) {
-    html = html.replace(rootRegex, `<div id="root">\n${options.rootInnerHtml}\n</div>`);
+    html = html.replace(rootRegex, () => `<div id="root">\n${options.rootInnerHtml}\n</div>`);
   } else {
     // Fallback if #root is somehow not matched
-    html = html.replace('<body>', `<body>\n<div id="root">\n${options.rootInnerHtml}\n</div>`);
+    html = html.replace('<body>', () => `<body>\n<div id="root">\n${options.rootInnerHtml}\n</div>`);
   }
 
   return html;
@@ -365,37 +374,16 @@ export function prerenderFilingHtml(
   const category = announcement?.category || 'CORPORATE_ACTION';
   const scripCode = announcement?.scripCode || announcement?.scrip_cd || announcement?.SCRIP_CD || '';
   const aiSummary = announcement?.aiSummary || '';
-  const bseTime = announcement?.bseTime || '';
+  const card=filingCard(announcement,newsId);
+  const publishedIso=card.iso;
+  const displayDate=card.date || 'Exchange time unavailable';
 
-  let pubTs = announcement?.bseTimestamp || announcement?.fetched_at;
-  if (!pubTs && announcement?.timestamp) pubTs = announcement.timestamp;
-  if (!pubTs || isNaN(pubTs) || pubTs <= 0) pubTs = Date.now();
-  const publishedIso = new Date(pubTs).toISOString();
+  const canonicalUrl = /^\d{6}$/.test(symbol) && !(announcement.symbol||announcement.scrip_id)
+    ? `https://bsenexus.in/announcement/${encodeURIComponent(newsId)}`
+    : `https://bsenexus.in/filing/${encodeURIComponent(symbol)}/${encodeURIComponent(newsId)}`;
+  const pageTitle = `${card.title} | Bsenexus`;
 
-  const displayDate = bseTime || new Date(pubTs).toLocaleString('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true
-  }) + ' IST';
-
-  const canonicalUrl = `https://bsenexus.in/filing/${encodeURIComponent(symbol)}/${encodeURIComponent(newsId)}`;
-  const pageTitle = `${companyName} — ${subject} | Bsenexus`;
-
-  let description = `${companyName} — ${subject} (${displayDate}). `;
-  if (aiSummary && aiSummary.trim()) {
-    description += aiSummary.trim().replace(/\s+/g, ' ');
-  } else if (details && details.trim() && details.trim() !== subject.trim()) {
-    description += details.trim().replace(/\s+/g, ' ');
-  } else {
-    description += `Official regulatory disclosure filed with BSE India. Track real-time corporate announcements on Bsenexus.`;
-  }
-  if (description.length > 158) {
-    description = description.slice(0, 155).trim() + '...';
-  }
+  const description = card.description;
 
   const isBatchTest = newsId.toLowerCase().includes('batch_test_');
   const robots = isBatchTest
@@ -405,9 +393,10 @@ export function prerenderFilingHtml(
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
-    headline: `${companyName}: ${subject}`.slice(0, 110),
-    datePublished: publishedIso,
-    dateModified: publishedIso,
+    headline: card.title,
+    image:card.image,
+    ...(card.pdf ? {isBasedOn:card.pdf} : {}),
+    ...(publishedIso ? {datePublished:publishedIso} : {}),
     description,
     mainEntityOfPage: canonicalUrl,
     url: canonicalUrl,
@@ -454,6 +443,7 @@ export function prerenderFilingHtml(
           </section>
         ` : ''}
         <div style="padding-top:16px;border-top:1px solid #E2E8F0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          ${card.pdf ? `<p><a href="${escapeHtmlAttr(card.pdf)}">Read the original exchange PDF</a></p>` : ''}
           <a href="/announcements" style="color:#059669;font-weight:600;font-size:0.875rem;text-decoration:none;">&larr; Return to Live BSE Announcements</a>
           <a href="https://bsenexus.in/" style="color:#64748B;font-size:0.875rem;text-decoration:none;">Bsenexus Terminal</a>
         </div>
@@ -467,6 +457,7 @@ export function prerenderFilingHtml(
       description,
       canonical: canonicalUrl,
       ogType: 'article',
+      ogImage:card.image, social:card,
       robots,
       jsonLd,
       rootInnerHtml
@@ -623,15 +614,12 @@ export function buildSitemapIndexXml(todayStr: string = new Date().toISOString()
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
     <loc>https://bsenexus.in/sitemap-core.xml</loc>
-    <lastmod>${todayStr}</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://bsenexus.in/sitemap-companies.xml</loc>
-    <lastmod>${todayStr}</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://bsenexus.in/sitemap-filings-hot.xml</loc>
-    <lastmod>${todayStr}</lastmod>
   </sitemap>
 </sitemapindex>
 `;

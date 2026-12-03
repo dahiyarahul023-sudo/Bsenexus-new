@@ -1,3 +1,4 @@
+import { FilingArchive } from './FilingArchive';
 import { useCalendarDialog } from '../hooks/useCalendarDialog';
 import { sourceHealthLabel } from '../utils/sourceHealth';
 import { PageHeading } from './ui/PageHeading';
@@ -1376,8 +1377,8 @@ export function Announcements({
               type="text" 
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search symbol, company or text..."
-              aria-label="Search symbol, company or text"
+              placeholder="Search recent filings..."
+              aria-label="Search recent filings"
               className="w-full h-9 sm:h-9 pl-8 pr-7 bg-slate-50 dark:bg-[#15141E] border border-slate-200 dark:border-[#2D283E] rounded-lg text-xs font-medium focus:outline-none focus:ring-1 focus:ring-slate-400 text-slate-900 dark:text-white"
             />
             {search && (
@@ -1466,6 +1467,8 @@ export function Announcements({
           })}
         </div>
       </div>
+
+      <FilingArchive key={user?.uid||"guest"} owner={user?.uid||"guest"} initial={search} active={isActive} />
 
       {/* 3. FILTER & MORE BOTTOM SHEET / MODAL */}
       <AnimatePresence>
