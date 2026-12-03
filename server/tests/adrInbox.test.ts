@@ -64,6 +64,11 @@ test('public ADR read exposes partial data and an honest outage without caching 
   const url = `http://127.0.0.1:${address.port}/api/market/adr`;
   let response = await fetch(url);
   assert.equal(response.status, 200); assert.equal((await response.json()).status, 'partial');
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  current = { ...snapshot, status: 'ready', refreshFailed: true };
+  response = await fetch(url); assert.equal(response.status, 200); assert.equal(response.headers.get('cache-control'), 'no-store');
+  current = { ...current, refreshFailed: false };
+  response = await fetch(url); assert.equal(response.status, 200); assert.equal(response.headers.get('cache-control'), 'public, max-age=30');
   current = { ...snapshot, items: [], status: 'unavailable' };
   response = await fetch(url); assert.equal(response.status, 503); assert.equal(response.headers.get('cache-control'), 'no-store');
   fail = true; response = await fetch(url);

@@ -71,8 +71,9 @@ test('Impact Radar error state renders Retry action and does not duplicate empty
   const source = fs.readFileSync('src/components/ImpactRadar.tsx', 'utf8');
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
   const actualRequire = createRequire(new URL('../../src/components/ImpactRadar.tsx', import.meta.url));
+  let scenario = { checkedAt: null as number | null, error: 'Impact Radar could not be updated.' as string | null, sourceUnavailable: false };
   class ErrorFeed {
-    getSnapshot = () => ({ items: [], following: [], followingReady: true, saving: [], loading: false, checkedAt: null, error: 'Impact Radar could not be updated.' });
+    getSnapshot = () => ({ items: [], following: [], followingReady: true, saving: [], loading: false, ...scenario });
     subscribe = () => () => {};
     refresh = () => Promise.resolve();
   }
@@ -93,5 +94,16 @@ test('Impact Radar error state renders Retry action and does not duplicate empty
   assert.ok(html.includes('Impact Radar could not be updated.'));
   assert.ok(html.includes('Retry'));
   assert.ok(!html.includes('No sourced events available yet'));
+
+  scenario = { checkedAt: Date.now(), error: null, sourceUnavailable: true };
+  const unavailable = renderToStaticMarkup(React.createElement(exports.ImpactRadar, { active: true, identity: 'guest', onNavigate() {}, density: 'standard' }));
+  assert.match(unavailable, /Source scan unavailable/);
+  assert.match(unavailable, /Retry/);
+  assert.doesNotMatch(unavailable, /No sourced events available yet|Saved events remain available/);
+
+  scenario = { ...scenario, sourceUnavailable: false };
+  const empty = renderToStaticMarkup(React.createElement(exports.ImpactRadar, { active: true, identity: 'guest', onNavigate() {}, density: 'standard' }));
+  assert.match(empty, /No sourced events available yet/);
+  assert.doesNotMatch(empty, /Source scan unavailable/);
 });
 

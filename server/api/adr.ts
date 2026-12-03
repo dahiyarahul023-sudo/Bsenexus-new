@@ -4,7 +4,9 @@ export function createAdrHandler(read: () => Promise<AdrSnapshot>): RequestHandl
   return async (_req, res) => {
     try {
       const snapshot = await read();
-      res.setHeader('Cache-Control', snapshot.items.length ? 'public, max-age=30' : 'no-store');
+      // Don't cache degraded responses; a retry can then see recovery immediately.
+      const cacheable = snapshot.items.length > 0 && snapshot.status === 'ready' && !snapshot.refreshFailed;
+      res.setHeader('Cache-Control', cacheable ? 'public, max-age=30' : 'no-store');
       res.status(snapshot.items.length ? 200 : 503).json(snapshot);
     } catch {
       res.setHeader('Cache-Control', 'no-store');

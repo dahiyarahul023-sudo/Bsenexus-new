@@ -63,3 +63,55 @@ test('disposed account work cannot set a saved state or resurrect an old feed', 
   const pending = feed.refresh(); feed.dispose(); late.resolve(response({ success: true, items: [event] })); await pending;
   assert.deepEqual(feed.getSnapshot().items, []); assert.equal(feed.getSnapshot().loading, false);
 });
+
+test('public cards render before a stalled personal tracking request and survive its timeout', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const slow = deferred<Response>();
+  const feed = new ImpactRadarFeed('alice', async url => url.endsWith('/following') ? slow.promise :
+    response({ success: true, checkedAt: '2026-10-16T17:00:00Z', items: [event], intake: { checkedAt: now } }));
+  try {
+    const refresh = feed.refresh();
+    await new Promise<void>(resolve => setImmediate(resolve));
+    assert.deepEqual(feed.getSnapshot().items.map(e => e.id), [event.id]);
+    assert.equal(feed.getSnapshot().checkedAt, now);
+    assert.equal(feed.getSnapshot().loading, false);
+    assert.equal(feed.getSnapshot().followingReady, false);
+    t.mock.timers.tick(20_000);
+    await refresh;
+    assert.deepEqual(feed.getSnapshot().items.map(e => e.id), [event.id]);
+    assert.equal(feed.getSnapshot().followingError, true);
+    assert.equal(feed.getSnapshot().error, null);
+  } finally { feed.dispose(); t.mock.timers.reset(); }
+});
+
+test('an empty failed fallback does not erase or re-date verified browser cards', async () => {
+  const checkedAt = '2026-10-16T17:00:00Z';
+  let turn = 0;
+  const feed = new ImpactRadarFeed('guest', async () => ++turn === 1 ?
+    response({ success: true, checkedAt, items: [event], intake: { checkedAt: now } }) :
+    response({ success: true, items: [], refreshFailed: true, intake: { unavailable: true } }));
+  await feed.refresh(); await feed.refresh();
+  assert.deepEqual(feed.getSnapshot().items.map(e => e.id), [event.id]);
+  assert.equal(feed.getSnapshot().pending, null);
+  assert.equal(feed.getSnapshot().checkedAt, now);
+  assert.equal(feed.getSnapshot().sourceCheckedAt, now);
+  assert.equal(feed.getSnapshot().sourceUnavailable, true);
+  assert.match(feed.getSnapshot().error || '', /Showing saved Radar events/);
+  feed.dispose();
+});
+
+test('late confirmed tracking hydrates immediately without calling it a new publication', async () => {
+  const slow = deferred<Response>();
+  const closed = { ...event, id: 'past', status: 'closed' };
+  const feed = new ImpactRadarFeed('alice', async url => url.endsWith('/following') ? slow.promise :
+    response({ success: true, items: [event] }));
+  const refresh = feed.refresh();
+  await new Promise<void>(resolve => setImmediate(resolve));
+  assert.deepEqual(feed.getSnapshot().items.map(e => e.id), [event.id]);
+  slow.resolve(response({ success: true, ids: [closed.id], events: [closed] }));
+  await refresh;
+  assert.deepEqual(new Set(feed.getSnapshot().items.map(e => e.id)), new Set([closed.id, event.id]));
+  assert.deepEqual(feed.getSnapshot().following, [closed.id]);
+  assert.equal(feed.getSnapshot().pending, null);
+  feed.dispose();
+});

@@ -53,8 +53,9 @@ export async function importHistoricalFilings(scripCode: string, years: number, 
   // Six-month windows respect the existing exchange archive date limits.
   for (let from = cutoff; from <= now;) {
     const to = Math.min(now, from + 179 * 86_400_000);
-    let previousPage = '';
-    let cumulativeRows = 0;
+    const pageSignatures = new Set<string>();
+    const windowIds = new Set<string>();
+    let advertisedTotal = 0;
     for (let page = 1;; page++) {
       if ((dependencies.now || Date.now)() > deadline) throw new Error('Archive time budget reached; saved pages remain available. Retry the requested period.');
       if (!firstRequest) await pause();
@@ -71,14 +72,23 @@ export async function importHistoricalFilings(scripCode: string, years: number, 
       const rows = Array.isArray(body?.Table) ? body.Table : Array.isArray(body) ? body : null;
       if (!rows) throw new Error('BSE archive response could not be verified');
       progress(0);
-      if (!rows.length) break;
-      if (rows.every((row: any) => !hasExactScripCode(row, scripCode))) throw new Error('BSE archive returned another security; saved pages remain available');
-      const signature = rows.map((row: any) => row.NEWSID).join('|');
-      if (signature === previousPage || page > 1000) throw new Error('BSE archive pagination stalled; saved pages remain available');
-      previousPage = signature;
-      const items = rows.flatMap((row: any) => {
-        const id = String(row.NEWSID || '');
-        if (!id || !hasExactScripCode(row, scripCode) || seen.has(id)) return [];
+      const total = Number(body?.Table1?.[0]?.ROWCNT ?? body?.Table1?.[0]?.TOTALRECORDS);
+      if (Number.isSafeInteger(total) && total > 0) advertisedTotal = Math.max(advertisedTotal, total);
+      if (!rows.length) {
+        if (windowIds.size < advertisedTotal) throw new Error('BSE archive ended before the reported filing count; saved pages remain available. Retry the requested period.');
+        break;
+      }
+      const exactRows = rows.filter((row: any) => hasExactScripCode(row, scripCode));
+      if (!exactRows.length) throw new Error('BSE archive returned another security; saved pages remain available');
+      const ids = exactRows.map((row: any) => String(row.NEWSID || '').trim());
+      if (ids.some((id: string) => !id)) throw new Error('A BSE archive filing ID could not be verified; saved pages remain available');
+      const signature = JSON.stringify([...new Set<string>(ids)].sort());
+      if (pageSignatures.has(signature) || page > 1000) throw new Error('BSE archive pagination stalled; saved pages remain available');
+      pageSignatures.add(signature);
+      for (const id of ids) windowIds.add(id);
+      const items = exactRows.flatMap((row: any, index: number) => {
+        const id = ids[index];
+        if (seen.has(id)) return [];
         const rawTime = row.News_submission_dt || row.DT_TM || row.NEWS_DT;
         const ts = parseBseDate(rawTime);
         if (!ts) throw new Error('A BSE archive publication date could not be verified');
@@ -110,9 +120,7 @@ export async function importHistoricalFilings(scripCode: string, years: number, 
         await confirm(items.map((item: any) => item.newsId));
         progress(items.length);
       }
-      cumulativeRows += rows.length;
-      const total = Number(body?.Table1?.[0]?.ROWCNT ?? body?.Table1?.[0]?.TOTALRECORDS);
-      if (Number.isFinite(total) && total > 0 && cumulativeRows >= total) break;
+      if (advertisedTotal && windowIds.size >= advertisedTotal) break;
       // An explicit empty next page is required when no reliable total is supplied.
     }
     if (to === now) break;

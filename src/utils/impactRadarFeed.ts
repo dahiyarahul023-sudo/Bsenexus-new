@@ -29,43 +29,84 @@ export class ImpactRadarFeed {
   dispose = () => { this.cancelRead(); this.writes.forEach(c => c.abort()); this.writes.clear(); this.set({ saving: [] }); };
   accept = () => { if (this.state.pending) this.set({ items: this.state.pending, pending: null }); };
   async refresh() {
-    if (this.read) return;
+    if (this.read) {
+      if (this.state.loading) return;
+      this.cancelRead(); // Manual refresh can replace a lingering tracking read.
+    }
     const controller = new AbortController(); this.read = controller;
     const revision = ++this.revision, followRevision = this.followingRevision;
     const timeout = setTimeout(() => controller.abort(), 20_000);
+    // A slow personal tracking read must not hold or invalidate the public feed.
+    // Race the abort itself as well, since adapters can settle late after cancellation.
+    const aborted = new Promise<never>((_, reject) => controller.signal.addEventListener(
+      'abort', () => reject(new Error('Radar check timed out. Please retry.')), { once: true }));
     this.set({ loading: true });
-    try {
-      const [result, followed] = await Promise.allSettled([
-        this.request('/api/impact-radar', { signal: controller.signal }).then(async r => { if (!r.ok) throw new Error('Radar unavailable'); return r.json(); }),
-        this.identity === 'guest' ? Promise.resolve({ ids: [], events: [] }) :
-          this.request('/api/impact-radar/following', { signal: controller.signal }).then(async r => { if (!r.ok) throw new Error('Tracking unavailable'); return r.json(); }),
-      ]);
-      if (revision !== this.revision) return;
-      if (controller.signal.aborted) throw new Error('Radar check timed out. Please retry.');
-      if (followed.status === 'fulfilled' && followed.value.success !== false && Array.isArray(followed.value.ids) && Array.isArray(followed.value.events)) {
-        if (followRevision === this.followingRevision && !this.writes.size) this.set({ following: followed.value.ids.filter((x: unknown) => typeof x === 'string'), followingReady: true, followingError: false, actionError: null });
-      } else this.set({ followingError: true });
-      if (result.status !== 'fulfilled' || result.value.success !== true || !Array.isArray(result.value.items)) throw new Error('Could not check Impact Radar. Please retry.');
-      if (result.value.items.some((e: unknown) => !isRadarEvent(e))) throw new Error('The radar response could not be verified. Please retry.');
-      const extra = followed.status === 'fulfilled' && followed.value.success !== false && Array.isArray(followed.value.events) ? followed.value.events.filter(e => isRadarEvent(e)) :
-        [...this.state.items, ...(this.state.pending || [])].filter(e => this.state.following.includes(e.id));
-      const items = merge(result.value.items.map(publicRadarEvent), extra);
+    const readJson = async (path: string) => Promise.race([
+      this.request(path, { signal: controller.signal }).then(async r => {
+        if (!r.ok) throw new Error('Could not check Impact Radar. Please retry.');
+        return r.json();
+      }), aborted,
+    ]);
+    let publicItems: RadarEvent[] | null = null;
+    let followedItems: RadarEvent[] | null = null;
+    const applyItems = () => {
+      if (!publicItems) return;
+      const extra = (followedItems ?? [...this.state.items, ...(this.state.pending || [])]).filter(e => this.state.following.includes(e.id));
+      const items = merge(publicItems, extra);
       const changed = JSON.stringify(items) !== JSON.stringify(this.state.items);
-      const refreshFailed = result.value.refreshFailed === true;
-      const lastChecked = refreshFailed ? Date.parse(result.value.checkedAt) : Date.now();
-      this.set({ ...(this.state.checkedAt !== null && this.state.items.length && changed ? { pending: items } : { items, pending: null }),
-        research: isRadarResearch(result.value.research) && result.value.research.status==='ready' ? result.value.research :
-          this.state.research ? {...this.state.research,status:'unavailable'} : null,
-        checkedAt: Number.isFinite(lastChecked) ? lastChecked : this.state.checkedAt,
-        error: refreshFailed ? 'Showing saved Radar events. The latest check is unavailable.' : null,
-        sourceUnavailable: refreshFailed || result.value.intake?.unavailable === true, sourceStale: refreshFailed || result.value.intake?.stale === true,
-        sourceCheckedAt: typeof result.value.intake?.checkedAt === 'number' ? result.value.intake.checkedAt : null,
-        sourcePending: result.value.intake?.pending === true, newsUnavailable:result.value.intake?.newsUnavailable === true });
-    } catch (e) {
-      if (revision === this.revision) this.set({ error: controller.signal.aborted ? 'Radar check timed out. Please retry.' : (e as Error).message });
-    } finally {
+      return this.state.checkedAt !== null && this.state.items.length && changed ? { pending: items } : { items, pending: null };
+    };
+    const readFollowing = async () => {
+      if (this.identity === 'guest') return;
+      try {
+        const followed = await readJson('/api/impact-radar/following');
+        if (revision !== this.revision || followRevision !== this.followingRevision || this.writes.size) return;
+        if (followed?.success !== true || !Array.isArray(followed.ids) || !Array.isArray(followed.events)) throw new Error('Tracking unavailable');
+        const ids: string[] = followed.ids.filter((x: unknown) => typeof x === 'string');
+        const idSet = new Set(ids);
+        followedItems = followed.events.filter((e: unknown): e is RadarEvent => isRadarEvent(e) && idSet.has(e.id)).map(publicRadarEvent);
+        // Hydrating personal tracking after public paint is not a newly
+        // published update. Do not make users accept it to see tracked history.
+        const items = publicItems ? merge(this.state.items, followedItems) : this.state.items;
+        const pending = publicItems && this.state.pending ? merge(this.state.pending, followedItems) : this.state.pending;
+        this.set({ following: ids, followingReady: true, followingError: false, actionError: null, items, pending });
+      } catch {
+        if (revision === this.revision && followRevision === this.followingRevision) this.set({ followingError: true });
+      }
+    };
+    const readPublic = async () => {
+      try {
+        const result = await readJson('/api/impact-radar');
+        if (revision !== this.revision) return;
+        if (result?.success !== true || !Array.isArray(result.items)) throw new Error('Could not check Impact Radar. Please retry.');
+        if (result.items.some((e: unknown) => !isRadarEvent(e))) throw new Error('The radar response could not be verified. Please retry.');
+        const refreshFailed = result.refreshFailed === true;
+        const reported = Date.parse(result.checkedAt);
+        // A failed fallback from a different instance cannot displace a
+        // newer snapshot (or erase existing cards with an empty body).
+        const keepCurrent = refreshFailed && this.state.items.length > 0 &&
+          (!result.items.length || !Number.isFinite(reported) || reported < (this.state.checkedAt ?? 0));
+        const checkedAt = keepCurrent ? this.state.checkedAt :
+          Number.isFinite(reported) ? reported : refreshFailed ? this.state.checkedAt : Date.now();
+        if (!keepCurrent) publicItems = result.items.map(publicRadarEvent);
+        this.set({ ...applyItems(),
+          research: isRadarResearch(result.research) && result.research.status==='ready' ? result.research :
+            this.state.research ? {...this.state.research,status:'unavailable'} : null,
+          checkedAt,
+          error: refreshFailed ? (this.state.items.length || publicItems?.length ? 'Showing saved Radar events. The latest check is unavailable.' : 'The latest Radar check is unavailable. Please retry.') : null,
+          sourceUnavailable: refreshFailed || result.intake?.unavailable === true, sourceStale: refreshFailed || result.intake?.stale === true,
+          sourceCheckedAt: typeof result.intake?.checkedAt === 'number' ? result.intake.checkedAt : refreshFailed ? this.state.sourceCheckedAt : null,
+          sourcePending: result.intake?.pending === true, newsUnavailable: result.intake?.newsUnavailable === true });
+      } catch (e) {
+        if (revision === this.revision) this.set({ error: (e as Error).message });
+      } finally {
+        if (revision === this.revision) this.set({ loading: false });
+      }
+    };
+    try { await Promise.all([readPublic(), readFollowing()]); }
+    finally {
       clearTimeout(timeout);
-      if (revision === this.revision) { this.read = null; this.set({ loading: false }); }
+      if (revision === this.revision) this.read = null;
     }
   }
   async toggle(id: string): Promise<void> {

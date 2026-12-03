@@ -114,6 +114,17 @@ test('public client validates responses, shares reads and retains useful data on
   await assert.rejects(malformed.load()); assert.equal(malformed.peek(), null);
 });
 
+test('manual ADR retry bypasses the browser cache but still coalesces simultaneous requests', async () => {
+  let calls = 0;
+  const client = createAdrClient(async () => ({ ...snapshot(), refreshFailed: ++calls === 1 }), () => now);
+  assert.equal((await client.load()).refreshFailed, true);
+  assert.equal((await client.load()).refreshFailed, true);
+  const [first, second] = await Promise.all([client.load(true), client.load(true)]);
+  assert.equal(first.refreshFailed, false);
+  assert.deepEqual(first, second);
+  assert.equal(calls, 2);
+});
+
 test('partial refresh retains valid missing symbols and restart hydrates saved evidence without claiming freshness', async () => {
   let time = now, partial = false; let saved: AdrSnapshot | null = null;
   const storage = { read: async () => saved, save: async (value: AdrSnapshot) => { saved = value; } };
@@ -127,6 +138,35 @@ test('partial refresh retains valid missing symbols and restart hydrates saved e
   assert.equal(buildAdrDigest(restored, user, lists, time), null);
   const expired = createAdrService(async () => { throw Error('offline'); }, () => time + 8 * 86400000, storage);
   assert.equal((await expired.load()).items.length, 0);
+});
+
+test('a hung ADR symbol is aborted and does not prevent returning dated saved quotes', async () => {
+  const saved = snapshot();
+  let hangingSignal: AbortSignal | undefined;
+  const service = createAdrService(async (symbol, _now, signal) => {
+    if (symbol === 'WIT') {
+      hangingSignal = signal;
+      return new Promise(() => {}); // mimic an SDK queue that ignores abort
+    }
+    return chart(symbol);
+  }, () => now + 60000, { read: async () => saved, save: async () => {} }, { providerMs: 25, storageMs: 1000 });
+  const result = await service.load();
+  assert.equal(hangingSignal?.aborted, true);
+  assert.equal(result.items.length, 5);
+  assert.equal(result.refreshFailed, true);
+  assert.equal(result.checkedAt, saved.checkedAt);
+  assert.equal(result.items.find(item => item.adrSymbol === 'WIT')?.sessionDate, '2026-10-21');
+});
+
+test('cold ADR storage read overlaps source and hung persistence does not hold the response', async () => {
+  let releaseRead!: () => void;
+  const waiting = new Promise<void>(resolve => { releaseRead = resolve; });
+  let progress = false;
+  const service = createAdrService(async symbol => { progress = true; releaseRead(); return chart(symbol); }, () => now, {
+    read: async () => { await waiting; assert.equal(progress, true); return null; },
+    save: async () => new Promise(() => {}),
+  }, { providerMs: 1000, storageMs: 25 });
+  assert.equal((await service.load()).status, 'ready');
 });
 
 test('browser reload restores a public saved snapshot, handles denied storage, and rejects expired evidence', async () => {
