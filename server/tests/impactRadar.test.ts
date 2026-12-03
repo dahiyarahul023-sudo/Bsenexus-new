@@ -115,3 +115,21 @@ test('late confirmed tracking hydrates immediately without calling it a new publ
   assert.equal(feed.getSnapshot().pending, null);
   feed.dispose();
 });
+
+test('a tracked event past the public cap still receives its refreshed date', async () => {
+  const other = { ...event, id: 'case-2', title: 'Another listed matter' };
+  const updated = { ...event, scheduledDate: '2026-10-20', title: 'Hearing date updated' };
+  let turn = 0;
+  const feed = new ImpactRadarFeed('alice', async url => {
+    if (url.endsWith('/following')) return response({ success: true, ids: [event.id], events: [turn === 0 ? event : updated] });
+    return response({ success: true, items: turn === 0 ? [event] : [other] });
+  });
+  await feed.refresh();
+  assert.equal(feed.getSnapshot().items.find(e => e.id === event.id)?.scheduledDate, '2026-10-17');
+  turn = 1;
+  await feed.refresh();
+  feed.accept();
+  assert.equal(feed.getSnapshot().items.find(e => e.id === event.id)?.scheduledDate, '2026-10-20');
+  assert.equal(feed.getSnapshot().items.find(e => e.id === event.id)?.title, 'Hearing date updated');
+  feed.dispose();
+});
