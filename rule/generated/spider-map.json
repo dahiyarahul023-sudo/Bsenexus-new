@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceDigest": "aeade73132a589abeeafc3561a5da8d3481dc4d3e05a9e1bc309c91c0f4ed7aa",
+  "sourceDigest": "362765497609fa80d5432c5d827b8a107271928c1d658c0a7801b95eee96d9ce",
   "limitations": [
     "Static call sites and reviewed domain membership, not a complete runtime graph.",
     "Mount middleware, computed references, SQL effects, external systems and production state require manual verification.",
@@ -1120,7 +1120,7 @@
     },
     {
       "path": "server/services/adrService.ts",
-      "sha256": "b038e2dfef9e285e987574b48f1447b2b1ab65eb3577fed445a4fcec7840fce6",
+      "sha256": "1aec6851d1950bfebc214901797d0b7edd6a49d3d18115d1d906671b4bcc5717",
       "importedBy": [
         "server/api/routes.ts",
         "server/services/adrRuntime.ts",
@@ -1680,7 +1680,7 @@
     },
     {
       "path": "server/tests/adr.test.ts",
-      "sha256": "e0ae08fa44b0d14a4ce78a290014c140391534f3c3f8a801a0e788d783669060",
+      "sha256": "08a9bff93400e250d285d4ee1d11dda8bf5c7f6e8651113f656125c0aafcacf7",
       "importedBy": []
     },
     {
@@ -5401,7 +5401,7 @@
     },
     {
       "path": "src/version.ts",
-      "sha256": "43e6e7155e4cd2a43b6534ccbdc1ae29725bc410e8a6d041582d382782144d03",
+      "sha256": "763b2a14e377bf8b84667a66f69f19179839f1da83655a9ae696d3b2cdba8fae",
       "importedBy": [
         "src/components/Layout.tsx",
         "src/components/SettingsTab.tsx",
@@ -7634,13 +7634,13 @@
       "source": "server/services/adrService.ts",
       "target": "server/database/adrSnapshotDao.ts",
       "kind": "import",
-      "line": 2
+      "line": 1
     },
     {
       "source": "server/services/adrService.ts",
       "target": "src/shared/adr.ts",
       "kind": "import",
-      "line": 3
+      "line": 2
     },
     {
       "source": "server/services/ai/aiGateway.ts",
@@ -21272,9 +21272,9 @@
     },
     {
       "file": "server/services/adrService.ts",
-      "line": 137,
+      "line": 168,
       "function": "fetch",
-      "target": "url"
+      "target": "`https://${host}/v8/finance/chart/${encodeURIComponent(symbol)}?period1=${period1}&period2=${period2}&interval=1d&events=splits`"
     },
     {
       "file": "server/services/ai/providers/openaiCompat.ts",
