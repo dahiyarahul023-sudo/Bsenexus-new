@@ -1,0 +1,7 @@
+# Change: adopt AI Studio's tsconfig build fix into GitHub
+
+- Starting commit: `7ef5a59` (spider-map regeneration after PR #84, live 3 December 2026 23:45 IST).
+- What happened: during the PR #84 publish, AI Studio's Gemini "Fix it" runs edited `tsconfig.json` inside AI Studio only — added `"incremental": true`, `"tsBuildInfoFile": "node_modules/.cache/tsconfig.tsbuildinfo"`, and `"exclude": ["dist", "build", "node_modules", ".vite", "public"]` — after reporting a deployment build timeout with `allowJs` and no excludes. The published app (00:58 IST) already runs with this config; GitHub did not have it, so the two trees diverged on this file.
+- Review (4 December 2026): the change is standard and safe. `public/` holds only standalone service workers (`sw.js`, `OneSignalSDKWorker.js`), not imported by TypeScript code, so excluding it from type-checking changes nothing at runtime. Verified locally on the merged tree: `tsc --noEmit` passes (twice, second run incremental), a deliberate type-error probe is still caught with incremental caching on, production build passes, spider map regenerated and checked (6/6 map tests).
+- Change: `tsconfig.json` in GitHub now matches the AI Studio content exactly, closing the divergence. No source, API, storage, cache, job or copy behavior changes.
+- Rollback: revert this commit; the app also runs with the previous config (it did until 3 December).
