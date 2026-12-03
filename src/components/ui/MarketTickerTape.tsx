@@ -113,7 +113,7 @@ export function MarketTickerTape({
   return (
     <div 
       className={cn(
-        "bg-slate-100/95 dark:bg-[#111019] text-slate-800 dark:text-slate-300 border-b border-slate-200/90 dark:border-[#252236] text-[11px] font-mono py-1.5 px-2 sm:px-4 overflow-hidden relative select-none transition-colors group backdrop-blur-md",
+        "market-ticker-shell bg-slate-100/95 dark:bg-[#111019] text-slate-800 dark:text-slate-300 border-b border-slate-200/90 dark:border-[#252236] text-[11px] font-mono py-1.5 px-2 sm:px-4 overflow-hidden relative select-none transition-colors group backdrop-blur-md",
         className
       )}
     >
@@ -124,7 +124,7 @@ export function MarketTickerTape({
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 z-10 bg-slate-100/95 dark:bg-[#111019] pr-2 sm:pr-3 border-r border-slate-200 dark:border-[#2A263D]">
             <span className="relative flex h-2 w-2">
               {sessionStyle.ping && (
-                <span className={cn("animate-ping absolute inline-flex h-full w-full rounded-full opacity-75", sessionStyle.dotBg)} />
+                <span className={cn("hidden md:inline-flex motion-safe:animate-ping absolute h-full w-full rounded-full opacity-75", sessionStyle.dotBg)} />
               )}
               <span className={cn("relative inline-flex rounded-full h-2 w-2", sessionStyle.dotBg)} />
             </span>
@@ -140,7 +140,7 @@ export function MarketTickerTape({
           </div>
         )}
 
-        {/* Center: Seamless Infinite Smooth Auto-Scrolling Ticker (All Viewports) */}
+        {/* Phone users swipe a stationary strip; desktop users may pause auto-scroll. */}
         <div className="market-ticker-viewport flex-1 min-w-0 overflow-hidden relative flex items-center"
           data-paused={paused || undefined} tabIndex={indices.length ? 0 : undefined} role="region" aria-label="Market indices">
           {indices.length === 0 && (
@@ -149,8 +149,8 @@ export function MarketTickerTape({
             </span>
           )}
           {/* Subtle fade edges */}
-          <div className="absolute left-0 top-0 bottom-0 w-3 sm:w-4 bg-gradient-to-r from-slate-100 dark:from-[#111019] to-transparent z-1 pointer-events-none" />
-          <div className="absolute right-0 top-0 bottom-0 w-3 sm:w-4 bg-gradient-to-l from-slate-100 dark:from-[#111019] to-transparent z-1 pointer-events-none" />
+          <div className="hidden md:block absolute left-0 top-0 bottom-0 w-3 sm:w-4 bg-gradient-to-r from-slate-100 dark:from-[#111019] to-transparent z-1 pointer-events-none" />
+          <div className="hidden md:block absolute right-0 top-0 bottom-0 w-3 sm:w-4 bg-gradient-to-l from-slate-100 dark:from-[#111019] to-transparent z-1 pointer-events-none" />
 
           <div 
             className="animate-ticker-smooth flex items-center gap-4 sm:gap-7 py-0.5 tabular-nums"
@@ -198,7 +198,7 @@ export function MarketTickerTape({
           {indices.length > 0 && (
             <button type="button" onClick={() => setPaused(value => !value)}
               aria-label={paused ? 'Resume market ticker' : 'Pause market ticker'}
-              className="motion-reduce:hidden grid size-9 place-items-center rounded-md border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 cursor-pointer">
+              className="market-ticker-pause hidden md:grid size-9 place-items-center rounded-md border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 cursor-pointer">
               {paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
             </button>
           )}
@@ -207,7 +207,7 @@ export function MarketTickerTape({
             aria-label="Refresh market data"
             disabled={loading}
             title="Refresh Live Market Data"
-            className="p-1.5 rounded-md bg-white dark:bg-[#1D1B2B] hover:bg-slate-200/80 dark:hover:bg-[#2A263D] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer border border-slate-200 dark:border-[#2D283E] active:scale-[0.96] disabled:opacity-50 min-w-[36px] min-h-[36px] sm:min-w-[30px] sm:min-h-[30px] flex items-center justify-center shadow-2xs"
+            className="market-ticker-refresh p-1.5 rounded-md bg-white dark:bg-[#1D1B2B] hover:bg-slate-200/80 dark:hover:bg-[#2A263D] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer border border-slate-200 dark:border-[#2D283E] active:scale-[0.96] disabled:opacity-50 min-w-[36px] min-h-[36px] sm:min-w-[30px] sm:min-h-[30px] flex items-center justify-center shadow-2xs"
           >
             <RefreshCw className={cn("w-3.5 h-3.5 sm:w-3 sm:h-3", loading && "animate-spin text-emerald-500 dark:text-emerald-400")} />
           </button>

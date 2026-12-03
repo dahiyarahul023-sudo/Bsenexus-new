@@ -1795,7 +1795,7 @@ export function Announcements({
               const openFiling = (
                 <button type="button" id={'open-filing-' + (item.id || item.newsId)}
                   aria-label={'Open filing for ' + (item.companyName || item.subject) + ', ' + timeInfo.fullDateTime}
-                  className="block w-full whitespace-normal break-words rounded-md text-left leading-snug focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:focus-visible:outline-emerald-300"
+                  className="block w-full whitespace-normal break-words rounded-md text-left leading-snug focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-keyboard-focus)]"
                   onClick={event => { event.stopPropagation(); handleSelectAnnouncement(item); }}>
                   {item.companyName || 'Open filing'}
                 </button>

@@ -22,7 +22,7 @@ export interface Watchlist {
 }
 
 /** Site design theme: 'classic' = current Helios look (dark/light toggle applies),
- * 'softglass' = @rondesignlab soft-glass language (light-only, PRO-only). */
+ * 'softglass' = @rondesignlab soft-glass language (Light/Dark, PRO-only). */
 export type DesignTheme = 'classic' | 'softglass';
 
 export interface UserNotificationPreferences {  resultsAndEarnings: boolean;
@@ -51,7 +51,7 @@ export interface UserNotificationPreferences {  resultsAndEarnings: boolean;
   telegramAlertScope?: AlertScopeFilter;
   aiSummaryLang?: 'hinglish' | 'english';
   // Design theme: 'classic' = current Helios look (dark/light), 'softglass' =
-  // @rondesignlab soft-glass language (light-only). PRO-only; enforced client-side
+  // @rondesignlab soft-glass language (Light or Dark). PRO-only; enforced client-side
   // (Settings picker + App gate effect). Stored here so it syncs across devices.
   designTheme?: 'classic' | 'softglass';
   alertPriority: AlertPriorityFilter;

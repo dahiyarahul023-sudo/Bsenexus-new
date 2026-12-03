@@ -18,7 +18,7 @@ import {
   Volume2, VolumeX, Eye, HelpCircle, Scale, MessageSquare,
   Cookie, FileText, Search, RotateCcw, LayoutGrid, Layers, ArrowUpRight,
   Power, Unlink, Bot, Zap, UserX, SlidersHorizontal, Building2,
-  Crown, ArrowLeft, StickyNote
+  Crown, Gem, ArrowLeft, StickyNote, NotebookPen
 } from 'lucide-react';
 import { TermsModal, LegalTabType } from './TermsModal';
 import { SecurityAuditModal } from './SecurityAuditModal';
@@ -1041,14 +1041,14 @@ export function SettingsTab({
         : isPro
           ? (proDaysLeft > 0 ? `Pro Trial · ${proDaysLeft}d left` : 'Pro Trial')
           : `Free plan · Pro from ₹${getLowestPlanPrice()}`,
-      icon: Crown, iconClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+      icon: Gem, iconClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
       registryIds: ['subscription'],
       // Layer appears for paid or complimentary access, never for a trial.
       // Auto-appears on payment grant, auto-removes at proExpiresAt.
       activeLayer: isPaidProActive || Boolean(isPro && profile?.subscriptionAccess?.gift),
       badge: (isPaidProActive || isPro && profile?.subscriptionAccess?.gift) ? (
         <span className="inline-flex items-center gap-1 text-[10px] font-extrabold tracking-wide px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shadow-[0_0_12px_rgba(16,185,129,0.25)]">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
           PRO ACTIVE
         </span>
       ) : undefined,
@@ -1057,7 +1057,7 @@ export function SettingsTab({
       id: 'notes', title: 'Saved Notes',
       action: onNavigate ? () => onNavigate('saved-notes') : undefined,
       subtitle: notesCount > 0 ? `${notesCount} saved · stocks, news & results` : 'Personal notes · stocks, news & results',
-      icon: StickyNote, iconClass: 'bg-orange-500/10 text-orange-600 dark:text-orange-400',
+      icon: NotebookPen, iconClass: 'bg-orange-500/10 text-orange-600 dark:text-orange-400',
       registryIds: ['saved-notes'],
       badge: notesCount > 0 ? (
         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 dark:bg-orange-950/70 dark:text-orange-300 border border-orange-200 dark:border-orange-800">
@@ -1134,8 +1134,11 @@ export function SettingsTab({
   };
 
   const renderIndexRow = (def: SectionDef) => (
+    <div key={def.id} className="relative">
+    {def.id === 'account' && <div className="settings-avatar-slot">
+      <UserAvatar photoURL={profile?.photoURL} name={profile?.displayName || user?.displayName || 'Guest'} size={32} className="rounded-lg" replayable />
+    </div>}
     <motion.button
-      key={def.id}
       type="button"
       whileTap={buttonTap}
       transition={springSnappy}
@@ -1151,7 +1154,7 @@ export function SettingsTab({
     >
       <div className="flex items-center gap-3 min-w-0">
         {def.id === 'account' ? (
-          <UserAvatar photoURL={profile?.photoURL} name={profile?.displayName || user?.displayName || 'Guest'} size={32} className="rounded-lg" decorative />
+          <span className="w-8 h-8 shrink-0" aria-hidden="true" />
         ) : (
           <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center shrink-0", def.iconClass)}>
             <def.icon size={16} />
@@ -1174,6 +1177,7 @@ export function SettingsTab({
         <ChevronRight size={14} className="text-slate-400" />
       </div>
     </motion.button>
+    </div>
   );
 
   const indexGroups: { label?: string; ids: string[]; danger?: boolean }[] = [
@@ -1383,7 +1387,7 @@ export function SettingsTab({
                     High contrast adaptive interface (Dark default)
                     {designTheme === 'softglass' && (
                       <span className="block text-[10px] text-emerald-700 dark:text-emerald-300 font-medium mt-0.5">
-                        Soft Glass is always light — switch to Classic to use Dark mode
+                        Soft Glass adapts to Light and Dark appearance.
                       </span>
                     )}
                   </div>
@@ -1420,15 +1424,11 @@ export function SettingsTab({
                   </span>
                   <motion.button
                     type="button"
-                    whileTap={designTheme === 'softglass' ? undefined : buttonTap}
+                    whileTap={buttonTap}
                     transition={springSnappy}
                     onClick={handleToggleTheme}
-                    disabled={designTheme === 'softglass'}
-                    className={cn(
-                      "p-1.5 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg bg-slate-100 dark:bg-[#252236] text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#2F2B40] transition-colors",
-                      designTheme === 'softglass' ? "opacity-40 cursor-not-allowed" : "cursor-pointer"
-                    )}
-                    title={designTheme === 'softglass' ? "Disabled while Soft Glass is active (always light)" : "Toggle Dark / Light theme"}
+                    className="p-1.5 min-h-11 min-w-11 flex items-center justify-center rounded-lg bg-slate-100 dark:bg-[#252236] text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#2F2B40] transition-colors cursor-pointer"
+                    aria-label={theme === 'dark' ? 'Switch to Light appearance' : 'Switch to Dark appearance'}
                   >
                     {theme === 'dark' ? <Moon size={15} /> : <Sun size={15} />}
                   </motion.button>
@@ -1528,11 +1528,7 @@ export function SettingsTab({
                     title={canUseSoftGlass ? "Switch to Soft Glass" : "Pro only — tap to upgrade"}
                   >
                     <div
-                      className="h-14 rounded-xl mb-2 relative overflow-hidden"
-                      style={{
-                        backgroundImage: 'radial-gradient(#cfd5c8 1px, transparent 1px), linear-gradient(135deg, #dff3e6 0%, #a9e2c0 55%, #5cbf8d 100%)',
-                        backgroundSize: '9px 9px, cover'
-                      }}
+                      className="soft-glass-theme-swatch h-14 rounded-xl mb-2 relative overflow-hidden"
                     >
                       <div className="absolute left-3 right-3 top-2.5 h-9 rounded-lg bg-white/85 backdrop-blur-sm shadow-[0_4px_12px_rgba(62,74,60,0.15)]" />
                       <div className="absolute left-5 top-4 w-8 h-2 rounded-full bg-emerald-500/70" />
@@ -1545,7 +1541,7 @@ export function SettingsTab({
                           {!canUseSoftGlass && <Lock size={11} className="text-violet-500" />}
                         </div>
                         <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                          {canUseSoftGlass ? 'Frosted glass look' : 'Pro members only'}
+                          {canUseSoftGlass ? 'Layered glass · Light or Dark' : 'Pro members only'}
                         </div>
                       </div>
                       {designTheme === 'softglass' ? (
@@ -1777,6 +1773,10 @@ export function SettingsTab({
             
             {/* 2.1 Profile & Public Username */}
             {isMatch('profile') && (
+              <div className="relative">
+              <div className="settings-avatar-slot">
+                <UserAvatar photoURL={profile?.photoURL} name={profile?.displayName || user?.displayName || 'Guest'} size={40} className="rounded-xl" replayable />
+              </div>
               <motion.button
                 type="button"
                 whileTap={buttonTap}
@@ -1785,7 +1785,7 @@ export function SettingsTab({
                 className="w-full min-h-[48px] p-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-[#201E2E] transition-colors cursor-pointer text-xs"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <UserAvatar photoURL={profile?.photoURL} name={profile?.displayName || user?.displayName || 'Guest'} size={40} className="rounded-xl" decorative />
+                  <span className="size-10 shrink-0" aria-hidden="true" />
                   <div className="min-w-0">
                     {renderSearchBreadcrumb('Account & Identity')}
                     <span className="font-semibold text-slate-900 dark:text-white">Profile &amp; Display Name</span>
@@ -1801,6 +1801,7 @@ export function SettingsTab({
                   <ChevronRight size={14} />
                 </div>
               </motion.button>
+              </div>
             )}
 
             {isMatch('profile') && user && !user.isAnonymous && <div className="p-3.5 space-y-3">
@@ -1838,7 +1839,7 @@ export function SettingsTab({
                     )}
                     {profile?.telegramChatId && profile?.notificationPreferences?.telegramAiSummaryEnabled !== false && (
                       <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 flex items-center gap-0.5">
-                        <Sparkles size={9} /> AI Summary
+                        <Sparkles size={12} strokeWidth={2.2} aria-hidden="true" /> AI Summary
                       </span>
                     )}
                   </div>
@@ -2419,7 +2420,7 @@ export function SettingsTab({
               </div>
 
               <div className="avatar-settings-entry">
-                <UserAvatar photoURL={profile?.photoURL} name={profile?.displayName || 'User'} size={52} className="rounded-2xl" decorative />
+                <UserAvatar photoURL={profile?.photoURL} name={profile?.displayName || 'User'} size={52} className="rounded-2xl" replayable />
                 <div><h4>Your avatar</h4><p>Characters or your account photo. Saves separately from your name.</p></div>
                 <button type="button" className="rich-action rich-action-secondary min-h-[44px] px-3 rounded-xl text-xs font-semibold" aria-expanded={showAvatarPicker} aria-controls="settings-avatar-picker" onClick={() => setShowAvatarPicker(v => !v)}>{showAvatarPicker ? 'Close' : 'Choose'}</button>
               </div>
@@ -2491,9 +2492,7 @@ export function SettingsTab({
             >
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#252236] pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
-                    <Send size={18} />
-                  </div>
+                  <img src="/telegram-original.svg" alt="" width={36} height={36} className="size-9 shrink-0" />
                   <div>
                     <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
                       Telegram Alerts &amp; AI Summaries
@@ -2624,7 +2623,7 @@ export function SettingsTab({
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-xs text-slate-900 dark:text-white flex items-center gap-1">
-                          <Sparkles size={12} className="text-purple-500" />
+                          <span className="settings-ai-mark" aria-hidden="true"><Sparkles size={13} strokeWidth={2.2} /></span>
                           Financial Results AI Reply
                         </span>
                         <span className={cn(

@@ -63,7 +63,7 @@ export function CookieConsentBanner({ onOpenPrivacyPolicy, onOpenCookiePolicy }:
       <aside 
         aria-label="Cookie and Privacy Consent Banner"
         role="region"
-        className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-xl z-50 animate-in fade-in slide-in-from-bottom-5 duration-300 pointer-events-auto"
+        className="terminal-cookie-banner fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-xl z-50 animate-in fade-in slide-in-from-bottom-5 duration-300 pointer-events-auto"
       >
         <div className="bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-4 sm:p-5 text-slate-800 dark:text-slate-100 flex flex-col gap-3.5">
           <div className="flex items-start gap-3">

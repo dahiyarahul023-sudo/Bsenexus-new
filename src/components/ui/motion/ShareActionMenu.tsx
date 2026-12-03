@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { 
   Mail, CalendarPlus,
   Share2, 
@@ -16,7 +16,7 @@ import {
   FileCheck2, 
   Sparkles 
 } from 'lucide-react';
-import { springSnappy, springBouncy, buttonTap } from '../../../utils/motionTokens';
+import { springSnappy, buttonTap } from '../../../utils/motionTokens';
 import { cn } from '../../../lib/utils';
 import { getDirectBsePdfUrl } from '../../../utils/pdfHelper';
 
@@ -62,6 +62,7 @@ export const ShareActionMenu: React.FC<ShareActionMenuProps> = ({
   calendarActions,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
   const [copiedState, setCopiedState] = useState<'none' | 'web' | 'pdf' | 'summary'>('none');
   const [isMobile, setIsMobile] = useState(false);
   const [coords, setCoords] = useState<{ top: number; left: number; openDown: boolean }>({
@@ -353,7 +354,7 @@ export const ShareActionMenu: React.FC<ShareActionMenuProps> = ({
         id={id}
         ref={triggerRef}
         type="button"
-        whileTap={buttonTap}
+        whileTap={reduceMotion ? undefined : { scale: .95 }}
         transition={springSnappy}
         onClick={(e) => {
           e.stopPropagation();
@@ -365,16 +366,16 @@ export const ShareActionMenu: React.FC<ShareActionMenuProps> = ({
         aria-label="Share options"
         title={isNews ? 'Share article' : 'Share Disclosure'}
         className={cn(
-          "inline-flex items-center justify-center font-bold transition-all select-none cursor-pointer border touch-manipulation",
+          "share-trigger inline-flex items-center justify-center font-bold transition-colors select-none cursor-pointer border touch-manipulation",
           isOpen
-            ? "bg-slate-200 dark:bg-[#2C2740] text-slate-900 dark:text-white border-slate-300 dark:border-[#3D3754] shadow-xs"
+            ? "bg-blue-100 dark:bg-indigo-950 text-blue-800 dark:text-indigo-200 border-blue-300 dark:border-indigo-500"
             : "bg-slate-100 hover:bg-slate-200 dark:bg-[#252233] dark:hover:bg-[#2F2B40] text-slate-700 dark:text-slate-300 border-slate-200/90 dark:border-[#352F48]",
           sizeStyles,
-          "max-md:min-h-11 max-md:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600",
+          "max-md:min-h-11 max-md:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-keyboard-focus)]",
           className
         )}
       >
-        <Share2 size={iconSizes} className="text-slate-500 dark:text-slate-400 shrink-0" />
+        <Share2 size={iconSizes} className="shrink-0" />
         {buttonLabel && <span>{buttonLabel}</span>}
       </motion.button>
 
@@ -398,7 +399,7 @@ export const ShareActionMenu: React.FC<ShareActionMenuProps> = ({
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.15 }}
+                  transition={{ duration: reduceMotion ? 0 : .15 }}
                   className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
                 />
 
@@ -408,16 +409,13 @@ export const ShareActionMenu: React.FC<ShareActionMenuProps> = ({
                   role="dialog"
                   aria-modal="true"
                   aria-label="Share options"
-                  initial={{ y: '100%' }}
-                  animate={{ y: 0 }}
-                  exit={{ y: '100%' }}
-                  transition={springBouncy}
+                  initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                  transition={reduceMotion ? { duration: 0 } : { duration: .18, ease: 'easeOut' }}
                   onClick={(e) => e.stopPropagation()}
-                  className="relative z-[99999] w-full max-w-lg bg-white dark:bg-[#181624] border-t border-slate-200 dark:border-[#2C2740] rounded-t-3xl shadow-2xl p-5 pb-8 space-y-3.5 max-h-[90vh] overflow-y-auto"
+                  className="relative z-[99999] w-full max-w-lg bg-white dark:bg-[#181624] border-t border-slate-200 dark:border-[#2C2740] rounded-t-3xl shadow-2xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3.5 max-h-[90dvh] overflow-y-auto"
                 >
-                  {/* Drag Handle Indicator */}
-                  <div className="w-12 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto -mt-1 mb-1" />
-
                   {/* Header & Preview Card */}
                   <div className="space-y-2 border-b border-slate-100 dark:border-[#262238] pb-3">
                     <div className="flex items-center justify-between">
@@ -430,7 +428,7 @@ export const ShareActionMenu: React.FC<ShareActionMenuProps> = ({
                         type="button"
                         onClick={() => setIsOpen(false)}
                         aria-label="Close share options"
-                        className="p-1.5 rounded-xl bg-slate-100 dark:bg-[#252233] text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white cursor-pointer"
+                        className="grid size-11 place-items-center rounded-xl bg-slate-100 dark:bg-[#252233] text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white cursor-pointer"
                       >
                         <X size={16} />
                       </motion.button>
@@ -622,7 +620,7 @@ export const ShareActionMenu: React.FC<ShareActionMenuProps> = ({
               >
                 <motion.div
                   ref={menuRef}
-                  initial={{
+                  initial={reduceMotion ? false : {
                     opacity: 0,
                     scale: 0.92,
                     y: coords.openDown ? -6 : 6,
@@ -632,12 +630,12 @@ export const ShareActionMenu: React.FC<ShareActionMenuProps> = ({
                     scale: 1,
                     y: 0,
                   }}
-                  exit={{
+                  exit={reduceMotion ? { opacity: 1 } : {
                     opacity: 0,
                     scale: 0.94,
                     y: coords.openDown ? -4 : 4,
                   }}
-                  transition={springSnappy}
+                  transition={reduceMotion ? { duration: 0 } : springSnappy}
                   onClick={(e) => e.stopPropagation()}
                   role="menu"
                   aria-orientation="vertical"

@@ -476,7 +476,7 @@ const SwipeableFilingCard: React.FC<{
   };
 
   return (
-    <div className="relative overflow-hidden group h-full">
+    <div className="watchlist-filing-clip relative overflow-hidden group h-full">
       {/* Background action reveal bars */}
       <div 
         className={cn(
@@ -518,7 +518,7 @@ const SwipeableFilingCard: React.FC<{
           transform: `translateX(${offsetX}px)`,
           transition: offsetX === 0 ? 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)' : 'none'
         }}
-        className={cn("relative z-10 bg-white dark:bg-[#1A1926] cursor-pointer h-full", className)}
+        className={cn("watchlist-filing-surface relative z-10 bg-white dark:bg-[#1A1926] cursor-pointer h-full", className)}
       >
         {children}
       </div>
@@ -1595,7 +1595,7 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
       listName?: string;
       listId?: string;
       updateCount: number;
-      filingCountStatus: 'loading' | 'ready' | 'error';
+      filingCountStatus: 'loading' | 'ready' | 'stale' | 'error' | 'unavailable';
       concreteStatus?: string;
       hasResultsDeclaredToday?: boolean;
       hasHighImpactUpdate?: boolean;
@@ -1663,8 +1663,10 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
         }
       }
 
-      const storedCount = storedFilingCounts[item.symbol === 'BSE' ? 'BSE' : scripCode || ''];
-      const filingCountStatus = !storedCount ? 'loading' : storedCount.available ? 'ready' : 'error';
+      const filingCountKey = item.symbol === 'BSE' ? 'BSE' : scripCode || '';
+      const storedCount = storedFilingCounts[filingCountKey];
+      const filingCountStatus = filingCountKey !== 'BSE' && !/^\d{6}$/.test(filingCountKey)
+        ? 'unavailable' : !storedCount ? 'loading' : storedCount.stale ? 'stale' : storedCount.available ? 'ready' : 'error';
       uCount = storedCount?.available ? storedCount.last30Days! : 0;
       // Format concrete human-readable status
       let concreteStatus: string | undefined;
@@ -2076,7 +2078,7 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
                     onChange={e => setCompanySearch(e.target.value)}
                     aria-label="Search my companies"
                     placeholder="Search companies"
-                    className="pl-7 pr-7 py-1.5 bg-slate-50 dark:bg-[#201E2E] border border-slate-200 dark:border-[#2D283E] text-xs rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500 text-slate-900 dark:text-white w-full min-h-[36px]"
+                    className="pl-7 pr-7 py-1.5 bg-slate-50 dark:bg-[#201E2E] border border-slate-200 dark:border-[#2D283E] text-xs rounded-lg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ui-keyboard-focus)] text-slate-900 dark:text-white w-full min-h-[36px]"
                   />
                   {companySearch && (
                     <button
@@ -2121,7 +2123,7 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
                     value={announcementSearch}
                     onChange={e => setAnnouncementSearch(e.target.value)}
                     placeholder="Search filings..."
-                    className="pl-7 pr-7 py-1.5 bg-slate-50 dark:bg-[#201E2E] border border-slate-200 dark:border-[#2D283E] text-xs rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500 text-slate-900 dark:text-white w-full min-h-[36px]"
+                    className="pl-7 pr-7 py-1.5 bg-slate-50 dark:bg-[#201E2E] border border-slate-200 dark:border-[#2D283E] text-xs rounded-lg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ui-keyboard-focus)] text-slate-900 dark:text-white w-full min-h-[36px]"
                   />
                   {announcementSearch && (
                     <button
@@ -2543,7 +2545,10 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
       {/* TAB 1: MY COMPANIES (DEFAULT VIEW) */}
       {watchlistSubTab === 'companies' && (
         <div className="space-y-3 animate-in fade-in duration-150">
-          {myCompaniesList.some(company => company.filingCountStatus === 'error') && (
+          {myCompaniesList.some(company => company.filingCountStatus === 'loading') && (
+            <p role="status" className="text-xs text-slate-600 dark:text-slate-300">Checking 30-day filing counts… You can still open filings.</p>
+          )}
+          {myCompaniesList.some(company => company.filingCountStatus === 'error' || company.filingCountStatus === 'stale') && (
             <div className="flex flex-wrap items-center justify-between gap-x-2 rounded-lg border border-slate-200 px-3 py-1 text-xs text-slate-700 dark:border-slate-700 dark:text-slate-200">
               <p role="status">Some 30-day counts are unavailable. You can still open recent filings.</p>
               <button type="button" className="min-h-11 px-2 font-semibold underline" onClick={retryFilingCounts}>Retry counts</button>
@@ -2581,7 +2586,7 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
                       value={newSymbol}
                       onChange={e => setNewSymbol(e.target.value)}
                       aria-label="Search companies to add" placeholder="Company name or symbol"
-                      className="w-full pl-9 pr-8 py-2 bg-slate-50 dark:bg-[#201E2E] border border-slate-200 dark:border-[#2D283E] rounded-lg text-xs font-medium text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-emerald-500 min-h-[40px]"
+                      className="w-full pl-9 pr-8 py-2 bg-slate-50 dark:bg-[#201E2E] border border-slate-200 dark:border-[#2D283E] rounded-lg text-xs font-medium text-slate-900 dark:text-white outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ui-keyboard-focus)] min-h-[40px]"
                       autoFocus
                     />
                     {isSearching && (
@@ -2728,9 +2733,7 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
                     )}
 
                     <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2">
-                      {company.filingCountStatus === 'loading' ? (
-                        <span role="status" className="text-xs text-slate-600 dark:text-slate-300">Checking filings…</span>
-                      ) : (
+                      <div className="flex items-center flex-wrap gap-x-2">
                         <button type="button"
                           className="inline-flex min-h-11 items-center gap-1 rounded-lg text-xs font-semibold text-slate-800 hover:underline active:bg-slate-100 dark:text-slate-100 dark:active:bg-slate-800 cursor-pointer sm:min-h-9 pointer-coarse:min-h-11"
                           onClick={() => openIntelModal({
@@ -2739,10 +2742,12 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
                             companyName: company.name,
                             initialView: 'recent-filings',
                           })}>
-                          {company.filingCountStatus === 'error' ? 'View filings' : `${company.updateCount} filings · 30d`}
+                          {company.filingCountStatus === 'ready' || company.filingCountStatus === 'stale' ? `${company.updateCount} filings · 30d` : 'View filings'}
                           <ChevronRight size={13} aria-hidden="true" />
                         </button>
-                      )}
+                        {company.filingCountStatus === 'stale' && <span className="text-xs text-slate-600 dark:text-slate-300">Last checked count</span>}
+                        {company.filingCountStatus === 'unavailable' && <span className="text-xs text-slate-600 dark:text-slate-300">Count unavailable</span>}
+                      </div>
 
                       <div className="flex items-center gap-1">
                         <button type="button"
@@ -2928,8 +2933,8 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
                               </div>
 
                               {/* Metadata row */}
-                              <div className="flex items-center gap-3 text-[10px] font-mono text-slate-400 pt-0.5 flex-wrap">
-                                <span className="flex items-center gap-1">
+                              <div className="watchlist-filing-actions flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 flex-wrap">
+                                <span className="watchlist-filing-time flex items-center gap-1">
                                   <Clock size={11} />
                                   {formatFilingRelativeTime(item.bseTime || item.fetched_at)}
                                 </span>
@@ -2940,7 +2945,7 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
                                     target="_blank" 
                                     rel="noopener noreferrer"
                                     onClick={e => e.stopPropagation()}
-                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold text-slate-700 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 bg-slate-100 hover:bg-rose-50 dark:bg-[#252233] dark:hover:bg-rose-950/40 border border-slate-200 dark:border-[#38324E] hover:border-rose-300 transition-all cursor-pointer shadow-2xs font-sans"
+                                    className="watchlist-filing-pdf inline-flex min-h-11 items-center gap-1.5 px-3 rounded-xl text-xs font-semibold cursor-pointer motion-safe:transition-colors"
                                     title="Open official BSE PDF"
                                   >
                                     <FileText size={10} className="text-rose-500 shrink-0" />
@@ -3157,8 +3162,8 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
                             {singleClean.headline}
                           </div>
 
-                          <div className="flex items-center gap-3 text-[10px] font-mono text-slate-400 pt-0.5 flex-wrap">
-                            <span className="flex items-center gap-1">
+                          <div className="watchlist-filing-actions flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 flex-wrap">
+                            <span className="watchlist-filing-time flex items-center gap-1">
                               <Clock size={11} />
                               {formatFilingRelativeTime(item.bseTime || item.fetched_at)}
                             </span>
@@ -3169,7 +3174,7 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
                                 target="_blank" 
                                 rel="noopener noreferrer"
                                 onClick={e => e.stopPropagation()}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold text-slate-700 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 bg-slate-100 hover:bg-rose-50 dark:bg-[#252233] dark:hover:bg-rose-950/40 border border-slate-200 dark:border-[#38324E] hover:border-rose-300 transition-all cursor-pointer shadow-2xs font-sans"
+                                className="watchlist-filing-pdf inline-flex min-h-11 items-center gap-1.5 px-3 rounded-xl text-xs font-semibold cursor-pointer motion-safe:transition-colors"
                                 title="Open official BSE PDF"
                               >
                                 <FileText size={10} className="text-rose-500 shrink-0" />

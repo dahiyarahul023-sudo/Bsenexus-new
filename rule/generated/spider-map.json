@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceDigest": "c1d6318902541b403abcfbd5917171587eb1536b710c18a02478da855b2516d5",
+  "sourceDigest": "7c829858b586a10bb766e09d9971cbc90f5fdedcb5be858132242aa67848e87b",
   "limitations": [
     "Static call sites and reviewed domain membership, not a complete runtime graph.",
     "Mount middleware, computed references, SQL effects, external systems and production state require manual verification.",
@@ -30,7 +30,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "32bfcc6d94884d932a7b5ed88eec4c27f1916ab840089773305bc372dbd0494a",
+      "sha256": "50cde7fcc8a70de98b05c43fad12bc9b4643bd2939adc47cedd3cf56c36a47d3",
       "importedBy": []
     },
     {
@@ -45,7 +45,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "32e791811131a3531c26dd2c6588205a06b501842f8bff0f85279e791532166d",
+      "sha256": "35e84d20304f75a96595634a602420224e6b4bcfb930dcebe8dbfea8b86d7524",
       "importedBy": []
     },
     {
@@ -140,7 +140,7 @@
     },
     {
       "path": "scripts/check-dev-runtime.mjs",
-      "sha256": "09eecf4232f75dd8354b43c9b38fbb7945c2f2bf548b8bbd7fd016530dc68df9",
+      "sha256": "786886b9bc43974ca5ddd18e1bcfb3b64e982b93f696419a8ead4ef9a274deaa",
       "importedBy": []
     },
     {
@@ -228,7 +228,7 @@
     },
     {
       "path": "scripts/verify-command-palette-focus.mjs",
-      "sha256": "62579d3cab39f6d8f9e453772cd8fa20caee471fafe13a794895d02ceef6e438",
+      "sha256": "2cdf8bad61c9949a427ea09974f4a9ac0acc70d3e5b665e5a40adeae00817aeb",
       "importedBy": []
     },
     {
@@ -247,13 +247,18 @@
       "importedBy": []
     },
     {
+      "path": "scripts/verify-glass-interactions.mjs",
+      "sha256": "76260a1523caadd42b0eae1807f0a1ab4359a6918ddc43d5155502327982c9ce",
+      "importedBy": []
+    },
+    {
       "path": "scripts/verify-mcp-directory-staging.sql",
       "sha256": "32307eff8ee70178d58f926a530311de8d2d1e5775182ca38c48074b12456b12",
       "importedBy": []
     },
     {
       "path": "scripts/verify-mobile-ui.mjs",
-      "sha256": "7813afb26c442e64360026d0f936ecd7448a9f48e4f9b661fd0293e3955b5a75",
+      "sha256": "c8401881d011d83ce52b6015f9d8d5ce16bce54fd4eb919114bf38dd76e83c8a",
       "importedBy": []
     },
     {
@@ -2887,7 +2892,7 @@
     },
     {
       "path": "src/App.tsx",
-      "sha256": "615271007cc22738f6ab214914738d8c8c538e7c60630999627db1f155f73a92",
+      "sha256": "9a9159bd3feb0186da66ba66c5f9d7c79d2a54364d6330551cf25ec4a6f2fc94",
       "importedBy": [
         "src/main.tsx"
       ]
@@ -3010,7 +3015,7 @@
     },
     {
       "path": "src/components/Announcements.tsx",
-      "sha256": "dea3b655312c64e54227d7252bb8a47aff3efcfe543f3c325a7a5ccf7f72acd8",
+      "sha256": "bc94aae9257cc9ccc5d7ae1afe5c789180f4acd32d2b3cff99cae7d13f0e2798",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -3055,7 +3060,7 @@
     },
     {
       "path": "src/components/CookieConsentBanner.tsx",
-      "sha256": "31aa1fbdf61f50ac046405459ef67a051d0be43d6167fa06e124e0c38d05922f",
+      "sha256": "0f97ee69e9a0895100dc18e0d613a37c1d1695c87fe11798ef8964adfe6cbc4c",
       "importedBy": [
         "src/components/Layout.tsx"
       ]
@@ -3100,7 +3105,7 @@
     },
     {
       "path": "src/components/HomeForYou.tsx",
-      "sha256": "38f19dd513cc46c173a71ec65a0325444b8118d3dd136d787cb56e908d1fd278",
+      "sha256": "5038e3f76c5b02f59d3a890066ef600968b3c943c22f84544bd37577e7a7dfc1",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -3130,7 +3135,7 @@
     },
     {
       "path": "src/components/Layout.tsx",
-      "sha256": "ca52763b29f0ccb2f555dd719f8eca60d11c2941142e9e28de3596cdf207c547",
+      "sha256": "203507d767b4916a9181d3b0c0ac4b7d9038339340f1cb9fc3566e2ad81ea3cf",
       "importedBy": [
         "src/App.tsx"
       ]
@@ -3289,7 +3294,7 @@
     },
     {
       "path": "src/components/SettingsTab.tsx",
-      "sha256": "27b1b3a8543f7ba8dc877449c08a2bf98aa0fa142154a89a8f21e9ed50ec8aba",
+      "sha256": "ae327355b6f53307975d6b4f924b052f4aaedc2014b983ff5e4ddffebe6bdb40",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -3349,7 +3354,7 @@
     },
     {
       "path": "src/components/UserProfileModal.tsx",
-      "sha256": "b42c03d09eb1a75850d38593943862e5da9f0008506ad4eb7b7e25a45e7ccb2c",
+      "sha256": "5c7f499c300cff20fcd406a21b7cd9b86d82948aa03d2d43f91249f9ffd20af4",
       "importedBy": [
         "src/components/Layout.tsx"
       ]
@@ -3363,7 +3368,7 @@
     },
     {
       "path": "src/components/WatchlistManager.tsx",
-      "sha256": "59f03d1fd664c3ea2813bef5aef2fea43e7aaf06009e722910c50f8af00d394b",
+      "sha256": "9bdfbb05204ea5f0b66a48554f138ebe70d7c5b89c4f8fa444f886f713a1a64a",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -3945,7 +3950,7 @@
     },
     {
       "path": "src/components/ui/MarketTickerTape.tsx",
-      "sha256": "0b5adbfab26909104caa2bd9db443b41b80ad376a363cc3a1999dc03172b7bfd",
+      "sha256": "ce21f3fbca54b63e7e44102f4e06c46777cc653aae53b071f4d19e2e012cf2f2",
       "importedBy": [
         "src/components/LandingPage.tsx",
         "src/components/Layout.tsx"
@@ -4104,7 +4109,7 @@
     },
     {
       "path": "src/components/ui/UserAvatar.tsx",
-      "sha256": "d9b0b069c645f938afdd09bb3b765ace1865e4d8e63f4fa0407cbc0e6efeb84c",
+      "sha256": "af4ae44362ba078db923bd5b0953bda478a93682dce2f9e1b2dc0cd8f97ad5c8",
       "importedBy": [
         "server/tests/avatar.test.ts",
         "src/components/AvatarPicker.tsx",
@@ -4139,7 +4144,7 @@
     },
     {
       "path": "src/components/ui/motion/ShareActionMenu.tsx",
-      "sha256": "c9d1502fa58c8045fda35c1b752a94bd33deb140894e60b28b3027bab6c34b32",
+      "sha256": "0c20b22b020272d0df8bb470bef05c0e404dd993be953a20f9be8b659db1cb2c",
       "importedBy": [
         "src/components/Announcements.tsx",
         "src/components/CompanyIntelligenceModal.tsx",
@@ -4246,7 +4251,7 @@
     },
     {
       "path": "src/context/AuthContext.tsx",
-      "sha256": "7557f41ca8777fb585f1e4c05ce9702d8997da5f7054cf8b26b4bcddd0ac2cd7",
+      "sha256": "b0a8d694b249c4e12ee259acfc406d2847cafdb1ef40f20aee305a64a6a1a6e4",
       "importedBy": [
         "src/App.tsx",
         "src/components/AdminDiagnostics.tsx",
@@ -4382,7 +4387,7 @@
     },
     {
       "path": "src/hooks/useCompanyFilingCounts.ts",
-      "sha256": "49c937cd993735ec7b79423a068d7e3efe72216f2ea7ecae2f4058ba5fd62b3f",
+      "sha256": "e399b14edff12c8f41bcc25ccf94a63666091aa439c92fe717c2caa60dc6362c",
       "importedBy": [
         "src/components/WatchlistManager.tsx"
       ]
@@ -4497,7 +4502,7 @@
     },
     {
       "path": "src/index.css",
-      "sha256": "e0744ff7b6f1d19449fb52def5cffa0637e6ac98ee0c0b550194cf744ee3e364",
+      "sha256": "788d195eab684095942eac3a9c6a7a85952ac83b212f03561d848154759aa0cf",
       "importedBy": [
         "src/main.tsx"
       ]
@@ -4972,7 +4977,7 @@
     },
     {
       "path": "src/styles/rich-ui.css",
-      "sha256": "7a6cb85b6b1b5054f7fdc5d67c7ba831936e9efa471c4ff75b42f565f3558d71",
+      "sha256": "535da7fa644ba5e91a4339ea4c42444b16456a5ef3bf062a69e6cdf5c5525d4e",
       "importedBy": [
         "src/components/ui/RichVisual.tsx",
         "src/main.tsx"
@@ -4994,7 +4999,7 @@
     },
     {
       "path": "src/types.ts",
-      "sha256": "d3c6d95730f323e5fe3f1b45f5540acf0e4be18d6bf3253fb44b018185d2f661",
+      "sha256": "092ab0b2fa8d900aa554dd8056159765c5af7db34e2f455bcbeb8a7d71bc55ae",
       "importedBy": [
         "server/database/usersDao.ts",
         "server/services/subscriptionAccess.ts",
@@ -5479,7 +5484,7 @@
     },
     {
       "path": "src/version.ts",
-      "sha256": "763b2a14e377bf8b84667a66f69f19179839f1da83655a9ae696d3b2cdba8fae",
+      "sha256": "43e6e7155e4cd2a43b6534ccbdc1ae29725bc410e8a6d041582d382782144d03",
       "importedBy": [
         "src/components/Layout.tsx",
         "src/components/SettingsTab.tsx",
@@ -11972,13 +11977,13 @@
       "source": "src/App.tsx",
       "target": "src/components/AuthModal.tsx",
       "kind": "dynamic",
-      "line": 963
+      "line": 956
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/Layout.tsx",
       "kind": "dynamic",
-      "line": 964
+      "line": 957
     },
     {
       "source": "src/api.ts",
@@ -16696,7 +16701,7 @@
         "server/tests/newsIssuerRelevance.test.ts",
         "server/tests/telegramHealth.test.ts"
       ],
-      "reason": "Poll → normalize/dedupe → persistence → feed and alert decisions → recipient-specific delivery/inbox. Global and personal recipients must remain distinct. Preset saves replace stable per-owner IDs atomically; confirmed cloud settings feed every poll. Personal channels supersede inherited defaults once presets are saved. Live polling has a CRON_SECRET bearer-protected HTTP trigger, a 60-second in-container watchdog timer, a continuous 15-second active poller, and a 15-second-stale traffic trigger. The shared process-local monitor lock skips running cycles without queueing. Request lifetime covers bounded ingestion, raw delivery/write drain and then result AI after releasing the ingestion lock; cron source failure eligibility is capped at 60 seconds. External Scheduler remains necessary for idle request-based Cloud Run; legacy cron returns 410. Numbered IST worker summaries and cron request summaries have distinct event fields. Automatic Telegram AI applies only to actual financial results with a stable security-code/period identity. Private durable claims share one valid analysis per period/language and reserve one reply per chat across exchange copies, languages and restart. Failed evidence uses a bounded newer-source retry; uncertain send acceptance never replays. Private admin delivery timings retain exchange, observed, processed and Telegram acceptance dates without recipient identity. Migration must precede runtime release. Confirmed public filing changes queue company/announcements IndexNow URLs after successful upsert; the poll collection hold is idempotently released in finally. Indexing I/O runs outside ingestion and does not change alert recipients or intake. Overnight ADR adds one existing Market pulse screen and an opt-in private morning inbox digest; source dates and fetch times remain distinct, and durable insertion prevents per-session repeats. Stored 30-day filing counts share one exact-company projection with company detail, independently of the seven-day updates feed. Durable per-company history uses keyset pages; company Filings and Material Actions expose numbered pages. Explicit paid archive imports all categories over selected years with bounded workers, source failure and storage confirmation, and does not persist PDFs. Process restart or another instance may make worker status unavailable; saved evidence remains and no success is invented. Financial result titles include Results For Quarter/Q1 and board Outcome - Results. Generic outcomes need identity-bound proof from bounded official BSE PDF text; no PDF is persisted. Archive receipts distinguish saved filings from documents awaiting verification. Calendar retains one lower history control; Stock 360 and automatic readers share completion copy. Background watchlist readers share a paged uid/revision/update-time inventory, fetching only changed list bodies and retaining the original 60-second check time in owner read caches. Writes keep fresh CAS; local changes invalidate snapshots. Public cloud-only filing lookups are bounded/coalesced and invalidated before and after writes; failures never become cached successful empties. Telegram health readers share one two-minute bounded probe per instance; a newer send result supersedes an older probe. BSE rows capture source-observation time immediately on receipt, before deep-history waits, for the existing delivery timing ledger."
+      "reason": "Poll → normalize/dedupe → persistence → feed and alert decisions → recipient-specific delivery/inbox. Global and personal recipients must remain distinct. Preset saves replace stable per-owner IDs atomically; confirmed cloud settings feed every poll. Personal channels supersede inherited defaults once presets are saved. Live polling has a CRON_SECRET bearer-protected HTTP trigger, a 60-second in-container watchdog timer, a continuous 15-second active poller, and a 15-second-stale traffic trigger. The shared process-local monitor lock skips running cycles without queueing. Request lifetime covers bounded ingestion, raw delivery/write drain and then result AI after releasing the ingestion lock; cron source failure eligibility is capped at 60 seconds. External Scheduler remains necessary for idle request-based Cloud Run; legacy cron returns 410. Numbered IST worker summaries and cron request summaries have distinct event fields. Automatic Telegram AI applies only to actual financial results with a stable security-code/period identity. Private durable claims share one valid analysis per period/language and reserve one reply per chat across exchange copies, languages and restart. Failed evidence uses a bounded newer-source retry; uncertain send acceptance never replays. Private admin delivery timings retain exchange, observed, processed and Telegram acceptance dates without recipient identity. Migration must precede runtime release. Confirmed public filing changes queue company/announcements IndexNow URLs after successful upsert; the poll collection hold is idempotently released in finally. Indexing I/O runs outside ingestion and does not change alert recipients or intake. Overnight ADR adds one existing Market pulse screen and an opt-in private morning inbox digest; source dates and fetch times remain distinct, and durable insertion prevents per-session repeats. Stored 30-day filing counts share one exact-company projection with company detail, independently of the seven-day updates feed. Count revalidation retains a confirmed same-owner value with an explicit stale state and never removes the filings action. Durable per-company history uses keyset pages; company Filings and Material Actions expose numbered pages. Explicit paid archive imports all categories over selected years with bounded workers, source failure and storage confirmation, and does not persist PDFs. Process restart or another instance may make worker status unavailable; saved evidence remains and no success is invented. Financial result titles include Results For Quarter/Q1 and board Outcome - Results. Generic outcomes need identity-bound proof from bounded official BSE PDF text; no PDF is persisted. Archive receipts distinguish saved filings from documents awaiting verification. Calendar retains one lower history control; Stock 360 and automatic readers share completion copy. Background watchlist readers share a paged uid/revision/update-time inventory, fetching only changed list bodies and retaining the original 60-second check time in owner read caches. Writes keep fresh CAS; local changes invalidate snapshots. Public cloud-only filing lookups are bounded/coalesced and invalidated before and after writes; failures never become cached successful empties. Telegram health readers share one two-minute bounded probe per instance; a newer send result supersedes an older probe. BSE rows capture source-observation time immediately on receipt, before deep-history waits, for the existing delivery timing ledger."
     },
     {
       "id": "user-data",
@@ -17092,7 +17097,8 @@
         "src/components/ui/PageHeading.tsx",
         "src/components/FilingArchive.tsx",
         "src/components/RadarArchive.tsx",
-        "scripts/verify-command-palette-focus.mjs"
+        "scripts/verify-command-palette-focus.mjs",
+        "scripts/verify-glass-interactions.mjs"
       ],
       "tests": [
         "server/tests/routeResolution.test.ts",
@@ -17107,7 +17113,7 @@
         "server/tests/routeHeading.test.ts",
         "scripts/check-preview-restart.mjs"
       ],
-      "reason": "URL and active tab must agree across direct links, refresh, browser Back/Forward and share pages. Loading, focus and scroll restoration are part of navigation; route tests do not prove browser behavior. Saved scroll positions restore silently; App does not mount the restored-position notification. Settings Companies/AI entries use the App route owner and existing PageSkeleton during cold lazy imports; native history/popstate preserves Back/Forward without a full document reload. Ordinary login and generic app launch retain For You; explicit feed/calendar/watchlist/share intents remain. Original Nexus branding replaces text tiles. The shell keeps the same-owner inbox mounted while closed, and Settings supplies quiet vibration plus visual pressed/focus feedback."
+      "reason": "Light/Dark appearance and the Soft Glass design are independent through pre-paint and runtime; keep the paid gate. The phone dock keeps fixed hit targets and one active tab. URL and active tab must agree across direct links, refresh, browser Back/Forward and share pages. Loading, focus and scroll restoration are part of navigation; route tests do not prove browser behavior. Saved scroll positions restore silently; App does not mount the restored-position notification. Settings Companies/AI entries use the App route owner and existing PageSkeleton during cold lazy imports; native history/popstate preserves Back/Forward without a full document reload. Ordinary login and generic app launch retain For You; explicit feed/calendar/watchlist/share intents remain. Original Nexus branding replaces text tiles. The shell keeps the same-owner inbox mounted while closed, and Settings supplies quiet vibration plus visual pressed/focus feedback."
     },
     {
       "id": "frontend-session",
@@ -17134,7 +17140,8 @@
         "src/hooks/useForegroundRefresh.ts",
         "src/shared/watchlistResultStatus.ts",
         "src/utils/companyIntelSnapshots.ts",
-        "src/utils/adminElevation.ts"
+        "src/utils/adminElevation.ts",
+        "scripts/verify-glass-interactions.mjs"
       ],
       "tests": [
         "server/tests/preferenceSaveQueue.test.ts",
@@ -17207,7 +17214,11 @@
         "src/components/ui/CalendarDateBadge3D.tsx",
         "src/styles/calendar-material.css",
         "src/components/filingArchive.css",
-        "scripts/verify-command-palette-focus.mjs"
+        "scripts/verify-command-palette-focus.mjs",
+        "index.html",
+        "src/components/ui/MarketTickerTape.tsx",
+        "src/components/CookieConsentBanner.tsx",
+        "scripts/verify-glass-interactions.mjs"
       ],
       "tests": [
         "server/tests/homeNews.test.ts",
@@ -17293,7 +17304,8 @@
         "src/components/FilingArchive.tsx",
         "src/components/filingArchive.css",
         "server/api/filingArchive.ts",
-        "server/tests/discoveryArchive.test.ts"
+        "server/tests/discoveryArchive.test.ts",
+        "scripts/verify-glass-interactions.mjs"
       ],
       "tests": [
         "server/tests/core.test.ts",
@@ -22243,31 +22255,31 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 482,
+      "line": 483,
       "function": "fetch",
       "target": "'/api/referrals/track-visit'"
     },
     {
       "file": "src/App.tsx",
-      "line": 912,
+      "line": 905,
       "function": "customFetch",
       "target": "'/auth/status'"
     },
     {
       "file": "src/App.tsx",
-      "line": 932,
+      "line": 925,
       "function": "customFetch",
       "target": "'/api/settings'"
     },
     {
       "file": "src/App.tsx",
-      "line": 941,
+      "line": 934,
       "function": "customFetch",
       "target": "'/api/logs?limit=400'"
     },
     {
       "file": "src/App.tsx",
-      "line": 981,
+      "line": 974,
       "function": "customFetch",
       "target": "'/api/toggle'"
     },
@@ -22537,13 +22549,13 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 210,
+      "line": 224,
       "function": "customFetch",
       "target": "'/api/storage/quota-mode'"
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 680,
+      "line": 676,
       "function": "customFetch",
       "target": "'/api/health'"
     },
@@ -23017,7 +23029,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 3437,
+      "line": 3442,
       "function": "customFetch",
       "target": "url"
     },
@@ -23125,85 +23137,85 @@
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 330,
+      "line": 312,
       "function": "customFetch",
       "target": "'/auth/status'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 519,
+      "line": 500,
       "function": "customFetch",
       "target": "'/auth/session'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 543,
+      "line": 524,
       "function": "customFetch",
       "target": "'/api/users/profile'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1063,
+      "line": 1044,
       "function": "customFetch",
       "target": "'/auth/verify-pin'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1106,
+      "line": 1087,
       "function": "customFetch",
       "target": "'/auth/session'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1131,
+      "line": 1112,
       "function": "customFetch",
       "target": "'/auth/logout'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1192,
+      "line": 1173,
       "function": "customFetch",
       "target": "`/api/users/check-username?username=${encodeURIComponent(clean)}`"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1290,
+      "line": 1271,
       "function": "customFetch",
       "target": "'/api/users/profile'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1358,
+      "line": 1339,
       "function": "customFetch",
       "target": "'/api/users/profile'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1434,
+      "line": 1415,
       "function": "customFetch",
       "target": "'/api/users/telegram/settings'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1456,
+      "line": 1437,
       "function": "customFetch",
       "target": "'/api/users/profile'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1513,
+      "line": 1494,
       "function": "customFetch",
       "target": "'/api/users/profile'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1541,
+      "line": 1522,
       "function": "customFetch",
       "target": "'/api/users/profile'"
     },
     {
       "file": "src/hooks/useCompanyFilingCounts.ts",
-      "line": 21,
+      "line": 43,
       "function": "customFetch",
       "target": "`/api/company-filing-counts?stocks=${encodeURIComponent(chunk.join(','))}`"
     },
@@ -23292,6 +23304,18 @@
       "line": 478,
       "function": "Array.from",
       "key": "masterMap.values()"
+    },
+    {
+      "file": "scripts/check-dev-runtime.mjs",
+      "line": 109,
+      "function": "localStorage.getItem",
+      "key": "'theme'"
+    },
+    {
+      "file": "scripts/check-dev-runtime.mjs",
+      "line": 117,
+      "function": "localStorage.getItem",
+      "key": "'theme'"
     },
     {
       "file": "scripts/generateIcons.ts",
@@ -23406,6 +23430,36 @@
       "line": 28,
       "function": "Array.from",
       "key": "title"
+    },
+    {
+      "file": "scripts/verify-glass-interactions.mjs",
+      "line": 42,
+      "function": "Array.from",
+      "key": "{length:7}"
+    },
+    {
+      "file": "scripts/verify-glass-interactions.mjs",
+      "line": 62,
+      "function": "localStorage.setItem",
+      "key": "'bse_design_theme'"
+    },
+    {
+      "file": "scripts/verify-glass-interactions.mjs",
+      "line": 62,
+      "function": "localStorage.setItem",
+      "key": "'theme'"
+    },
+    {
+      "file": "scripts/verify-glass-interactions.mjs",
+      "line": 128,
+      "function": "localStorage.setItem",
+      "key": "'bse_design_theme'"
+    },
+    {
+      "file": "scripts/verify-glass-interactions.mjs",
+      "line": 128,
+      "function": "localStorage.setItem",
+      "key": "'theme'"
     },
     {
       "file": "scripts/verify-mobile-ui.mjs",
@@ -24929,65 +24983,65 @@
       "file": "src/App.tsx",
       "line": 448,
       "function": "localStorage.getItem",
-      "key": "'bse_nexus_auth_session'"
-    },
-    {
-      "file": "src/App.tsx",
-      "line": 454,
-      "function": "localStorage.getItem",
       "key": "'theme'"
     },
     {
       "file": "src/App.tsx",
-      "line": 481,
+      "line": 450,
+      "function": "localStorage.getItem",
+      "key": "'bse_nexus_auth_session'"
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 482,
       "function": "localStorage.setItem",
       "key": "'bse_referral_code'"
     },
     {
       "file": "src/App.tsx",
-      "line": 670,
+      "line": 671,
       "function": "sessionStorage.setItem",
       "key": "'bse_shared_query'"
     },
     {
       "file": "src/App.tsx",
-      "line": 825,
+      "line": 826,
       "function": "localStorage.setItem",
       "key": "'theme'"
     },
     {
       "file": "src/App.tsx",
-      "line": 840,
+      "line": 841,
       "function": "localStorage.getItem",
       "key": "'bse_nexus_auth_session'"
     },
     {
       "file": "src/App.tsx",
-      "line": 846,
+      "line": 847,
       "function": "localStorage.getItem",
-      "key": "'bse_design_theme'"
-    },
-    {
-      "file": "src/App.tsx",
-      "line": 863,
-      "function": "localStorage.setItem",
       "key": "'bse_design_theme'"
     },
     {
       "file": "src/App.tsx",
       "line": 864,
       "function": "localStorage.setItem",
+      "key": "'bse_design_theme'"
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 865,
+      "function": "localStorage.setItem",
       "key": "`bse_design_theme_${user.uid}`"
     },
     {
       "file": "src/App.tsx",
-      "line": 896,
+      "line": 889,
       "function": "localStorage.getItem",
       "key": "user?.uid ? `bse_design_theme_${user.uid}` : 'bse_design_theme'"
     },
     {
       "file": "src/App.tsx",
-      "line": 905,
+      "line": 898,
       "function": "localStorage.setItem",
       "key": "user?.uid ? `bse_design_theme_${user.uid}` : 'bse_design_theme'"
     },
@@ -25089,7 +25143,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 149,
+      "line": 163,
       "function": "localStorage.setItem",
       "key": "sessionKey"
     },
@@ -25383,7 +25437,7 @@
     },
     {
       "file": "src/components/ui/motion/ShareActionMenu.tsx",
-      "line": 185,
+      "line": 186,
       "function": "Array.from",
       "key": "menuRef.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') || []"
     },
@@ -25419,223 +25473,205 @@
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 238,
-      "function": "localStorage.getItem",
-      "key": "'theme'"
-    },
-    {
-      "file": "src/context/AuthContext.tsx",
-      "line": 239,
-      "function": "localStorage.getItem",
-      "key": "'bse_design_theme'"
-    },
-    {
-      "file": "src/context/AuthContext.tsx",
-      "line": 320,
+      "line": 302,
       "function": "localStorage.removeItem",
       "key": "STORAGE_SESSION_KEY"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 321,
+      "line": 303,
       "function": "localStorage.removeItem",
       "key": "'bse_nexus_fb_id_token'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 388,
+      "line": 370,
       "function": "localStorage.removeItem",
       "key": "STORAGE_SESSION_KEY"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 399,
+      "line": 381,
       "function": "localStorage.removeItem",
       "key": "STORAGE_SESSION_KEY"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 409,
+      "line": 391,
       "function": "localStorage.getItem",
       "key": "'theme'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 410,
+      "line": 392,
       "function": "localStorage.getItem",
       "key": "'bse_design_theme'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 423,
+      "line": 405,
       "function": "localStorage.setItem",
       "key": "'bse_design_theme'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 424,
-      "function": "localStorage.setItem",
-      "key": "'theme'"
-    },
-    {
-      "file": "src/context/AuthContext.tsx",
-      "line": 427,
+      "line": 408,
       "function": "localStorage.setItem",
       "key": "STORAGE_SESSION_KEY"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 449,
+      "line": 430,
       "function": "localStorage.getItem",
       "key": "`bse_user_handle_${uid}`"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 450,
+      "line": 431,
       "function": "localStorage.getItem",
       "key": "`bse_user_tg_chat_id_${uid}`"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 451,
+      "line": 432,
       "function": "localStorage.getItem",
       "key": "`bse_user_tg_username_${uid}`"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 507,
+      "line": 488,
       "function": "localStorage.setItem",
       "key": "'bse_nexus_fb_id_token'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 509,
+      "line": 490,
       "function": "localStorage.removeItem",
       "key": "'bse_nexus_fb_id_token'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 563,
+      "line": 544,
       "function": "localStorage.setItem",
       "key": "`bse_user_handle_${uid}`"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 625,
+      "line": 606,
       "function": "localStorage.getItem",
       "key": "STORAGE_SESSION_KEY"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 731,
+      "line": 712,
       "function": "sessionStorage.getItem",
       "key": "'bse_guest_active_session'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 751,
+      "line": 732,
       "function": "sessionStorage.getItem",
       "key": "'bse_guest_active_session'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 766,
+      "line": 747,
       "function": "sessionStorage.getItem",
       "key": "'bse_guest_active_session'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 869,
+      "line": 850,
       "function": "sessionStorage.setItem",
       "key": "'bse_guest_active_session'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1102,
+      "line": 1083,
       "function": "localStorage.getItem",
       "key": "'bse_nexus_fb_id_token'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1135,
+      "line": 1116,
       "function": "localStorage.removeItem",
       "key": "STORAGE_SESSION_KEY"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1136,
+      "line": 1117,
       "function": "localStorage.removeItem",
       "key": "'bse_nexus_auth_token'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1137,
+      "line": 1118,
       "function": "localStorage.removeItem",
       "key": "'bse_nexus_fb_id_token'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1138,
+      "line": 1119,
       "function": "localStorage.removeItem",
       "key": "'bse_user_tg_chat_id_global'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1139,
+      "line": 1120,
       "function": "localStorage.removeItem",
       "key": "'bse_user_tg_username_global'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1140,
+      "line": 1121,
       "function": "localStorage.removeItem",
       "key": "'bse_telegram_chat_id'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1141,
+      "line": 1122,
       "function": "localStorage.removeItem",
       "key": "'bse_chat_id'"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1146,
+      "line": 1127,
       "function": "localStorage.removeItem",
       "key": "k"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1283,
+      "line": 1264,
       "function": "localStorage.setItem",
       "key": "`bse_user_handle_${user.uid}`"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1421,
+      "line": 1402,
       "function": "localStorage.setItem",
       "key": "`bse_user_tg_chat_id_${profile.uid}`"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1423,
+      "line": 1404,
       "function": "localStorage.removeItem",
       "key": "`bse_user_tg_chat_id_${profile.uid}`"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1426,
+      "line": 1407,
       "function": "localStorage.setItem",
       "key": "`bse_user_tg_username_${profile.uid}`"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1428,
+      "line": 1409,
       "function": "localStorage.removeItem",
       "key": "`bse_user_tg_username_${profile.uid}`"
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1509,
+      "line": 1490,
       "function": "localStorage.setItem",
       "key": "`bse_trial_used_${trialUid}`"
     },
@@ -26080,6 +26116,26 @@
       "name": "PLAYWRIGHT_CHROMIUM_ARGS"
     },
     {
+      "file": "scripts/verify-glass-interactions.mjs",
+      "line": 57,
+      "name": "PLAYWRIGHT_CHROMIUM_EXECUTABLE"
+    },
+    {
+      "file": "scripts/verify-glass-interactions.mjs",
+      "line": 57,
+      "name": "PLAYWRIGHT_CHROMIUM_EXECUTABLE"
+    },
+    {
+      "file": "scripts/verify-glass-interactions.mjs",
+      "line": 198,
+      "name": "NEXUS_UI_SCREENSHOTS"
+    },
+    {
+      "file": "scripts/verify-glass-interactions.mjs",
+      "line": 199,
+      "name": "NEXUS_UI_SCREENSHOTS"
+    },
+    {
       "file": "scripts/verify-mobile-ui.mjs",
       "line": 30,
       "name": "PLAYWRIGHT_CHROMIUM_EXECUTABLE"
@@ -26088,6 +26144,16 @@
       "file": "scripts/verify-mobile-ui.mjs",
       "line": 30,
       "name": "PLAYWRIGHT_CHROMIUM_EXECUTABLE"
+    },
+    {
+      "file": "scripts/verify-mobile-ui.mjs",
+      "line": 152,
+      "name": "NEXUS_QA_SCREENSHOT"
+    },
+    {
+      "file": "scripts/verify-mobile-ui.mjs",
+      "line": 154,
+      "name": "NEXUS_QA_SCREENSHOT"
     },
     {
       "file": "scripts/verify-oauth-routing.mjs",
@@ -28331,12 +28397,12 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 832,
+      "line": 833,
       "name": "DEV"
     },
     {
       "file": "src/App.tsx",
-      "line": 839,
+      "line": 840,
       "name": "DEV"
     },
     {
@@ -28400,7 +28466,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 671,
+      "line": 672,
       "target": "window",
       "kind": "dispatch",
       "name": "bse-share-target",
@@ -28408,23 +28474,23 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 680,
-      "target": "window",
-      "kind": "listen",
-      "name": "popstate",
-      "expression": "window.addEventListener('popstate', handlePopState)"
-    },
-    {
-      "file": "src/App.tsx",
       "line": 681,
       "target": "window",
+      "kind": "listen",
+      "name": "popstate",
+      "expression": "window.addEventListener('popstate', handlePopState)"
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 682,
+      "target": "window",
       "kind": "remove",
       "name": "popstate",
       "expression": "window.removeEventListener('popstate', handlePopState)"
     },
     {
       "file": "src/App.tsx",
-      "line": 807,
+      "line": 808,
       "target": "window",
       "kind": "listen",
       "name": "popstate",
@@ -28432,7 +28498,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 809,
+      "line": 810,
       "target": "window",
       "kind": "remove",
       "name": "popstate",
@@ -28440,7 +28506,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 926,
+      "line": 919,
       "target": "window",
       "kind": "listen",
       "name": "auth-expired",
@@ -28448,7 +28514,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 927,
+      "line": 920,
       "target": "window",
       "kind": "remove",
       "name": "auth-expired",
@@ -28832,7 +28898,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 116,
+      "line": 130,
       "target": "window",
       "kind": "listen",
       "name": "open-referral-modal",
@@ -28840,7 +28906,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 117,
+      "line": 131,
       "target": "window",
       "kind": "remove",
       "name": "open-referral-modal",
@@ -28848,7 +28914,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 195,
+      "line": 209,
       "target": "window",
       "kind": "listen",
       "name": "network-status",
@@ -28856,7 +28922,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 198,
+      "line": 212,
       "target": "window",
       "kind": "listen",
       "name": "online",
@@ -28864,7 +28930,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 199,
+      "line": 213,
       "target": "window",
       "kind": "listen",
       "name": "offline",
@@ -28872,7 +28938,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 201,
+      "line": 215,
       "target": "window",
       "kind": "remove",
       "name": "network-status",
@@ -28880,7 +28946,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 202,
+      "line": 216,
       "target": "window",
       "kind": "remove",
       "name": "online",
@@ -28888,7 +28954,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 203,
+      "line": 217,
       "target": "window",
       "kind": "remove",
       "name": "offline",
@@ -28896,7 +28962,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 237,
+      "line": 251,
       "target": "window",
       "kind": "dispatch",
       "name": "bse_nav_tab_refresh",
@@ -29048,7 +29114,7 @@
     },
     {
       "file": "src/components/SettingsTab.tsx",
-      "line": 1906,
+      "line": 1907,
       "target": "window",
       "kind": "dispatch",
       "name": "open-referral-modal",
@@ -29760,7 +29826,7 @@
     },
     {
       "file": "src/components/ui/motion/ShareActionMenu.tsx",
-      "line": 146,
+      "line": 147,
       "target": "window",
       "kind": "listen",
       "name": "resize",
@@ -29768,7 +29834,7 @@
     },
     {
       "file": "src/components/ui/motion/ShareActionMenu.tsx",
-      "line": 147,
+      "line": 148,
       "target": "window",
       "kind": "remove",
       "name": "resize",
@@ -29776,7 +29842,7 @@
     },
     {
       "file": "src/components/ui/motion/ShareActionMenu.tsx",
-      "line": 177,
+      "line": 178,
       "target": "window",
       "kind": "listen",
       "name": "scroll",
@@ -29784,7 +29850,7 @@
     },
     {
       "file": "src/components/ui/motion/ShareActionMenu.tsx",
-      "line": 178,
+      "line": 179,
       "target": "window",
       "kind": "listen",
       "name": "resize",
@@ -29792,7 +29858,7 @@
     },
     {
       "file": "src/components/ui/motion/ShareActionMenu.tsx",
-      "line": 193,
+      "line": 194,
       "target": "window",
       "kind": "listen",
       "name": "keydown",
@@ -29800,7 +29866,7 @@
     },
     {
       "file": "src/components/ui/motion/ShareActionMenu.tsx",
-      "line": 196,
+      "line": 197,
       "target": "window",
       "kind": "remove",
       "name": "scroll",
@@ -29808,7 +29874,7 @@
     },
     {
       "file": "src/components/ui/motion/ShareActionMenu.tsx",
-      "line": 197,
+      "line": 198,
       "target": "window",
       "kind": "remove",
       "name": "resize",
@@ -29816,7 +29882,7 @@
     },
     {
       "file": "src/components/ui/motion/ShareActionMenu.tsx",
-      "line": 198,
+      "line": 199,
       "target": "window",
       "kind": "remove",
       "name": "keydown",
@@ -29832,7 +29898,7 @@
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 778,
+      "line": 759,
       "target": "window",
       "kind": "listen",
       "name": "auth-expired",
@@ -29840,7 +29906,7 @@
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 779,
+      "line": 760,
       "target": "window",
       "kind": "listen",
       "name": "focus",
@@ -29848,7 +29914,7 @@
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 780,
+      "line": 761,
       "target": "document",
       "kind": "listen",
       "name": "visibilitychange",
@@ -29856,7 +29922,7 @@
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 784,
+      "line": 765,
       "target": "window",
       "kind": "remove",
       "name": "auth-expired",
@@ -29864,7 +29930,7 @@
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 785,
+      "line": 766,
       "target": "window",
       "kind": "remove",
       "name": "focus",
@@ -29872,7 +29938,7 @@
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 786,
+      "line": 767,
       "target": "document",
       "kind": "remove",
       "name": "visibilitychange",
@@ -29880,7 +29946,7 @@
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1546,
+      "line": 1527,
       "target": "window",
       "kind": "dispatch",
       "name": "notes-changed",
@@ -29888,7 +29954,7 @@
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1549,
+      "line": 1530,
       "target": "window",
       "kind": "listen",
       "name": "focus",
@@ -29896,7 +29962,7 @@
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1549,
+      "line": 1530,
       "target": "document",
       "kind": "listen",
       "name": "visibilitychange",
@@ -29904,7 +29970,7 @@
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1550,
+      "line": 1531,
       "target": "window",
       "kind": "remove",
       "name": "focus",
@@ -29912,7 +29978,7 @@
     },
     {
       "file": "src/context/AuthContext.tsx",
-      "line": 1550,
+      "line": 1531,
       "target": "document",
       "kind": "remove",
       "name": "visibilitychange",
@@ -30072,7 +30138,7 @@
     },
     {
       "file": "src/hooks/useCompanyFilingCounts.ts",
-      "line": 39,
+      "line": 57,
       "target": "window",
       "kind": "listen",
       "name": "company-filings-changed",
@@ -30080,7 +30146,7 @@
     },
     {
       "file": "src/hooks/useCompanyFilingCounts.ts",
-      "line": 40,
+      "line": 58,
       "target": "window",
       "kind": "listen",
       "name": "online",
@@ -30088,7 +30154,7 @@
     },
     {
       "file": "src/hooks/useCompanyFilingCounts.ts",
-      "line": 41,
+      "line": 59,
       "target": "window",
       "kind": "remove",
       "name": "company-filings-changed",
@@ -30096,7 +30162,7 @@
     },
     {
       "file": "src/hooks/useCompanyFilingCounts.ts",
-      "line": 41,
+      "line": 59,
       "target": "window",
       "kind": "remove",
       "name": "online",

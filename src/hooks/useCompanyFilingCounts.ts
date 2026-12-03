@@ -1,14 +1,36 @@
 import { useEffect, useState } from 'react';
 import { customFetch } from '../api';
+type FilingCount = { last30Days?: number; available: boolean; stale?: boolean };
+const NO_COUNTS: Record<string, FilingCount> = {};
+
 export function useCompanyFilingCounts(keys: string[], owner: string, active: boolean) {
   const key = [...new Set(keys.filter(k => /^\d{6}$/.test(k) || k === 'BSE'))].sort().join(',');
-  const [counts, setCounts] = useState<Record<string, { last30Days?: number; available: boolean }>>({});
+  const [snapshot, setSnapshot] = useState<{ owner: string; counts: Record<string, FilingCount> }>({ owner, counts: {} });
+  const counts = snapshot.owner === owner ? snapshot.counts : NO_COUNTS;
   const [retry, setRetry] = useState(0);
   useEffect(() => {
-    if (!active) return;
+    setSnapshot(previous => previous.owner === owner ? previous : { owner, counts: {} });
+  }, [owner]);
+
+  useEffect(() => {
+    if (!active || !key) return;
     let alive = true;
     let activeRequest: AbortController | undefined;
     let refreshing = false;
+    const updateChunk = (chunk: string[], items?: Record<string, FilingCount>) => {
+      if (!alive) return;
+      setSnapshot(previous => {
+        const saved = previous.owner === owner ? previous.counts : NO_COUNTS;
+        return { owner, counts: { ...saved, ...Object.fromEntries(chunk.map(code => {
+          const item = items?.[code];
+          if (item?.available === true && typeof item.last30Days === 'number' && Number.isSafeInteger(item.last30Days) && item.last30Days >= 0) {
+            return [code, { available: true, last30Days: item.last30Days }];
+          }
+          const last = saved[code];
+          return [code, last?.available ? { ...last, stale: true } : { available: false }];
+        })) } };
+      });
+    };
     const refresh = async () => {
       if (refreshing) return;
       refreshing = true;
@@ -21,17 +43,13 @@ export function useCompanyFilingCounts(keys: string[], owner: string, active: bo
           const response = await customFetch(`/api/company-filing-counts?stocks=${encodeURIComponent(chunk.join(','))}`, { signal: controller.signal });
           const data = await response.json();
           if (controller.signal.aborted || !response.ok || data.success !== true || !data.items) throw new Error('Counts unavailable');
-          if (alive) setCounts(previous => ({ ...previous, ...Object.fromEntries(chunk.map(code => {
-            const item = data.items[code];
-            return [code, item?.available === true && Number.isInteger(item.last30Days) && item.last30Days >= 0 ? item : { available: false }];
-          })) }));
+          updateChunk(chunk, data.items);
         } catch {
-          if (alive) setCounts(previous => ({ ...previous, ...Object.fromEntries(chunk.map(code => [code, { available: false }])) }));
+          updateChunk(chunk);
         } finally { clearTimeout(timeout); }
       }
       refreshing = false;
     };
-    setCounts({});
     void refresh();
     const changed = () => { void refresh(); };
     const visible = () => { if (!document.hidden) void refresh(); };

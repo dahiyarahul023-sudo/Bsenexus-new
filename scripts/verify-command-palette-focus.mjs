@@ -25,7 +25,7 @@ try {
   const origin='http://127.0.0.1:'+server.httpServer.address().port;
   browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})});
   for(const width of [320,360,390,430,768,1440]) for(const [label,dark,soft] of [
-    ['classic light',false,false],['classic dark',true,false],['soft glass',false,true],
+    ['classic light',false,false],['classic dark',true,false],['soft glass light',false,true],['soft glass dark',true,true],
   ]){
     const page=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
