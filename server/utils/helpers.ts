@@ -1,3 +1,4 @@
+import { isShareholdingDisclosure } from '../../src/shared/filingPresentation.js';
 import { hasExactScripCode } from '../../src/shared/scripMatching.js';
 /**
  * SECURITY (XSS-1): serialise JSON for a <script type="application/ld+json"> block.
@@ -263,6 +264,9 @@ export function determinePriority(subject: string, details: string): { level: st
   // declaration from a notice that only says the board will consider results.
   const explicitFutureNotice = /PRIOR INTIMATION|NOTICE OF BOARD MEETING|BOARD MEETING INTIMATION|INTIMATION OF BOARD MEETING|TO CONSIDER(?: AND APPROVE)? (?:THE )?(?:UNAUDITED |AUDITED )?FINANCIAL/.test(text);
   const completedOutcome = /OUTCOME OF (?:THE )?BOARD|BOARD MEETING OUTCOME|CONSIDERED AND APPROVED|APPROVED THE FINANCIAL/.test(text);
+  if (!isExplicitResultsOutcome && isShareholdingDisclosure(text)) {
+    return { level: 'MEDIUM', icon: '🟡', category: 'SHAREHOLDING_DISCLOSURE' };
+  }
   if (isConsiderOrPriorNotice || (explicitFutureNotice && !completedOutcome)) {
     // Shareholder meetings (AGM/EGM) are NOT board meetings — tag as governance
     if (text.includes('SHAREHOLDER') || text.includes('GENERAL MEETING') || text.includes('ANNUAL GENERAL') || text.includes('EXTRAORDINARY GENERAL') || /\bAGM\b/.test(text) || /\bEGM\b/.test(text)) {

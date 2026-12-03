@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceDigest": "2b36ab80ad9503c0afeb512a6b98f272db4a50007502895416ac4acc35cd3108",
+  "sourceDigest": "aeade73132a589abeeafc3561a5da8d3481dc4d3e05a9e1bc309c91c0f4ed7aa",
   "limitations": [
     "Static call sites and reviewed domain membership, not a complete runtime graph.",
     "Mount middleware, computed references, SQL effects, external systems and production state require manual verification.",
@@ -140,7 +140,7 @@
     },
     {
       "path": "scripts/check-dev-runtime.mjs",
-      "sha256": "912b86c3867aca7eb7fff3acb3977508518fba5f0ad3757c07b0f5e8c053affe",
+      "sha256": "141d6cd6269e604e8043a2d22eae6c49210aa8a48ff2a47c21d919b1693db19f",
       "importedBy": []
     },
     {
@@ -243,7 +243,7 @@
     },
     {
       "path": "scripts/verify-mobile-ui.mjs",
-      "sha256": "548ece92428d732fbd622adab5551050b7202274037c0227a5b615518a3f3c93",
+      "sha256": "7813afb26c442e64360026d0f936ecd7448a9f48e4f9b661fd0293e3955b5a75",
       "importedBy": []
     },
     {
@@ -263,7 +263,7 @@
     },
     {
       "path": "scripts/verify-radar-research.mjs",
-      "sha256": "6be34ec930062cc11c4443c0a692249052905cfaad777d477dc68c1433ec29c2",
+      "sha256": "7b5b27afe723534cd3100c79412293a62d30da5e41bf49fec7a3a31e789349a5",
       "importedBy": []
     },
     {
@@ -413,7 +413,7 @@
     },
     {
       "path": "server/api/adr.ts",
-      "sha256": "37e3276aea88691ba7dfdd7a1bb505ebea65bd4da082ac867bcf842d0babc039",
+      "sha256": "861f7bb2eaaaf94a5cf1c369785b0d5d156efc09c222fa71500d5c74fcc93ad2",
       "importedBy": [
         "server/api/routes.ts",
         "server/tests/adrInbox.test.ts"
@@ -1120,7 +1120,7 @@
     },
     {
       "path": "server/services/adrService.ts",
-      "sha256": "8cd241996ed6be6218c73e5c9cc4dc06e49af602cdbb906e837687560b780ce8",
+      "sha256": "b038e2dfef9e285e987574b48f1447b2b1ab65eb3577fed445a4fcec7840fce6",
       "importedBy": [
         "server/api/routes.ts",
         "server/services/adrRuntime.ts",
@@ -1432,7 +1432,7 @@
     },
     {
       "path": "server/services/publicCalendar.ts",
-      "sha256": "92e1dac62a84b2911cda61aa3eb2703888e147fd930736a05a908cb3244c412f",
+      "sha256": "2a2e513d20023554eea89edbb7e0468c7770d87f302e611b73394bf0b3cbae21",
       "importedBy": [
         "scripts/verify-public-calendar.mjs",
         "server.ts",
@@ -1680,12 +1680,12 @@
     },
     {
       "path": "server/tests/adr.test.ts",
-      "sha256": "f9995330d5f3922a84a32e8113fd5e517c5a350f6554c37c849d447c9cc54552",
+      "sha256": "e0ae08fa44b0d14a4ce78a290014c140391534f3c3f8a801a0e788d783669060",
       "importedBy": []
     },
     {
       "path": "server/tests/adrInbox.test.ts",
-      "sha256": "6a6ca741ec60ea75b260083abceaa3a3b9910b60d7caf5be7e1078eb4c0a9807",
+      "sha256": "9681a5df1d6cb835e0e2dd4ff3dd8ecd44c28823c45f0fcb496049d9779c61a8",
       "importedBy": []
     },
     {
@@ -2080,7 +2080,7 @@
     },
     {
       "path": "server/tests/impactRadarRender.test.ts",
-      "sha256": "767d365b8ab8e46808fc783c18bba131ce53d1e41568d43d9a807e69d86ff262",
+      "sha256": "0fc2f2f03b36368c9be3570f050a4668ae001589743bc9f320c5a33e146df504",
       "importedBy": []
     },
     {
@@ -2245,7 +2245,7 @@
     },
     {
       "path": "server/tests/publicCalendarCoverage.test.ts",
-      "sha256": "db2ae4e0389e57a3c0146dd1a29b3e6fbffeef10305c24951c4bef83906087ae",
+      "sha256": "49824a7785a128f0781da487bd8e743f65a8225cb91a18f291acc6d3c8674138",
       "importedBy": []
     },
     {
@@ -2420,7 +2420,7 @@
     },
     {
       "path": "server/tests/resultTelegramClassification.test.ts",
-      "sha256": "c5048dd76f6447dd5d3a8bbc60d32cb77ee195ebc794d6f87f1883dae5b76713",
+      "sha256": "660084c5b98551a38ba56b9a11b4db0f696992ec0b78feaf813cab324cb1c391",
       "importedBy": []
     },
     {
@@ -2622,7 +2622,7 @@
     },
     {
       "path": "server/utils/helpers.ts",
-      "sha256": "a26275bc6e88371b7d7b4a0120231b9d912c62171f96c675f25521072884b8e2",
+      "sha256": "31e775eb2d9c90709d74ca7bf8a9679699c130922d5c524cf8590c3de1a5173a",
       "importedBy": [
         "server.ts",
         "server/ai/market.ts",
@@ -2837,7 +2837,7 @@
     },
     {
       "path": "src/App.tsx",
-      "sha256": "8b27a1137df026009f08aaec89f83519011a4135b84a4a92c9bcd18961917652",
+      "sha256": "615271007cc22738f6ab214914738d8c8c538e7c60630999627db1f155f73a92",
       "importedBy": [
         "src/main.tsx"
       ]
@@ -2885,6 +2885,7 @@
         "src/components/ui/MarketHolidaysModal.tsx",
         "src/components/ui/SupportFloat.tsx",
         "src/context/AuthContext.tsx",
+        "src/hooks/useAccountWatchlists.ts",
         "src/hooks/useCompanyFilingCounts.ts",
         "src/hooks/useMarketIndices.ts",
         "src/hooks/useUnreadNotificationCount.ts",
@@ -2959,7 +2960,7 @@
     },
     {
       "path": "src/components/Announcements.tsx",
-      "sha256": "c152305311a26815494aa1dd0c707312c6b099313b3693259784dbeed7a29bda",
+      "sha256": "4998037e348ec0d702b796ee60b973be8551c85e428e26fe753192090dda3fe4",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -3041,7 +3042,7 @@
     },
     {
       "path": "src/components/HomeForYou.tsx",
-      "sha256": "7a7cfd13482708bd36acf25cc90cd2dc3d36c4ee24ba8e44bc03061ba7a8b470",
+      "sha256": "38f19dd513cc46c173a71ec65a0325444b8118d3dd136d787cb56e908d1fd278",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -3056,7 +3057,7 @@
     },
     {
       "path": "src/components/ImpactRadar.tsx",
-      "sha256": "860307aa543f63406c74bb3d295d084bd4acf53346587b681be0eae90c970161",
+      "sha256": "c33613449e024fdf253098afe06ff1dba251b5fe63678cbe26665c63be49ffac",
       "importedBy": [
         "src/App.tsx",
         "src/components/HomeForYou.tsx"
@@ -3064,7 +3065,7 @@
     },
     {
       "path": "src/components/LandingPage.tsx",
-      "sha256": "9e3921fd45840c5180976e73fdafa0625680752a1cd6cddc62187fe737aee306",
+      "sha256": "181324c6c6840c3ac7857350ecaa94de525af66124adbe035a18102f2ebaf495",
       "importedBy": [
         "src/App.tsx"
       ]
@@ -3112,7 +3113,7 @@
     },
     {
       "path": "src/components/NotificationInbox.tsx",
-      "sha256": "c64c7dde8e43b9219f43bd8ee06a428806c2e4868da31e690dbb208772d62f42",
+      "sha256": "7c10b1f1480a3b76c4d06c35f38e45d400f624c465c5b5f29fc35513530e1a50",
       "importedBy": [
         "src/components/Layout.tsx"
       ]
@@ -3207,7 +3208,7 @@
     },
     {
       "path": "src/components/ResultsCalendar.tsx",
-      "sha256": "c80a828631c437cd68bbb9647868644c111b215ff64912aefd77bc32d302fe77",
+      "sha256": "6e94d73d6d5718416bc71e3723ea85dab1f674d9e587dc4cb94104b8c4718880",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -3270,7 +3271,8 @@
       "sha256": "cd73224f24c4aa59d43d6f6b3c43abb4833aec08b168c83668cfe7a1cafe32c1",
       "importedBy": [
         "src/components/HomeForYou.tsx",
-        "src/components/Layout.tsx"
+        "src/components/Layout.tsx",
+        "src/components/adr/OvernightAdr.tsx"
       ]
     },
     {
@@ -3296,7 +3298,7 @@
     },
     {
       "path": "src/components/WatchlistManager.tsx",
-      "sha256": "10adf5110aed002a7aabf6d2a7f71e315a65f752478954ba19c359c888f4ea70",
+      "sha256": "59f03d1fd664c3ea2813bef5aef2fea43e7aaf06009e722910c50f8af00d394b",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -3311,7 +3313,7 @@
     },
     {
       "path": "src/components/adr/OvernightAdr.tsx",
-      "sha256": "bf98a8a9f7d9083c286011c544c947f563929d7edefdced017e0595e27c3436e",
+      "sha256": "4a53d393f65137541544a2c30050d55183928c91ba9158368489507204e4cf7b",
       "importedBy": [
         "server/tests/adr.test.ts",
         "src/App.tsx",
@@ -3321,7 +3323,7 @@
     },
     {
       "path": "src/components/filing/FilingPage.tsx",
-      "sha256": "a2f54224f0c4b2e3a5daafee074d16cd27c732b0c530686d53794fcd5c48c585",
+      "sha256": "c5349c65cbd34f5e43f67a8c6922651cca633f0d95212697db0c56722ac60ef6",
       "importedBy": [
         "src/App.tsx"
       ]
@@ -3370,7 +3372,7 @@
     },
     {
       "path": "src/components/landing/CoreCapabilitiesBento.tsx",
-      "sha256": "a1b2b8aef198113d339ba9c1dc0e970c28922c2191450e1d66c809fcaceba3f2",
+      "sha256": "250839e10feb1810416f2e10b6bdb7c7729da74363269367bfd8440cc5d6123a",
       "importedBy": [
         "src/components/LandingPage.tsx"
       ]
@@ -3424,7 +3426,7 @@
     },
     {
       "path": "src/components/landing/UpcomingCatalystsGrid.tsx",
-      "sha256": "b525d10231016f9b49dbf2d0c7c20cbe5fa4821e52fddfe9b7cf4c5b1484f26c",
+      "sha256": "3f7fb0eb1341b6af17f6559a00975402bc1725dee82e8a0e7c0c4b6bae4ff53d",
       "importedBy": [
         "src/components/landing/LandingExamples.tsx"
       ]
@@ -3709,7 +3711,6 @@
         "src/components/StorageManager.tsx",
         "src/components/TelegramLinkControl.tsx",
         "src/components/WatchlistManager.tsx",
-        "src/components/adr/OvernightAdr.tsx",
         "src/components/ui/MarketHolidaysModal.tsx"
       ]
     },
@@ -3770,10 +3771,8 @@
       "path": "src/components/ui/CalendarDateBadge3D.tsx",
       "sha256": "032c67bd1afd38b5d377c4f7db4463ca5e2ad407b00a64fa7c0822b1a023a2b5",
       "importedBy": [
-        "src/components/LandingPage.tsx",
         "src/components/Layout.tsx",
         "src/components/landing/CalendarTelegramMorph.tsx",
-        "src/components/landing/CoreCapabilitiesBento.tsx",
         "src/components/landing/FeatureIcons.tsx",
         "src/components/landing/UpcomingCatalystsGrid.tsx",
         "src/components/ui/RichVisual.tsx"
@@ -3781,7 +3780,7 @@
     },
     {
       "path": "src/components/ui/CommandPalette.tsx",
-      "sha256": "5bad4b4318ecc509b14495dcae95705efb0727bc9abed3b524deb9531840c17c",
+      "sha256": "7cbe25d952cf1c73d176b78dbea862671eb9c9b20eb1743b79d8c351dccef0a8",
       "importedBy": [
         "src/components/Layout.tsx"
       ]
@@ -4262,6 +4261,14 @@
       ]
     },
     {
+      "path": "src/hooks/useAccountWatchlists.ts",
+      "sha256": "687fee406f04e7b8d8f9b881787b0edd2b04fd2ef97dcf303891d1ce45e3720b",
+      "importedBy": [
+        "src/App.tsx",
+        "src/components/HomeForYou.tsx"
+      ]
+    },
+    {
       "path": "src/hooks/useBodyScrollLock.ts",
       "sha256": "d9735c0200a7fa4b3fd25bc7c2c6dedb6e6f19f12349babbfd1c4ce7f8da4911",
       "importedBy": [
@@ -4295,8 +4302,11 @@
       "path": "src/hooks/useCalendarDialog.ts",
       "sha256": "5b05720c509a6e9a1b75e16269ccaa17cecd0147eb653b42c556680936e55810",
       "importedBy": [
+        "src/components/Announcements.tsx",
         "src/components/HomeForYou.tsx",
-        "src/components/ResultsCalendar.tsx"
+        "src/components/NotificationInbox.tsx",
+        "src/components/ResultsCalendar.tsx",
+        "src/components/ui/CommandPalette.tsx"
       ]
     },
     {
@@ -4403,13 +4413,13 @@
       "sha256": "3df9b4e022d529bcd7657725f92d05e8b5f6c0070f0b6b3c1d828017cf65537c",
       "importedBy": [
         "src/components/Announcements.tsx",
-        "src/components/HomeForYou.tsx",
         "src/components/HomeMarketNews.tsx",
         "src/components/ImpactRadar.tsx",
         "src/components/Layout.tsx",
         "src/components/NewsPortal.tsx",
         "src/components/NotificationInbox.tsx",
         "src/components/ResultsCalendar.tsx",
+        "src/hooks/useAccountWatchlists.ts",
         "src/hooks/useMarketIndices.ts",
         "src/hooks/useUnreadNotificationCount.ts"
       ]
@@ -4458,7 +4468,7 @@
     },
     {
       "path": "src/services/adrClient.ts",
-      "sha256": "e717c893ae5dbc10cb15b7839d7339071c0ced4b9d92fa3028053b36735d5eda",
+      "sha256": "ed396b49f7e9e925e11164e2db26a8f408262320618d05fdc2c0eb9a77798f5f",
       "importedBy": [
         "server/tests/adr.test.ts",
         "src/components/adr/OvernightAdr.tsx"
@@ -4551,11 +4561,14 @@
     },
     {
       "path": "src/shared/filingPresentation.ts",
-      "sha256": "fd9639102a9ac36fd80e183b2d02ed6bcbcfc5403e17b12fb11e587f80352095",
+      "sha256": "3dd6251cfc7cbe254b1d51e750ddc6fb3f485b49bb2e810fed7c60fba6b4512c",
       "importedBy": [
         "server.ts",
+        "server/tests/resultTelegramClassification.test.ts",
         "server/tests/sevenFixes.test.ts",
-        "src/components/filing/FilingPage.tsx"
+        "server/utils/helpers.ts",
+        "src/components/filing/FilingPage.tsx",
+        "src/utils/cleanBseSubject.ts"
       ]
     },
     {
@@ -4787,6 +4800,7 @@
         "src/components/HomeForYou.tsx",
         "src/components/UserProfileModal.tsx",
         "src/components/WatchlistEditor.tsx",
+        "src/hooks/useAccountWatchlists.ts",
         "src/utils/forYou.ts",
         "src/utils/watchlistPreview.ts"
       ]
@@ -4851,14 +4865,14 @@
     },
     {
       "path": "src/styles/notification-controls.css",
-      "sha256": "a2e6d23e50c209d8f8a2a1d3ebb7bcc2b9d00b5021342fa545b5d629b127c02d",
+      "sha256": "0a265f763d9c969efa869e4f3720b519e0fa39e83d6319d34a4a9722abb141fc",
       "importedBy": [
         "src/components/ui/Switch.tsx"
       ]
     },
     {
       "path": "src/styles/overnight-adr.css",
-      "sha256": "65787f94cb10a390c7408f127e1b2dee556c49f2685a51741c3e2cb5efb97a01",
+      "sha256": "f0b2657ed2cf0cee4923ff623b04eca4c4a28c5c4b1cae44e32b321cf8d19786",
       "importedBy": [
         "src/components/CompanyIntelligenceModal.tsx",
         "src/components/HomeForYou.tsx"
@@ -5011,9 +5025,10 @@
     },
     {
       "path": "src/utils/cleanBseSubject.ts",
-      "sha256": "bbaf1334fd10e57a3ccbac30636f1545bc1f652d86f3581f98cbeafdf537e13e",
+      "sha256": "0942d4051e1c557060255b91d9cf30b40dd5bea904ba10a7b735b4295bb9f9a3",
       "importedBy": [
         "server/tests/resultFreshness.test.ts",
+        "server/tests/resultTelegramClassification.test.ts",
         "server/tests/subjectCleaner.test.ts",
         "src/components/Announcements.tsx",
         "src/components/CompanyIntelligenceModal.tsx",
@@ -5093,7 +5108,8 @@
       "sha256": "5a640110639c1411efc048524260e2c08b85482ca76ee1f075e52b979d8fa972",
       "importedBy": [
         "server/tests/homeIsolation.test.ts",
-        "src/components/HomeForYou.tsx"
+        "src/components/HomeForYou.tsx",
+        "src/hooks/useAccountWatchlists.ts"
       ]
     },
     {
@@ -5299,11 +5315,12 @@
     },
     {
       "path": "src/utils/shareUrls.ts",
-      "sha256": "994cf51a9e7557b066a7159f401863d4389205d05450cf624572d4e708fa7ee2",
+      "sha256": "ce8c2a348f1f123b018ad7967637068b4b6cb4c3d40eff7bbd43cff6cc565c38",
       "importedBy": [
         "server/tests/auditData.test.ts",
         "src/App.tsx",
         "src/components/Announcements.tsx",
+        "src/components/LandingPage.tsx",
         "src/components/ResultsCalendar.tsx",
         "src/components/filing/FilingPage.tsx",
         "src/components/notes/SavedNotesScreen.tsx",
@@ -5353,6 +5370,7 @@
         "src/components/Announcements.tsx",
         "src/components/CompanyIntelligenceModal.tsx",
         "src/components/HomeForYou.tsx",
+        "src/components/LandingPage.tsx",
         "src/components/NotificationInbox.tsx",
         "src/components/ResultsCalendar.tsx",
         "src/components/WatchlistManager.tsx",
@@ -5383,7 +5401,7 @@
     },
     {
       "path": "src/version.ts",
-      "sha256": "763b2a14e377bf8b84667a66f69f19179839f1da83655a9ae696d3b2cdba8fae",
+      "sha256": "43e6e7155e4cd2a43b6534ccbdc1ae29725bc410e8a6d041582d382782144d03",
       "importedBy": [
         "src/components/Layout.tsx",
         "src/components/SettingsTab.tsx",
@@ -11130,9 +11148,21 @@
     },
     {
       "source": "server/tests/resultTelegramClassification.test.ts",
+      "target": "src/shared/filingPresentation.ts",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "source": "server/tests/resultTelegramClassification.test.ts",
+      "target": "src/utils/cleanBseSubject.ts",
+      "kind": "import",
+      "line": 2
+    },
+    {
+      "source": "server/tests/resultTelegramClassification.test.ts",
       "target": "server/utils/helpers.ts",
       "kind": "import",
-      "line": 3
+      "line": 5
     },
     {
       "source": "server/tests/routeHeading.test.ts",
@@ -11412,15 +11442,21 @@
     },
     {
       "source": "server/utils/helpers.ts",
-      "target": "src/shared/scripMatching.ts",
+      "target": "src/shared/filingPresentation.ts",
       "kind": "import",
       "line": 1
     },
     {
       "source": "server/utils/helpers.ts",
+      "target": "src/shared/scripMatching.ts",
+      "kind": "import",
+      "line": 2
+    },
+    {
+      "source": "server/utils/helpers.ts",
       "target": "server/utils/stockResolver.ts",
       "kind": "import",
-      "line": 21
+      "line": 22
     },
     {
       "source": "server/utils/newsPublicationTime.ts",
@@ -11448,291 +11484,297 @@
     },
     {
       "source": "src/App.tsx",
-      "target": "src/utils/referralInput.ts",
+      "target": "src/hooks/useAccountWatchlists.ts",
       "kind": "import",
       "line": 1
     },
     {
       "source": "src/App.tsx",
-      "target": "src/utils/safeStorage.ts",
+      "target": "src/utils/referralInput.ts",
       "kind": "import",
       "line": 2
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/ui/PageSkeleton.tsx",
+      "target": "src/utils/safeStorage.ts",
       "kind": "import",
-      "line": 4
+      "line": 3
     },
     {
       "source": "src/App.tsx",
-      "target": "src/hooks/useScreenTransition.ts",
+      "target": "src/components/ui/PageSkeleton.tsx",
       "kind": "import",
       "line": 5
     },
     {
       "source": "src/App.tsx",
-      "target": "src/context/AuthContext.tsx",
+      "target": "src/hooks/useScreenTransition.ts",
       "kind": "import",
       "line": 6
     },
     {
       "source": "src/App.tsx",
-      "target": "src/context/IntelModalContext.tsx",
+      "target": "src/context/AuthContext.tsx",
       "kind": "import",
       "line": 7
     },
     {
       "source": "src/App.tsx",
-      "target": "src/hooks/useFeedDensity.ts",
+      "target": "src/context/IntelModalContext.tsx",
       "kind": "import",
       "line": 8
     },
     {
       "source": "src/App.tsx",
-      "target": "src/context/NoteEditorContext.tsx",
+      "target": "src/hooks/useFeedDensity.ts",
       "kind": "import",
       "line": 9
     },
     {
       "source": "src/App.tsx",
-      "target": "src/context/ToastContext.tsx",
+      "target": "src/context/NoteEditorContext.tsx",
       "kind": "import",
       "line": 10
     },
     {
       "source": "src/App.tsx",
-      "target": "src/api.ts",
+      "target": "src/context/ToastContext.tsx",
       "kind": "import",
       "line": 11
     },
     {
       "source": "src/App.tsx",
-      "target": "src/utils/cashfree.ts",
+      "target": "src/api.ts",
       "kind": "import",
       "line": 12
     },
     {
       "source": "src/App.tsx",
-      "target": "src/hooks/usePaymentDialog.ts",
+      "target": "src/utils/cashfree.ts",
       "kind": "import",
       "line": 13
     },
     {
       "source": "src/App.tsx",
-      "target": "src/types.ts",
+      "target": "src/hooks/usePaymentDialog.ts",
       "kind": "import",
       "line": 14
     },
     {
       "source": "src/App.tsx",
+      "target": "src/types.ts",
+      "kind": "import",
+      "line": 15
+    },
+    {
+      "source": "src/App.tsx",
       "target": "src/components/LandingPage.tsx",
       "kind": "dynamic",
-      "line": 16
+      "line": 17
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/Announcements.tsx",
       "kind": "dynamic",
-      "line": 66
+      "line": 67
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/HomeForYou.tsx",
       "kind": "dynamic",
-      "line": 67
+      "line": 68
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/WatchlistManager.tsx",
       "kind": "dynamic",
-      "line": 70
+      "line": 71
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/ResultsCalendar.tsx",
       "kind": "dynamic",
-      "line": 71
+      "line": 72
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/NewsPortal.tsx",
       "kind": "dynamic",
-      "line": 72
+      "line": 73
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/StorageManager.tsx",
       "kind": "dynamic",
-      "line": 73
+      "line": 74
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/AdminDiagnostics.tsx",
       "kind": "dynamic",
-      "line": 74
+      "line": 75
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/LogsTab.tsx",
       "kind": "dynamic",
-      "line": 75
+      "line": 76
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/SettingsTab.tsx",
       "kind": "dynamic",
-      "line": 76
+      "line": 77
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/seo/SeoStudio.tsx",
       "kind": "dynamic",
-      "line": 77
+      "line": 78
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/ImpactRadar.tsx",
       "kind": "dynamic",
-      "line": 78
+      "line": 79
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/adr/OvernightAdr.tsx",
       "kind": "dynamic",
-      "line": 79
+      "line": 80
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/Layout.tsx",
-      "kind": "dynamic",
-      "line": 142
-    },
-    {
-      "source": "src/App.tsx",
-      "target": "src/components/AuthModal.tsx",
       "kind": "dynamic",
       "line": 143
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/ProUpgradeModal.tsx",
+      "target": "src/components/AuthModal.tsx",
       "kind": "dynamic",
       "line": 144
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/AdminPinModal.tsx",
+      "target": "src/components/ProUpgradeModal.tsx",
       "kind": "dynamic",
       "line": 145
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/ProCheckoutView.tsx",
+      "target": "src/components/AdminPinModal.tsx",
       "kind": "dynamic",
       "line": 146
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/ProReceiptView.tsx",
+      "target": "src/components/ProCheckoutView.tsx",
       "kind": "dynamic",
       "line": 147
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/filing/FilingPage.tsx",
+      "target": "src/components/ProReceiptView.tsx",
       "kind": "dynamic",
       "line": 148
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/results/ResultsPage.tsx",
+      "target": "src/components/filing/FilingPage.tsx",
       "kind": "dynamic",
       "line": 149
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/notes/NoteEditor.tsx",
+      "target": "src/components/results/ResultsPage.tsx",
       "kind": "dynamic",
       "line": 150
     },
     {
       "source": "src/App.tsx",
-      "target": "src/hooks/useScrollRestoration.ts",
-      "kind": "import",
-      "line": 173
+      "target": "src/components/notes/NoteEditor.tsx",
+      "kind": "dynamic",
+      "line": 151
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/ui/TabErrorBoundary.tsx",
+      "target": "src/hooks/useScrollRestoration.ts",
       "kind": "import",
       "line": 174
     },
     {
       "source": "src/App.tsx",
-      "target": "src/utils/scrollState.ts",
+      "target": "src/components/ui/TabErrorBoundary.tsx",
       "kind": "import",
       "line": 175
     },
     {
       "source": "src/App.tsx",
-      "target": "src/utils/shareUrls.ts",
+      "target": "src/utils/scrollState.ts",
       "kind": "import",
       "line": 176
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/PricingPage.tsx",
-      "kind": "dynamic",
+      "target": "src/utils/shareUrls.ts",
+      "kind": "import",
       "line": 177
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/GuidesPage.tsx",
+      "target": "src/components/PricingPage.tsx",
       "kind": "dynamic",
       "line": 178
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/CompaniesPage.tsx",
+      "target": "src/components/GuidesPage.tsx",
       "kind": "dynamic",
       "line": 179
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/TrustPages.tsx",
+      "target": "src/components/CompaniesPage.tsx",
       "kind": "dynamic",
       "line": 180
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/AiPluginPage.tsx",
+      "target": "src/components/TrustPages.tsx",
       "kind": "dynamic",
       "line": 181
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/GiftActivationPage.tsx",
+      "target": "src/components/AiPluginPage.tsx",
       "kind": "dynamic",
       "line": 182
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/NotFoundPage.tsx",
+      "target": "src/components/GiftActivationPage.tsx",
       "kind": "dynamic",
       "line": 183
     },
     {
       "source": "src/App.tsx",
+      "target": "src/components/NotFoundPage.tsx",
+      "kind": "dynamic",
+      "line": 184
+    },
+    {
+      "source": "src/App.tsx",
       "target": "src/components/AuthModal.tsx",
       "kind": "dynamic",
-      "line": 1003
+      "line": 963
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/Layout.tsx",
       "kind": "dynamic",
-      "line": 1004
+      "line": 964
     },
     {
       "source": "src/api.ts",
@@ -11946,183 +11988,189 @@
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/utils/sourceHealth.ts",
+      "target": "src/hooks/useCalendarDialog.ts",
       "kind": "import",
       "line": 1
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/components/ui/PageHeading.tsx",
+      "target": "src/utils/sourceHealth.ts",
       "kind": "import",
       "line": 2
     },
     {
       "source": "src/components/Announcements.tsx",
+      "target": "src/components/ui/PageHeading.tsx",
+      "kind": "import",
+      "line": 3
+    },
+    {
+      "source": "src/components/Announcements.tsx",
       "target": "src/api.ts",
       "kind": "import",
-      "line": 5
+      "line": 6
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/developerMode.ts",
       "kind": "import",
-      "line": 14
+      "line": 15
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/cashfree.ts",
       "kind": "import",
-      "line": 15
+      "line": 16
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/components/ui/CustomDropdown.tsx",
       "kind": "import",
-      "line": 16
+      "line": 17
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/timeFormat.ts",
       "kind": "import",
-      "line": 19
+      "line": 20
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/cleanBseSubject.ts",
       "kind": "import",
-      "line": 20
+      "line": 21
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/pdfHelper.ts",
       "kind": "import",
-      "line": 21
+      "line": 22
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/shareUrls.ts",
       "kind": "import",
-      "line": 22
+      "line": 23
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/context/AuthContext.tsx",
       "kind": "import",
-      "line": 23
+      "line": 24
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/context/IntelModalContext.tsx",
       "kind": "import",
-      "line": 24
+      "line": 25
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/aiQuota.ts",
       "kind": "import",
-      "line": 25
+      "line": 26
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/hooks/useBodyScrollLock.ts",
       "kind": "import",
-      "line": 26
+      "line": 27
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/hooks/useFeedDensity.ts",
       "kind": "import",
-      "line": 27
+      "line": 28
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/hooks/usePullToRefresh.ts",
       "kind": "import",
-      "line": 28
+      "line": 29
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/hooks/useVisibilityInterval.ts",
       "kind": "import",
-      "line": 29
+      "line": 30
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/components/ui/PullToRefreshIndicator.tsx",
       "kind": "import",
-      "line": 30
+      "line": 31
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/components/ui/ActionButton.tsx",
       "kind": "import",
-      "line": 31
+      "line": 32
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/clusterAnnouncements.ts",
       "kind": "import",
-      "line": 32
+      "line": 33
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/noiseFilter.ts",
       "kind": "import",
-      "line": 33
+      "line": 34
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/cache.ts",
       "kind": "import",
-      "line": 34
+      "line": 35
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/announcementFeed.ts",
       "kind": "import",
-      "line": 35
+      "line": 36
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/utils/motionTokens.ts",
       "kind": "import",
-      "line": 36
+      "line": 37
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/components/AiSummaryViewer.tsx",
       "kind": "import",
-      "line": 49
+      "line": 50
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/components/ui/helios.tsx",
       "kind": "import",
-      "line": 50
+      "line": 51
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/components/ui/motion/WatchlistStarButton.tsx",
       "kind": "import",
-      "line": 51
+      "line": 52
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/components/ui/motion/ShareActionMenu.tsx",
       "kind": "import",
-      "line": 52
+      "line": 53
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/components/notes/SaveNoteButton.tsx",
       "kind": "import",
-      "line": 53
+      "line": 54
     },
     {
       "source": "src/components/Announcements.tsx",
       "target": "src/components/ui/motion/RollingNumber.tsx",
       "kind": "import",
-      "line": 54
+      "line": 55
     },
     {
       "source": "src/components/AuthModal.tsx",
@@ -12522,7 +12570,7 @@
     },
     {
       "source": "src/components/HomeForYou.tsx",
-      "target": "src/hooks/useVisibilityInterval.ts",
+      "target": "src/hooks/useAccountWatchlists.ts",
       "kind": "import",
       "line": 2
     },
@@ -12794,17 +12842,11 @@
       "source": "src/components/LandingPage.tsx",
       "target": "src/components/ui/BseNexusLogo.tsx",
       "kind": "import",
-      "line": 13
-    },
-    {
-      "source": "src/components/LandingPage.tsx",
-      "target": "src/components/ui/AiIntelligenceLogo.tsx",
-      "kind": "import",
       "line": 14
     },
     {
       "source": "src/components/LandingPage.tsx",
-      "target": "src/components/ui/CalendarDateBadge3D.tsx",
+      "target": "src/components/ui/AiIntelligenceLogo.tsx",
       "kind": "import",
       "line": 15
     },
@@ -12876,9 +12918,21 @@
     },
     {
       "source": "src/components/LandingPage.tsx",
+      "target": "src/utils/timeFormat.ts",
+      "kind": "import",
+      "line": 36
+    },
+    {
+      "source": "src/components/LandingPage.tsx",
+      "target": "src/utils/shareUrls.ts",
+      "kind": "import",
+      "line": 37
+    },
+    {
+      "source": "src/components/LandingPage.tsx",
       "target": "src/components/landing/LandingExamples.tsx",
       "kind": "dynamic",
-      "line": 150
+      "line": 153
     },
     {
       "source": "src/components/Layout.tsx",
@@ -13344,57 +13398,63 @@
     },
     {
       "source": "src/components/NotificationInbox.tsx",
-      "target": "src/components/ui/ComponentSkeleton.tsx",
+      "target": "src/hooks/useCalendarDialog.ts",
       "kind": "import",
       "line": 1
     },
     {
       "source": "src/components/NotificationInbox.tsx",
-      "target": "src/utils/notificationSnapshots.ts",
+      "target": "src/components/ui/ComponentSkeleton.tsx",
       "kind": "import",
       "line": 2
     },
     {
       "source": "src/components/NotificationInbox.tsx",
+      "target": "src/utils/notificationSnapshots.ts",
+      "kind": "import",
+      "line": 3
+    },
+    {
+      "source": "src/components/NotificationInbox.tsx",
       "target": "src/utils/motionTokens.ts",
       "kind": "import",
-      "line": 10
+      "line": 11
     },
     {
       "source": "src/components/NotificationInbox.tsx",
       "target": "src/api.ts",
       "kind": "import",
-      "line": 18
+      "line": 19
     },
     {
       "source": "src/components/NotificationInbox.tsx",
       "target": "src/utils/pdfHelper.ts",
       "kind": "import",
-      "line": 19
+      "line": 20
     },
     {
       "source": "src/components/NotificationInbox.tsx",
       "target": "src/utils/timeFormat.ts",
       "kind": "import",
-      "line": 20
+      "line": 21
     },
     {
       "source": "src/components/NotificationInbox.tsx",
       "target": "src/hooks/useBodyScrollLock.ts",
       "kind": "import",
-      "line": 21
+      "line": 22
     },
     {
       "source": "src/components/NotificationInbox.tsx",
       "target": "src/hooks/useVisibilityInterval.ts",
       "kind": "import",
-      "line": 22
+      "line": 23
     },
     {
       "source": "src/components/NotificationInbox.tsx",
       "target": "src/context/AuthContext.tsx",
       "kind": "import",
-      "line": 23
+      "line": 24
     },
     {
       "source": "src/components/PaymentHistory.tsx",
@@ -14640,15 +14700,15 @@
     },
     {
       "source": "src/components/adr/OvernightAdr.tsx",
-      "target": "src/components/ui/ActionButton.tsx",
+      "target": "src/components/story/storyTypes.ts",
       "kind": "import",
       "line": 7
     },
     {
       "source": "src/components/adr/OvernightAdr.tsx",
-      "target": "src/components/story/storyTypes.ts",
-      "kind": "import",
-      "line": 8
+      "target": "src/components/TodayMarketStoryModal.tsx",
+      "kind": "dynamic",
+      "line": 9
     },
     {
       "source": "src/components/filing/FilingPage.tsx",
@@ -14718,27 +14778,21 @@
     },
     {
       "source": "src/components/landing/CoreCapabilitiesBento.tsx",
-      "target": "src/components/ui/CalendarDateBadge3D.tsx",
+      "target": "src/components/landing/FeatureIcons.tsx",
       "kind": "import",
       "line": 3
     },
     {
       "source": "src/components/landing/CoreCapabilitiesBento.tsx",
-      "target": "src/components/landing/FeatureIcons.tsx",
-      "kind": "import",
-      "line": 4
-    },
-    {
-      "source": "src/components/landing/CoreCapabilitiesBento.tsx",
       "target": "src/components/landing/CompanyLogos.tsx",
       "kind": "import",
-      "line": 11
+      "line": 10
     },
     {
       "source": "src/components/landing/CoreCapabilitiesBento.tsx",
       "target": "src/utils/haptics.ts",
       "kind": "import",
-      "line": 12
+      "line": 11
     },
     {
       "source": "src/components/landing/CreativeHero.tsx",
@@ -15378,27 +15432,33 @@
     },
     {
       "source": "src/components/ui/CommandPalette.tsx",
-      "target": "src/utils/motionTokens.ts",
+      "target": "src/hooks/useCalendarDialog.ts",
       "kind": "import",
-      "line": 8
+      "line": 1
     },
     {
       "source": "src/components/ui/CommandPalette.tsx",
-      "target": "src/context/IntelModalContext.tsx",
+      "target": "src/utils/motionTokens.ts",
       "kind": "import",
       "line": 9
     },
     {
       "source": "src/components/ui/CommandPalette.tsx",
-      "target": "src/hooks/useBodyScrollLock.ts",
+      "target": "src/context/IntelModalContext.tsx",
       "kind": "import",
       "line": 10
     },
     {
       "source": "src/components/ui/CommandPalette.tsx",
-      "target": "src/api.ts",
+      "target": "src/hooks/useBodyScrollLock.ts",
       "kind": "import",
       "line": 11
+    },
+    {
+      "source": "src/components/ui/CommandPalette.tsx",
+      "target": "src/api.ts",
+      "kind": "import",
+      "line": 12
     },
     {
       "source": "src/components/ui/ConfirmModal.tsx",
@@ -15743,6 +15803,30 @@
       "line": 5
     },
     {
+      "source": "src/hooks/useAccountWatchlists.ts",
+      "target": "src/api.ts",
+      "kind": "import",
+      "line": 2
+    },
+    {
+      "source": "src/hooks/useAccountWatchlists.ts",
+      "target": "src/shared/watchlistIdentity.ts",
+      "kind": "import",
+      "line": 3
+    },
+    {
+      "source": "src/hooks/useAccountWatchlists.ts",
+      "target": "src/utils/homeResources.ts",
+      "kind": "import",
+      "line": 4
+    },
+    {
+      "source": "src/hooks/useAccountWatchlists.ts",
+      "target": "src/hooks/useVisibilityInterval.ts",
+      "kind": "import",
+      "line": 5
+    },
+    {
       "source": "src/hooks/useCompanyFilingCounts.ts",
       "target": "src/api.ts",
       "kind": "import",
@@ -15996,9 +16080,15 @@
     },
     {
       "source": "src/utils/cleanBseSubject.ts",
-      "target": "src/shared/resultFiling.ts",
+      "target": "src/shared/filingPresentation.ts",
       "kind": "import",
       "line": 1
+    },
+    {
+      "source": "src/utils/cleanBseSubject.ts",
+      "target": "src/shared/resultFiling.ts",
+      "kind": "import",
+      "line": 2
     },
     {
       "source": "src/utils/forYou.ts",
@@ -21182,7 +21272,7 @@
     },
     {
       "file": "server/services/adrService.ts",
-      "line": 118,
+      "line": 137,
       "function": "fetch",
       "target": "url"
     },
@@ -21350,7 +21440,13 @@
     },
     {
       "file": "server/tests/adrInbox.test.ts",
-      "line": 74,
+      "line": 75,
+      "function": "fetch",
+      "target": "url"
+    },
+    {
+      "file": "server/tests/adrInbox.test.ts",
+      "line": 79,
       "function": "fetch",
       "target": "url"
     },
@@ -21830,37 +21926,31 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 496,
+      "line": 482,
       "function": "fetch",
       "target": "'/api/referrals/track-visit'"
     },
     {
       "file": "src/App.tsx",
-      "line": 927,
-      "function": "customFetch",
-      "target": "'/api/watchlists'"
-    },
-    {
-      "file": "src/App.tsx",
-      "line": 952,
+      "line": 912,
       "function": "customFetch",
       "target": "'/auth/status'"
     },
     {
       "file": "src/App.tsx",
-      "line": 972,
+      "line": 932,
       "function": "customFetch",
       "target": "'/api/settings'"
     },
     {
       "file": "src/App.tsx",
-      "line": 981,
+      "line": 941,
       "function": "customFetch",
       "target": "'/api/logs?limit=400'"
     },
     {
       "file": "src/App.tsx",
-      "line": 1021,
+      "line": 981,
       "function": "customFetch",
       "target": "'/api/toggle'"
     },
@@ -21980,67 +22070,67 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 158,
+      "line": 159,
       "function": "customFetch",
       "target": "`/api/announcements/${encodeURIComponent(annId)}`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 372,
+      "line": 375,
       "function": "customFetch",
       "target": "'/api/watchlists'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 415,
+      "line": 418,
       "function": "customFetch",
       "target": "`/api/watchlists/${targetList.id}/symbols/${encodeURIComponent(symbolOrScrip)}`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 443,
+      "line": 446,
       "function": "customFetch",
       "target": "'/api/watchlists'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 454,
+      "line": 457,
       "function": "customFetch",
       "target": "`/api/watchlists/${targetList.id}/symbols`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 497,
+      "line": 500,
       "function": "customFetch",
       "target": "'/api/settings'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 521,
+      "line": 524,
       "function": "customFetch",
       "target": "'/api/toggle'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 583,
+      "line": 586,
       "function": "customFetch",
       "target": "'/api/send-to-telegram-manual'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 643,
+      "line": 646,
       "function": "customFetch",
       "target": "`/api/announcements/${id}/generate-summary`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 789,
+      "line": 795,
       "function": "customFetch",
       "target": "`/api/announcements/${encodeURIComponent(String(id))}`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 804,
+      "line": 810,
       "function": "customFetch",
       "target": "'/api/announcements?limit=300'"
     },
@@ -22082,19 +22172,19 @@
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 264,
+      "line": 164,
       "function": "customFetch",
       "target": "`/api/search-company?q=${encodeURIComponent(modalSearch.trim())}`"
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 288,
+      "line": 188,
       "function": "customFetch",
       "target": "'/api/watchlists'"
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 297,
+      "line": 197,
       "function": "customFetch",
       "target": "`/api/watchlists/${encodeURIComponent(target.id)}/symbols`"
     },
@@ -22115,6 +22205,12 @@
       "line": 128,
       "function": "customFetch",
       "target": "'/api/impact-radar/categories'"
+    },
+    {
+      "file": "src/components/LandingPage.tsx",
+      "line": 180,
+      "function": "fetch",
+      "target": "'/api/announcements?limit=1'"
     },
     {
       "file": "src/components/Layout.tsx",
@@ -22178,31 +22274,31 @@
     },
     {
       "file": "src/components/NotificationInbox.tsx",
-      "line": 141,
+      "line": 134,
       "function": "customFetch",
       "target": "'/api/notifications/toggle-mute'"
     },
     {
       "file": "src/components/NotificationInbox.tsx",
-      "line": 188,
+      "line": 181,
       "function": "customFetch",
       "target": "url"
     },
     {
       "file": "src/components/NotificationInbox.tsx",
-      "line": 224,
+      "line": 217,
       "function": "customFetch",
       "target": "`/api/notifications/${encodeURIComponent(id)}/read`"
     },
     {
       "file": "src/components/NotificationInbox.tsx",
-      "line": 249,
+      "line": 242,
       "function": "customFetch",
       "target": "'/api/notifications/read-all'"
     },
     {
       "file": "src/components/NotificationInbox.tsx",
-      "line": 270,
+      "line": 263,
       "function": "customFetch",
       "target": "'/api/notifications'"
     },
@@ -22658,13 +22754,13 @@
     },
     {
       "file": "src/components/ui/CommandPalette.tsx",
-      "line": 109,
+      "line": 111,
       "function": "customFetch",
       "target": "'/api/stock-master'"
     },
     {
       "file": "src/components/ui/CommandPalette.tsx",
-      "line": 131,
+      "line": 133,
       "function": "customFetch",
       "target": "`/api/search-company?q=${encodeURIComponent(q)}`"
     },
@@ -24412,105 +24508,93 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 48,
+      "line": 49,
       "function": "sessionStorage.getItem",
       "key": "flag"
     },
     {
       "file": "src/App.tsx",
-      "line": 51,
+      "line": 52,
       "function": "sessionStorage.setItem",
       "key": "flag"
     },
     {
       "file": "src/App.tsx",
-      "line": 276,
+      "line": 277,
       "function": "sessionStorage.setItem",
       "key": "'cf_pending_order_id'"
     },
     {
       "file": "src/App.tsx",
-      "line": 319,
+      "line": 320,
       "function": "sessionStorage.removeItem",
       "key": "'cf_pending_order_id'"
     },
     {
       "file": "src/App.tsx",
-      "line": 447,
+      "line": 448,
       "function": "localStorage.getItem",
       "key": "'bse_nexus_auth_session'"
     },
     {
       "file": "src/App.tsx",
-      "line": 453,
+      "line": 454,
       "function": "localStorage.getItem",
       "key": "'theme'"
     },
     {
       "file": "src/App.tsx",
-      "line": 463,
-      "function": "localStorage.getItem",
-      "key": "'bse_nexus_watchlist_cache'"
-    },
-    {
-      "file": "src/App.tsx",
-      "line": 495,
+      "line": 481,
       "function": "localStorage.setItem",
       "key": "'bse_referral_code'"
     },
     {
       "file": "src/App.tsx",
-      "line": 684,
+      "line": 670,
       "function": "sessionStorage.setItem",
       "key": "'bse_shared_query'"
     },
     {
       "file": "src/App.tsx",
-      "line": 835,
+      "line": 825,
       "function": "localStorage.setItem",
       "key": "'theme'"
     },
     {
       "file": "src/App.tsx",
-      "line": 850,
+      "line": 840,
       "function": "localStorage.getItem",
       "key": "'bse_nexus_auth_session'"
     },
     {
       "file": "src/App.tsx",
-      "line": 856,
+      "line": 846,
       "function": "localStorage.getItem",
       "key": "'bse_design_theme'"
     },
     {
       "file": "src/App.tsx",
-      "line": 873,
+      "line": 863,
       "function": "localStorage.setItem",
       "key": "'bse_design_theme'"
     },
     {
       "file": "src/App.tsx",
-      "line": 874,
+      "line": 864,
       "function": "localStorage.setItem",
       "key": "`bse_design_theme_${user.uid}`"
     },
     {
       "file": "src/App.tsx",
-      "line": 906,
+      "line": 896,
       "function": "localStorage.getItem",
       "key": "user?.uid ? `bse_design_theme_${user.uid}` : 'bse_design_theme'"
     },
     {
       "file": "src/App.tsx",
-      "line": 915,
+      "line": 905,
       "function": "localStorage.setItem",
       "key": "user?.uid ? `bse_design_theme_${user.uid}` : 'bse_design_theme'"
-    },
-    {
-      "file": "src/App.tsx",
-      "line": 935,
-      "function": "localStorage.setItem",
-      "key": "'bse_nexus_watchlist_cache'"
     },
     {
       "file": "src/api.ts",
@@ -24532,55 +24616,55 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 125,
+      "line": 126,
       "function": "sessionStorage.getItem",
       "key": "'bse_shared_query'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 127,
+      "line": 128,
       "function": "sessionStorage.removeItem",
       "key": "'bse_shared_query'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 185,
+      "line": 188,
       "function": "localStorage.getItem",
       "key": "'nexus_announcements_view_mode'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 196,
+      "line": 199,
       "function": "localStorage.setItem",
       "key": "'nexus_announcements_view_mode'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 203,
+      "line": 206,
       "function": "localStorage.getItem",
       "key": "'nexus_last_checked_ts'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 327,
+      "line": 330,
       "function": "localStorage.setItem",
       "key": "'nexus_last_checked_ts'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 334,
+      "line": 337,
       "function": "localStorage.getItem",
       "key": "'nexus_read_filings'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 347,
+      "line": 350,
       "function": "localStorage.setItem",
       "key": "'nexus_read_filings'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 347,
+      "line": 350,
       "function": "Array.from",
       "key": "next"
     },
@@ -24595,42 +24679,6 @@
       "line": 47,
       "function": "Array.from",
       "key": "new Set(DIRECTORY_COMPANIES.map(c => c.sector.split(' / ')[0].split(' & ')[0]))"
-    },
-    {
-      "file": "src/components/HomeForYou.tsx",
-      "line": 79,
-      "function": "localStorage.getItem",
-      "key": "'bse_nexus_watchlist_cache'"
-    },
-    {
-      "file": "src/components/HomeForYou.tsx",
-      "line": 95,
-      "function": "localStorage.getItem",
-      "key": "'bse_nexus_watchlist_cache'"
-    },
-    {
-      "file": "src/components/HomeForYou.tsx",
-      "line": 109,
-      "function": "localStorage.getItem",
-      "key": "'bse_nexus_watchlist_cache'"
-    },
-    {
-      "file": "src/components/HomeForYou.tsx",
-      "line": 129,
-      "function": "localStorage.getItem",
-      "key": "'bse_nexus_watchlist_cache'"
-    },
-    {
-      "file": "src/components/HomeForYou.tsx",
-      "line": 142,
-      "function": "localStorage.getItem",
-      "key": "'bse_nexus_watchlist_cache'"
-    },
-    {
-      "file": "src/components/HomeForYou.tsx",
-      "line": 219,
-      "function": "localStorage.setItem",
-      "key": "'bse_nexus_watchlist_cache'"
     },
     {
       "file": "src/components/ImpactRadar.tsx",
@@ -24754,13 +24802,13 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 52,
+      "line": 53,
       "function": "localStorage.getItem",
       "key": "`bsenexus_watchlists_cache:${accountId}`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 59,
+      "line": 60,
       "function": "localStorage.getItem",
       "key": "'bse_nexus_watchlist_cache'"
     },
@@ -24880,7 +24928,7 @@
     },
     {
       "file": "src/components/ui/CommandPalette.tsx",
-      "line": 422,
+      "line": 424,
       "function": "Array.from",
       "key": "companyItemsMap.values()"
     },
@@ -25227,6 +25275,12 @@
       "key": "'bse_nexus_fb_id_token'"
     },
     {
+      "file": "src/hooks/useAccountWatchlists.ts",
+      "line": 35,
+      "function": "localStorage.setItem",
+      "key": "'bse_nexus_watchlist_cache'"
+    },
+    {
       "file": "src/hooks/useCalendarDialog.ts",
       "line": 16,
       "function": "Array.from",
@@ -25288,13 +25342,13 @@
     },
     {
       "file": "src/services/adrClient.ts",
-      "line": 46,
+      "line": 53,
       "function": "localStorage.getItem",
       "key": "'bse:adr:snapshot:v1'"
     },
     {
       "file": "src/services/adrClient.ts",
-      "line": 47,
+      "line": 54,
       "function": "localStorage.setItem",
       "key": "'bse:adr:snapshot:v1'"
     },
@@ -25671,12 +25725,12 @@
     },
     {
       "file": "scripts/verify-radar-research.mjs",
-      "line": 27,
+      "line": 44,
       "name": "PLAYWRIGHT_CHROMIUM_EXECUTABLE"
     },
     {
       "file": "scripts/verify-radar-research.mjs",
-      "line": 27,
+      "line": 44,
       "name": "PLAYWRIGHT_CHROMIUM_EXECUTABLE"
     },
     {
@@ -27776,7 +27830,7 @@
     },
     {
       "file": "server/tests/resultTelegramClassification.test.ts",
-      "line": 76,
+      "line": 78,
       "name": "PATH"
     },
     {
@@ -27856,17 +27910,17 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 45,
+      "line": 46,
       "name": "DEV"
     },
     {
       "file": "src/App.tsx",
-      "line": 842,
+      "line": 832,
       "name": "DEV"
     },
     {
       "file": "src/App.tsx",
-      "line": 849,
+      "line": 839,
       "name": "DEV"
     },
     {
@@ -27930,7 +27984,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 685,
+      "line": 671,
       "target": "window",
       "kind": "dispatch",
       "name": "bse-share-target",
@@ -27938,7 +27992,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 694,
+      "line": 680,
       "target": "window",
       "kind": "listen",
       "name": "popstate",
@@ -27946,7 +28000,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 695,
+      "line": 681,
       "target": "window",
       "kind": "remove",
       "name": "popstate",
@@ -27954,7 +28008,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 817,
+      "line": 807,
       "target": "window",
       "kind": "listen",
       "name": "popstate",
@@ -27962,7 +28016,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 819,
+      "line": 809,
       "target": "window",
       "kind": "remove",
       "name": "popstate",
@@ -27970,23 +28024,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 946,
-      "target": "window",
-      "kind": "listen",
-      "name": "watchlists-changed",
-      "expression": "window.addEventListener('watchlists-changed', changed)"
-    },
-    {
-      "file": "src/App.tsx",
-      "line": 947,
-      "target": "window",
-      "kind": "remove",
-      "name": "watchlists-changed",
-      "expression": "window.removeEventListener('watchlists-changed', changed)"
-    },
-    {
-      "file": "src/App.tsx",
-      "line": 966,
+      "line": 926,
       "target": "window",
       "kind": "listen",
       "name": "auth-expired",
@@ -27994,7 +28032,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 967,
+      "line": 927,
       "target": "window",
       "kind": "remove",
       "name": "auth-expired",
@@ -28074,7 +28112,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 142,
+      "line": 143,
       "target": "window",
       "kind": "listen",
       "name": "bse-share-target",
@@ -28082,7 +28120,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 143,
+      "line": 144,
       "target": "window",
       "kind": "remove",
       "name": "bse-share-target",
@@ -28090,7 +28128,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 393,
+      "line": 396,
       "target": "window",
       "kind": "listen",
       "name": "auth-state-changed",
@@ -28098,7 +28136,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 394,
+      "line": 397,
       "target": "window",
       "kind": "remove",
       "name": "auth-state-changed",
@@ -28242,71 +28280,23 @@
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 191,
+      "line": 126,
       "target": "window",
       "kind": "listen",
       "name": "bse_nav_tab_refresh",
-      "expression": "window.addEventListener('bse_nav_tab_refresh', refresh)"
+      "expression": "window.addEventListener('bse_nav_tab_refresh', onRefresh)"
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 192,
-      "target": "window",
-      "kind": "listen",
-      "name": "watchlists-changed",
-      "expression": "window.addEventListener('watchlists-changed', changed)"
-    },
-    {
-      "file": "src/components/HomeForYou.tsx",
-      "line": 193,
+      "line": 127,
       "target": "window",
       "kind": "remove",
       "name": "bse_nav_tab_refresh",
-      "expression": "window.removeEventListener('bse_nav_tab_refresh', refresh)"
+      "expression": "window.removeEventListener('bse_nav_tab_refresh', onRefresh)"
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 193,
-      "target": "window",
-      "kind": "remove",
-      "name": "watchlists-changed",
-      "expression": "window.removeEventListener('watchlists-changed', changed)"
-    },
-    {
-      "file": "src/components/HomeForYou.tsx",
-      "line": 254,
-      "target": "window",
-      "kind": "listen",
-      "name": "online",
-      "expression": "window.addEventListener('online',resume)"
-    },
-    {
-      "file": "src/components/HomeForYou.tsx",
-      "line": 254,
-      "target": "document",
-      "kind": "listen",
-      "name": "visibilitychange",
-      "expression": "document.addEventListener('visibilitychange',resume)"
-    },
-    {
-      "file": "src/components/HomeForYou.tsx",
-      "line": 255,
-      "target": "window",
-      "kind": "remove",
-      "name": "online",
-      "expression": "window.removeEventListener('online',resume)"
-    },
-    {
-      "file": "src/components/HomeForYou.tsx",
-      "line": 255,
-      "target": "document",
-      "kind": "remove",
-      "name": "visibilitychange",
-      "expression": "document.removeEventListener('visibilitychange',resume)"
-    },
-    {
-      "file": "src/components/HomeForYou.tsx",
-      "line": 294,
+      "line": 194,
       "target": "window",
       "kind": "dispatch",
       "name": "watchlists-changed",
@@ -28314,7 +28304,7 @@
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 303,
+      "line": 203,
       "target": "window",
       "kind": "dispatch",
       "name": "watchlists-changed",
@@ -28487,22 +28477,6 @@
       "kind": "dispatch",
       "name": "bse_nav_tab_refresh",
       "expression": "window.dispatchEvent(new CustomEvent('bse_nav_tab_refresh', { detail: { tab: tabId } }))"
-    },
-    {
-      "file": "src/components/NotificationInbox.tsx",
-      "line": 103,
-      "target": "document",
-      "kind": "listen",
-      "name": "keydown",
-      "expression": "document.addEventListener('keydown',onKeyDown)"
-    },
-    {
-      "file": "src/components/NotificationInbox.tsx",
-      "line": 104,
-      "target": "document",
-      "kind": "remove",
-      "name": "keydown",
-      "expression": "document.removeEventListener('keydown',onKeyDown)"
     },
     {
       "file": "src/components/PushNotificationPrompt.tsx",
@@ -28874,7 +28848,7 @@
     },
     {
       "file": "src/components/adr/OvernightAdr.tsx",
-      "line": 27,
+      "line": 32,
       "target": "document",
       "kind": "listen",
       "name": "visibilitychange",
@@ -28882,7 +28856,7 @@
     },
     {
       "file": "src/components/adr/OvernightAdr.tsx",
-      "line": 28,
+      "line": 33,
       "target": "window",
       "kind": "listen",
       "name": "bse_nav_tab_refresh",
@@ -28890,7 +28864,7 @@
     },
     {
       "file": "src/components/adr/OvernightAdr.tsx",
-      "line": 29,
+      "line": 34,
       "target": "document",
       "kind": "remove",
       "name": "visibilitychange",
@@ -28898,7 +28872,7 @@
     },
     {
       "file": "src/components/adr/OvernightAdr.tsx",
-      "line": 29,
+      "line": 34,
       "target": "window",
       "kind": "remove",
       "name": "bse_nav_tab_refresh",
@@ -28906,7 +28880,7 @@
     },
     {
       "file": "src/components/filing/FilingPage.tsx",
-      "line": 225,
+      "line": 226,
       "target": "window",
       "kind": "dispatch",
       "name": "popstate",
@@ -29074,7 +29048,7 @@
     },
     {
       "file": "src/components/ui/CommandPalette.tsx",
-      "line": 160,
+      "line": 162,
       "target": "window",
       "kind": "listen",
       "name": "keydown",
@@ -29082,7 +29056,7 @@
     },
     {
       "file": "src/components/ui/CommandPalette.tsx",
-      "line": 161,
+      "line": 163,
       "target": "window",
       "kind": "remove",
       "name": "keydown",
@@ -29090,7 +29064,7 @@
     },
     {
       "file": "src/components/ui/CommandPalette.tsx",
-      "line": 255,
+      "line": 257,
       "target": "window",
       "kind": "dispatch",
       "name": "bse-filter-topic",
@@ -29098,7 +29072,7 @@
     },
     {
       "file": "src/components/ui/CommandPalette.tsx",
-      "line": 268,
+      "line": 270,
       "target": "window",
       "kind": "dispatch",
       "name": "bse-filter-topic",
@@ -29641,6 +29615,38 @@
       "expression": "window.addEventListener('keydown', arm, { once: true })"
     },
     {
+      "file": "src/hooks/useAccountWatchlists.ts",
+      "line": 47,
+      "target": "window",
+      "kind": "listen",
+      "name": "watchlists-changed",
+      "expression": "window.addEventListener('watchlists-changed', refresh)"
+    },
+    {
+      "file": "src/hooks/useAccountWatchlists.ts",
+      "line": 48,
+      "target": "window",
+      "kind": "listen",
+      "name": "online",
+      "expression": "window.addEventListener('online', refresh)"
+    },
+    {
+      "file": "src/hooks/useAccountWatchlists.ts",
+      "line": 51,
+      "target": "window",
+      "kind": "remove",
+      "name": "watchlists-changed",
+      "expression": "window.removeEventListener('watchlists-changed', refresh)"
+    },
+    {
+      "file": "src/hooks/useAccountWatchlists.ts",
+      "line": 52,
+      "target": "window",
+      "kind": "remove",
+      "name": "online",
+      "expression": "window.removeEventListener('online', refresh)"
+    },
+    {
       "file": "src/hooks/useCompanyFilingCounts.ts",
       "line": 39,
       "target": "window",
@@ -30058,7 +30064,7 @@
     },
     {
       "file": "src/utils/shareUrls.ts",
-      "line": 67,
+      "line": 68,
       "target": "window",
       "kind": "dispatch",
       "name": "popstate",
@@ -30066,7 +30072,7 @@
     },
     {
       "file": "src/utils/shareUrls.ts",
-      "line": 76,
+      "line": 77,
       "target": "window",
       "kind": "dispatch",
       "name": "popstate",

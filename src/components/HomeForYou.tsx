@@ -1,5 +1,5 @@
 import { readHomeResource } from '../utils/homeResources';
-import { useVisibilityInterval } from '../hooks/useVisibilityInterval';
+import type { useAccountWatchlists } from '../hooks/useAccountWatchlists';
 import { ADR_COMPANIES } from '../shared/adr';
 import { selectPersonalResults, watchlistTerms } from '../utils/forYou';
 import { useCalendarDialog } from '../hooks/useCalendarDialog';
@@ -61,11 +61,12 @@ const STARTER_STOCKS = [
 ];
 
 interface HomeForYouProps {
+  accountLists: ReturnType<typeof useAccountWatchlists>;
   onNavigate: (tabId: string) => void;
   isActive?: boolean;
 }
 
-export function HomeForYou({ onNavigate, isActive = true }: HomeForYouProps) {
+export function HomeForYou({ accountLists, onNavigate, isActive = true }: HomeForYouProps) {
   // Shared feed density (Settings screen) — visibly resizes home cards.
   const [density] = useFeedDensity();
   const homeCardPad = density === 'comfortable' ? 'p-5' : density === 'dense' ? 'p-3' : 'p-3.5';
@@ -73,82 +74,15 @@ export function HomeForYou({ onNavigate, isActive = true }: HomeForYouProps) {
   const { user, profile, loading: accountLoading, authLoading, setIsAuthModalOpen } = useAuth();
   const { openIntelModal } = useIntelModal();
 
-  const [watchlists, setWatchlists] = useState<any[]>(() => {
-    try {
-      if (typeof window !== 'undefined') {
-        const raw = localStorage.getItem('bse_nexus_watchlist_cache');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          const items = Array.isArray(parsed?.items) ? parsed.items : Array.isArray(parsed) ? parsed : [];
-          if (items.length > 0) return items;
-        }
-      }
-    } catch {}
-    return [];
-  });
-  const verifiedLists = useRef<{owner:string; lists:any[]} | null>(null);
-  const [homeWarning, setHomeWarning] = useState('');
+  const { lists: watchlists, status: watchlistStatus, update: setWatchlists, refresh, symbols } = accountLists;
+  const watchlistSymbols = useMemo(() => new Set(symbols), [symbols]);
   const [homeRefresh, setHomeRefresh] = useState(0);
-  const [watchlistStatus, setWatchlistStatus] = useState<'loading' | 'ready' | 'error'>(() => {
-    try {
-      if (typeof window !== 'undefined') {
-        const raw = localStorage.getItem('bse_nexus_watchlist_cache');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          const items = Array.isArray(parsed?.items) ? parsed.items : Array.isArray(parsed) ? parsed : [];
-          if (items.length > 0) return 'ready';
-        }
-      }
-    } catch {}
-    return 'loading';
-  });
-  const [watchlistSymbols, setWatchlistSymbols] = useState<Set<string>>(() => {
-    const syms = new Set<string>();
-    try {
-      if (typeof window !== 'undefined') {
-        const raw = localStorage.getItem('bse_nexus_watchlist_cache');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          const items = Array.isArray(parsed?.items) ? parsed.items : Array.isArray(parsed) ? parsed : [];
-          activeWatchlistIdentities(items).forEach(stock => {
-            syms.add(stock.symbol);
-            if (stock.scripCode) syms.add(stock.scripCode);
-          });
-        }
-      }
-    } catch {}
-    return syms;
-  });
   const [resultError, setResultError] = useState(false);
   const [upcomingResults, setUpcomingResults] = useState<any[]>([]);
   const [allAnnouncements, setAllAnnouncements] = useState<any[]>([]);
   const [filingError, setFilingError] = useState(false);
-  const [loading, setLoading] = useState<boolean>(() => {
-    try {
-      if (typeof window !== 'undefined') {
-        const raw = localStorage.getItem('bse_nexus_watchlist_cache');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          const items = Array.isArray(parsed?.items) ? parsed.items : Array.isArray(parsed) ? parsed : [];
-          if (items.length > 0) return false;
-        }
-      }
-    } catch {}
-    return true;
-  });
-  const [hasLoaded, setHasLoaded] = useState(() => {
-    try {
-      if (typeof window !== 'undefined') {
-        const raw = localStorage.getItem('bse_nexus_watchlist_cache');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          const items = Array.isArray(parsed?.items) ? parsed.items : Array.isArray(parsed) ? parsed : [];
-          if (items.length > 0) return true;
-        }
-      }
-    } catch {}
-    return false;
-  });
+  const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
   const [modalSearch, setModalSearch] = useState<string>('');
   const [addingStock, setAddingStock] = useState<string | null>(null);
@@ -181,79 +115,45 @@ export function HomeForYou({ onNavigate, isActive = true }: HomeForYouProps) {
   // Prevent background scroll chaining when any modal or sheet is open
   useBodyScrollLock(Boolean(isAddModalOpen || selectedFiling || selectedResult));
 
-  const identity = user?.isAnonymous ? 'guest' : user?.uid || profile?.uid || 'guest';
+  const identity = accountLists.owner;
   const loadedIdentity = useRef(identity); ownerRef.current = identity;
   useEffect(() => { ++mutationVersion.current; addingRef.current=null; setAddingStock(null);setModalSearch('');setSearchResults([]);setIsAddModalOpen(false); setTargetListId(''); setNewWatchlistName(''); setAddError(''); setAddSuccess(''); setSelectedFiling(null); setSelectedResult(null); }, [identity]);
   useEffect(() => { if (!targetListId && watchlists.length) setTargetListId(String((watchlists.find(w=>w.is_active===1||w.is_active===true)||watchlists[0]).id)); }, [watchlists,targetListId]);
   useEffect(() => {
-    const refresh = (event: Event) => { if (isActive && (event as CustomEvent).detail?.tab === 'home') setHomeRefresh(v => v + 1); };
-    const changed = () => { if (isActive) setHomeRefresh(v => v + 1); };
-    window.addEventListener('bse_nav_tab_refresh', refresh);
-    window.addEventListener('watchlists-changed', changed);
-    return () => { window.removeEventListener('bse_nav_tab_refresh', refresh); window.removeEventListener('watchlists-changed', changed); };
-  }, [isActive]);
-  useEffect(() => {
-    if (!isActive) return;
-    if ((accountLoading || authLoading) && (!user || user.isAnonymous)) return;
-    const controller = new AbortController(), signal = controller.signal;
-    if (loadedIdentity.current !== identity) {
-      loadedIdentity.current = identity; verifiedLists.current = null; setHomeWarning('');
-      if (!watchlists.length) {
-        setWatchlistStatus('loading'); setHasLoaded(false);
-      }
-      setFilingError(false); setUpcomingResults([]); setAllAnnouncements([]);
-    }
-    const fetchHomeData = async () => {
-      setLoading(true); setWatchlistStatus(previous=>previous==='ready'?'ready':'loading');
-      try {
-        const signedIn = identity !== 'guest';
-        const [wl, cal] = await Promise.all([
-          signedIn ? readHomeResource<any[]>(customFetch, '/api/watchlists', signal, Array.isArray) : Promise.resolve({ok:true as const,value:[]}),
-          signedIn ? readHomeResource<any>(customFetch, '/api/results-calendar?filter=all&scope=watchlist', signal, value=>value?.success!==false && Array.isArray(value?.items)) : Promise.resolve({ok:true as const,value:{items:[]}}),
-        ]);
-        if (signal.aborted) return;
-        let currentLists:any[] = [];
-        if (wl.ok === true) {
-          currentLists=wl.value; verifiedLists.current={owner:identity,lists:currentLists}; setHomeWarning(''); setWatchlistStatus('ready');
-          try {
-            localStorage.setItem('bse_nexus_watchlist_cache', JSON.stringify({ items: currentLists, ts: Date.now(), owner: identity }));
-          } catch {}
-        } else if ('status' in wl && wl.status!==401 && wl.status!==403 && verifiedLists.current?.owner===identity) {
-          currentLists=verifiedLists.current.lists; setWatchlistStatus('ready');
-          setHomeWarning('Watchlist refresh unavailable. Showing your last verified list.');
-        } else if (watchlists.length > 0) {
-          currentLists=watchlists; setWatchlistStatus('ready');
-        } else {
-          verifiedLists.current=null; setWatchlistStatus('error'); setHomeWarning('');
-        }
-        const syms=new Set<string>();
-        activeWatchlistIdentities(currentLists).forEach(stock=>{syms.add(stock.symbol);if(stock.scripCode)syms.add(stock.scripCode);});
-        setWatchlists(currentLists); setWatchlistSymbols(syms);
-        setResultError(!cal.ok && signedIn);
-        if (cal.ok) setUpcomingResults(selectPersonalResults(cal.value.items,currentLists));
-        else setUpcomingResults(previous=>selectPersonalResults(previous,currentLists));
-        if (!syms.size) { setFilingError(false); setAllAnnouncements([]); return; }
-        const filings=await readHomeResource<any[]>(customFetch, `/api/announcements?limit=100&symbols=${encodeURIComponent([...syms].join(','))}`,signal,Array.isArray);
-        if (!signal.aborted) {
-          setFilingError(!filings.ok);
-          if (filings.ok === true) setAllAnnouncements(filings.value);
-          else if (filings.status === 401 || filings.status === 403) setAllAnnouncements([]);
-        }
-      } finally { if (!signal.aborted) {setLoading(false);setHasLoaded(true);} }
+    const onRefresh = (event: Event) => {
+      if (isActive && (event as CustomEvent).detail?.tab === 'home') void refresh();
     };
-    void fetchHomeData().catch(()=>{}); // Parent cancellation; resource errors are handled independently.
-    return ()=>controller.abort();
-  }, [identity,isActive,homeRefresh,accountLoading,authLoading]);
-
-  useEffect(()=>{
-    if (watchlistStatus==='ready' && loadedIdentity.current===identity && verifiedLists.current?.owner===identity)
-      verifiedLists.current={owner:identity,lists:watchlists};
-  },[watchlists,watchlistStatus,identity]);
-  useEffect(()=>{
-    const resume=()=>{if(isActive && !document.hidden)setHomeRefresh(value=>value+1);};
-    window.addEventListener('online',resume);document.addEventListener('visibilitychange',resume);
-    return()=>{window.removeEventListener('online',resume);document.removeEventListener('visibilitychange',resume);};
-  },[isActive]);
+    window.addEventListener('bse_nav_tab_refresh', onRefresh);
+    return () => window.removeEventListener('bse_nav_tab_refresh', onRefresh);
+  }, [isActive, refresh]);
+  useEffect(() => {
+    if (!isActive || watchlistStatus === 'loading' || ((accountLoading || authLoading) && (!user || user.isAnonymous))) return;
+    loadedIdentity.current = identity;
+    const controller = new AbortController();
+    const { signal } = controller;
+    setLoading(true);
+    const calendar = async () => {
+      if (identity === 'guest') return;
+      const result = await readHomeResource<any>(customFetch, '/api/results-calendar?filter=all&scope=watchlist', signal,
+        value => value?.success !== false && Array.isArray(value?.items));
+      if (signal.aborted) return;
+      setResultError(!result.ok);
+      setUpcomingResults(previous => selectPersonalResults(result.ok ? result.value.items : previous, watchlists));
+    };
+    const filings = async () => {
+      if (!symbols.length) { setFilingError(false); setAllAnnouncements([]); return; }
+      const url = '/api/announcements?limit=100&symbols=' + encodeURIComponent(symbols.join(','));
+      const result = await readHomeResource<any[]>(customFetch, url, signal, Array.isArray);
+      if (signal.aborted) return;
+      setFilingError(!result.ok);
+      if (result.ok === true) setAllAnnouncements(result.value);
+      else if (result.status === 401 || result.status === 403) setAllAnnouncements([]);
+    };
+    void Promise.allSettled([calendar(), filings()]).then(() => {
+      if (!signal.aborted) { setLoading(false); setHasLoaded(true); }
+    });
+    return () => controller.abort();
+  }, [identity, isActive, homeRefresh, accountLoading, authLoading, watchlists, symbols, watchlistStatus]);
 
   useEffect(() => {
     if (!isAddModalOpen || !modalSearch.trim()) { setSearchResults([]); setSearching(false); return; }
@@ -299,13 +199,13 @@ export function HomeForYou({ onNavigate, isActive = true }: HomeForYouProps) {
       if (!current()) return;
       if (!response.ok || data?.success===false) throw new Error(data?.error || 'Stock could not be added.');
       setWatchlists(previous=>previous.map(list=>String(list.id)===String(target.id)?{...list,items:[...(list.items||[]),{symbol:upperSym,scripCode,companyName:name}]}:list));
-      setAddSuccess(`Added to ${target.name}.`); setHomeRefresh(value=>value+1);
+      setAddSuccess(`Added to ${target.name}.`);
       window.dispatchEvent(new Event('watchlists-changed'));
     } catch(error) { if (current()) setAddError(controller.signal.aborted ? 'Update timed out. Check your watchlist before retrying.' : error instanceof Error ? error.message : 'Could not confirm the update. Check your watchlist before retrying.'); }
     finally { clearTimeout(timeout); if(addingRef.current===token)addingRef.current=null; if (current()) setAddingStock(null); }
   };
 
-  useVisibilityInterval(()=>setHomeRefresh(value=>value+1),120000,isActive);
+
   const sameIdentity = loadedIdentity.current === identity;
   const trackedCompanyCount = activeWatchlistIdentities(watchlists).length;
   const personalTerms = sameIdentity && watchlistStatus==='ready' ? watchlistTerms(watchlists) : [];
@@ -351,14 +251,14 @@ export function HomeForYou({ onNavigate, isActive = true }: HomeForYouProps) {
         </motion.button>
       </div>
 
-      {homeWarning && <p role="status" className="text-xs text-slate-500">{homeWarning} <button type="button" className="underline" onClick={()=>setHomeRefresh(value=>value+1)}>Retry refresh</button></p>}
+      {accountLists.stale && <p role="status" className="text-xs text-slate-500">Watchlist refresh unavailable. Showing your last verified list. <button type="button" className="underline" onClick={refresh}>Retry refresh</button></p>}
       {/* 2. Focused Sections or Calm Summary */}
       {!sameIdentity || (loading && !hasLoaded) ? <HomeSkeleton /> : (
       <div className="space-y-6">
         {filingError && hasWatchlist && <p role="status" className="text-sm text-slate-600 dark:text-slate-300">{watchlistFilings.length ? 'Showing saved watchlist filings. Refresh unavailable.' : 'Watchlist filings could not be checked.'} <button type="button" className="underline" onClick={() => setHomeRefresh(value => value + 1)}>Retry filings</button></p>}
 
         {/* Watchlist Section */}
-        {watchlistStatus === 'error' ? <section className="space-y-2"><h2 className="text-sm font-bold">Your Watchlist Updates</h2><p role="status" className="text-xs text-slate-500">Your watchlist could not be checked. <button type="button" className="underline" onClick={() => setHomeRefresh(value => value + 1)}>Retry</button></p></section> : !hasWatchlist ? (
+        {watchlistStatus === 'error' ? <section className="space-y-2"><h2 className="text-sm font-bold">Your Watchlist Updates</h2><p role="status" className="text-xs text-slate-500">Your watchlist could not be checked. <button type="button" className="underline" onClick={refresh}>Retry</button></p></section> : !hasWatchlist ? (
           /* Empty Watchlist State with Actionable Starter Recommendations */
           <section className="space-y-3">
             <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display">
@@ -540,8 +440,8 @@ export function HomeForYou({ onNavigate, isActive = true }: HomeForYouProps) {
 
       {sameIdentity && ADR_COMPANIES.some(company=>watchlistSymbols.has(company.symbol)||watchlistSymbols.has(company.scripCode)) && <OvernightAdr key={`adr-${identity}`} active={isActive && watchlistStatus==='ready'} watchlistOnly density={density} watched={sameIdentity && watchlistStatus==='ready' ? [...watchlistSymbols] : []}
         onOpenCompany={company => openIntelModal({ scripCode: company.scripCode, symbol: company.symbol, companyName: company.name })}
-        onOpenStory={() => { setSelectedStoryChapter(undefined); setStoryModalOpen(true); }} />}
-      <ImpactRadar key={identity} active={isActive} identity={identity} onNavigate={onNavigate} density={density} watched={sameIdentity && watchlistStatus==='ready' ? [...watchlistSymbols] : []} watchlistStatus={sameIdentity ? watchlistStatus : 'loading'} onRefreshWatchlist={() => setHomeRefresh(v => v + 1)} />
+        />}
+      <ImpactRadar key={identity} active={isActive} identity={identity} onNavigate={onNavigate} density={density} watched={sameIdentity && watchlistStatus==='ready' ? [...watchlistSymbols] : []} watchlistStatus={sameIdentity ? watchlistStatus : 'loading'} onRefreshWatchlist={refresh} />
       <HomeMarketNews key={`news-${identity}`} watchlistOnly watchlistStatus={sameIdentity ? watchlistStatus : 'loading'} active={isActive} identity={identity} watched={personalTerms} onNavigate={onNavigate} density={density} />
 
       {/* Add Companies Modal */}

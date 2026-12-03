@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
   Check,
+  CalendarDays,
   Sun,
   Moon,
   Sparkles,
@@ -12,7 +13,6 @@ import {
 } from 'lucide-react';
 import { BseNexusLogo } from './ui/BseNexusLogo';
 import { AiIntelligenceLogo } from './ui/AiIntelligenceLogo';
-import { CalendarDateBadge3D } from './ui/CalendarDateBadge3D';
 import { MarketTickerTape } from './ui/MarketTickerTape';
 import { ParticleRibbons } from './ui/ParticleRibbons';
 import { CoreCapabilitiesBento } from './landing/CoreCapabilitiesBento';
@@ -32,6 +32,9 @@ import { PlanCard } from './ui/PlanCard';
 import { PRO_PLAN_LIST, getPlanDisplay } from '../config/plans';
 import { AI_ALLOWANCE_COPY } from '../shared/productFacts';
 import { triggerTapHaptic, triggerStageHaptic } from '../utils/haptics';
+
+import { formatFullDateTime, parseFilingTimestamp } from '../utils/timeFormat';
+import { filingUrl } from '../utils/shareUrls';
 
 interface LandingPageProps {
   onEnterTerminal: (tab?: string) => void;
@@ -158,6 +161,60 @@ function loadExamplesModule() {
       });
   }
   return examplesLoadPromise;
+}
+
+// Read one public disclosure only when requested. A dated example never implies feed health.
+function FilingPreview() {
+  const [entry, setEntry] = useState<{ company: string; title: string; date: string; href: string } | null>(null);
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+  const pending = useRef<AbortController | null>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef(false);
+  useEffect(() => () => pending.current?.abort(), []);
+  async function load() {
+    if (pending.current && !pending.current.signal.aborted) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    setStatus('loading');
+    try {
+      const response = await fetch('/api/announcements?limit=1', {
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]),
+      });
+      if (!response.ok) throw Error('Feed unavailable');
+      const rows = await response.json();
+      const row = Array.isArray(rows) ? rows[0] : null;
+      const id = String(row?.id || row?.newsId || '').trim();
+      const symbol = String(row?.symbol || row?.scrip_cd || '').trim();
+      const when = parseFilingTimestamp(row?.bseTime);
+      const company = typeof row?.companyName === 'string' && row.companyName.trim();
+      const title = typeof row?.subject === 'string' && row.subject.trim();
+      if (!company || !title || !symbol || !id || !when || when > Date.now() + 120000) throw Error('Incomplete filing');
+      if (!controller.signal.aborted) {
+        returnFocus.current = document.activeElement === trigger.current;
+        setEntry({ company, title, date: formatFullDateTime(when), href: new URL(filingUrl(symbol, id)).pathname });
+        setStatus('idle');
+      }
+    } catch {
+      if (!controller.signal.aborted) setStatus('error');
+    } finally {
+      if (pending.current === controller) pending.current = null;
+    }
+  }
+  return <div className="mt-2 text-sm" aria-live="polite">
+    {entry ? <a ref={link => { if (link && returnFocus.current) { returnFocus.current = false; link.focus(); } }} href={entry.href} className="block rounded-xl border border-slate-300 dark:border-slate-700 p-4 break-words focus-visible:outline-2">
+      <span className="text-slate-600 dark:text-slate-300">From the filing feed · {entry.date}</span>
+      <strong className="block mt-2">{entry.company}</strong>
+      <span className="line-clamp-2">{entry.title}</span>
+      <span className="inline-flex items-center gap-1 mt-2 font-semibold">Open filing <ArrowRight size={15} aria-hidden="true" /></span>
+    </a> : <>
+      {status === 'error' && <p>Preview unavailable. You can still open the terminal.</p>}
+      <button ref={trigger} type="button" aria-disabled={status === 'loading'} onClick={load}
+        className="min-h-11 inline-flex items-center gap-2 font-semibold text-blue-700 dark:text-blue-300">
+        {status === 'loading' ? 'Checking the feed…' : status === 'error' ? 'Retry filing preview' : 'Preview a filing from the feed'}
+        <ArrowRight size={15} aria-hidden="true" />
+      </button>
+    </>}
+  </div>;
 }
 
 export const LandingPage: React.FC<LandingPageProps> = ({
@@ -465,9 +522,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 onClick={() => onEnterTerminal()}
                 className="w-full sm:w-auto min-h-11 px-5 sm:px-6 py-2.5 rounded-full bg-[#0b57d0] hover:bg-[#0842a0] active:bg-[#062e6f] dark:bg-[#a8c7fa] dark:hover:bg-[#8ab4f8] dark:active:bg-[#669df6] text-white dark:text-[#062e6f] text-sm font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.24),0_4px_12px_rgba(11,87,208,0.28)] dark:shadow-[0_2px_10px_rgba(168,199,250,0.22)] inline-flex items-center justify-center gap-2.5 transition-all duration-150 active:scale-[0.97] cursor-pointer"
               >
-                <span className="w-6 h-6 rounded-full bg-white flex items-center justify-center shadow-2xs shrink-0">
-                  <GoogleGLogo size={14} />
-                </span>
                 <span>Open Terminal</span>
                 <ArrowRight size={16} />
               </button>
@@ -479,7 +533,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   onClick={e => handleGatedDestination(e, 'results-calendar')}
                   className="min-h-11 inline-flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 py-2 rounded-2xl sm:rounded-full border border-slate-300/90 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold shadow-2xs transition-all active:scale-[0.97]"
                 >
-                  <CalendarDateBadge3D month="NOV" date="17" size="icon" />
+                  <CalendarDays size={21} aria-hidden="true" className="shrink-0" />
                   <span>Earnings calendar</span>
                 </a>
 
@@ -507,6 +561,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
             </div>
 
+            <FilingPreview />
+
             {/* Expandable Company Cards Section:
                 - Default: Logo + Full Company Name + Short Info (NO scrip number, NO truncated names)
                 - On Click: Card expands inline to reveal BSE Scrip Code, Exchange status, and Dossier action */}
@@ -519,7 +575,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   </h2>
                 </div>
                 <span className="text-xs text-slate-500 dark:text-slate-400">
-                  Tap any company card to expand its filing status &amp; scrip code
+                  Choose a company for its BSE code and profile
                 </span>
               </div>
 
@@ -595,7 +651,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
                           <div className="flex items-center justify-between gap-2 pt-0.5">
                             <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                              Official PDF + AI Summary
+                              Explore filings
                             </span>
                             <button
                               type="button"
@@ -647,8 +703,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               className="min-h-14 cursor-pointer px-4 sm:px-6 py-3.5 text-sm font-semibold flex items-center justify-between gap-3 list-none [&::-webkit-details-marker]:hidden hover:bg-slate-100/65 dark:hover:bg-slate-800/55 transition-colors select-none"
             >
               <span className="inline-flex items-center gap-2.5 sm:gap-3 text-slate-900 dark:text-white font-bold min-w-0">
-                <CalendarDateBadge3D month="OCT" date="28" size="icon" />
-                <AiSummariesIcon className="w-6 h-6 sm:w-7 sm:h-7 -ml-1.5 shrink-0" />
+                <AiSummariesIcon className="w-6 h-6 sm:w-7 sm:h-7 shrink-0" />
                 <span className="text-[13px] sm:text-sm leading-snug">
                   Preview the calendar and filing analysis
                 </span>
@@ -662,7 +717,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <CompanyLogo symbol="INFY" size={22} className="rounded-md p-0.5" />
                 </span>
                 <span className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-semibold">
-                  <span>{showExamples ? 'Hide' : 'Expand'}</span>
+                  <span>{showExamples ? 'Hide' : 'Examples'}</span>
                   <ChevronDown
                     size={14}
                     className="transition-transform duration-200 group-open:rotate-180"

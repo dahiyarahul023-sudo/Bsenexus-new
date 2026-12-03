@@ -1,3 +1,4 @@
+import { useCalendarDialog } from '../../hooks/useCalendarDialog';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -87,6 +88,7 @@ export function CommandPalette({
   const { openIntelModal } = useIntelModal();
 
   useBodyScrollLock(isOpen);
+  const dialog = useCalendarDialog(isOpen, onClose);
 
   // Focus input automatically when opened
   useEffect(() => {
@@ -94,7 +96,7 @@ export function CommandPalette({
       setQuery('');
       setSelectedIndex(0);
       setApiResults([]);
-      setTimeout(() => inputRef.current?.focus(), 50);
+      inputRef.current?.focus({ preventScroll: true });
     }
   }, [isOpen]);
 
@@ -448,9 +450,6 @@ export function CommandPalette({
       if (filteredItems[selectedIndex]) {
         filteredItems[selectedIndex].action();
       }
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      onClose();
     }
   };
 
@@ -467,9 +466,8 @@ export function CommandPalette({
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-start justify-center p-3 sm:p-6 sm:pt-20 overscroll-contain"
-      role="dialog"
-      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-start justify-center p-3 sm:p-6 sm:pt-20 [@media(max-height:480px)]:p-2 overscroll-contain"
+      {...dialog}
       aria-label="Command Palette"
     >
       {/* Frosted Backdrop */}
@@ -487,7 +485,7 @@ export function CommandPalette({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: -10 }}
         transition={springSnappy}
-        className="relative w-full max-w-xl bg-white/95 dark:bg-[#181624]/95 backdrop-blur-2xl rounded-2xl border border-slate-200/90 dark:border-[#2D283E] shadow-2xl overflow-hidden z-10 flex flex-col max-h-[82vh]"
+        className="relative w-full max-w-xl bg-white/95 dark:bg-[#181624]/95 backdrop-blur-2xl rounded-2xl border border-slate-200/90 dark:border-[#2D283E] shadow-2xl overflow-hidden z-10 flex flex-col max-h-[min(82dvh,calc(100dvh-6rem))] [@media(max-height:480px)]:max-h-[calc(100dvh-1rem)]"
       >
         {/* Search Header */}
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-100 dark:border-[#2D283E]">
@@ -505,8 +503,9 @@ export function CommandPalette({
               setSelectedIndex(0);
             }}
             onKeyDown={handleKeyDown}
-            placeholder="Search all Indian listed companies, Tata, Adani, BSE scrip (⌘K)..."
-            className="flex-1 bg-transparent text-sm sm:text-base font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
+            aria-label="Search companies, filings and commands"
+            placeholder="Company, BSE code or command"
+            className="min-w-0 flex-1 bg-transparent text-base font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
           />
           {query && (
             <button
@@ -514,15 +513,16 @@ export function CommandPalette({
               onClick={() => {
                 setQuery('');
                 setSelectedIndex(0);
+                inputRef.current?.focus();
               }}
-              className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer rounded-md"
+              aria-label="Clear search"
+              className="grid size-11 place-items-center text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer rounded-md"
             >
               <X size={16} />
             </button>
           )}
-          <div className="hidden sm:flex items-center gap-1 text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-[#252233] px-2 py-0.5 rounded border border-slate-200 dark:border-[#352F48]">
-            <span>ESC</span>
-          </div>
+          <button type="button" onClick={onClose} aria-label="Close search"
+            className="min-h-11 px-2 text-sm font-semibold text-slate-700 dark:text-slate-200">Close</button>
         </div>
 
         {/* Results List */}
@@ -602,7 +602,7 @@ export function CommandPalette({
         </div>
 
         {/* Footer Navigation Hints */}
-        <div className="px-4 py-2.5 border-t border-slate-100 dark:border-[#2D283E] bg-slate-50/50 dark:bg-[#14121E]/50 flex items-center justify-between text-[11px] text-slate-400">
+        <div className="[@media(max-height:480px)]:hidden px-4 py-2.5 border-t border-slate-100 dark:border-[#2D283E] bg-slate-50/50 dark:bg-[#14121E]/50 flex items-center justify-between text-[11px] text-slate-400">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
               <kbd className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-[#252233] text-slate-700 dark:text-slate-300 font-mono text-[9px]">↑↓</kbd> Navigate

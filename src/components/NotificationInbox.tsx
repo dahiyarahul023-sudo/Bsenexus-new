@@ -1,3 +1,4 @@
+import { useCalendarDialog } from '../hooks/useCalendarDialog';
 import { ComponentSkeleton } from './ui/ComponentSkeleton';
 import { emptyNotificationSnapshots, notificationSnapshot, storeNotificationSnapshot, updateNotificationSnapshots, type NotificationFilter } from '../utils/notificationSnapshots';
 import React, { useState, useEffect, useRef } from 'react';
@@ -90,19 +91,11 @@ export function NotificationInbox({
   const [actionFeedback, setActionFeedback] = useState<{error:boolean;message:string} | null>(null);
   const clearConfirmRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      event.stopPropagation();
-      if (isClearing) return;
-      if (confirmClear) setConfirmClear(false);
-      else onClose();
-    };
-    document.addEventListener('keydown',onKeyDown);
-    return () => document.removeEventListener('keydown',onKeyDown);
-  },[isOpen,onClose,confirmClear,isClearing]);
+  const dialog = useCalendarDialog(isOpen, () => {
+    if (isClearing) return;
+    if (confirmClear) setConfirmClear(false);
+    else onClose();
+  });
   useEffect(() => { if(confirmClear) clearConfirmRef.current?.focus(); },[confirmClear]);
   useEffect(() => {
     setConfirmClear(false);
@@ -301,8 +294,7 @@ export function NotificationInbox({
     <div 
       className="fixed inset-0 z-50 flex items-end sm:items-start justify-center sm:justify-end p-0 sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-150 overscroll-contain" 
       onClick={() => {if (!isClearing) onClose();}}
-      role="dialog"
-      aria-modal="true"
+      {...dialog}
       aria-labelledby="notification-inbox-title"
     >
       <div 

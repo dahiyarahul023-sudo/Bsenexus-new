@@ -47,6 +47,7 @@ import { SaveNoteButton } from './notes/SaveNoteButton';
 import { AiSummaryViewer } from './AiSummaryViewer';
 
 function readCachedWatchlists(accountId: string): any[] | null {
+  if (!accountId || accountId === 'guest') return null;
   // Show last cached watchlists instantly on login; fresh data replaces in background.
   try {
     const cached = localStorage.getItem(`bsenexus_watchlists_cache:${accountId}`);
@@ -59,10 +60,9 @@ function readCachedWatchlists(accountId: string): any[] | null {
     const fallback = localStorage.getItem('bse_nexus_watchlist_cache');
     if (fallback) {
       const parsed = JSON.parse(fallback);
-      if (Array.isArray(parsed?.items) && (!parsed.owner || parsed.owner === accountId || accountId === 'guest')) {
+      if (Array.isArray(parsed?.items) && parsed.owner === accountId && Date.now() - (parsed.ts || 0) < 12 * 60 * 60 * 1000) {
         return parsed.items;
       }
-      if (Array.isArray(parsed)) return parsed;
     }
   } catch { /* ignore corrupt cache */ }
   return null;

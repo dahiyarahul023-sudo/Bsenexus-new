@@ -76,8 +76,9 @@ export function FilingPage({ onBack }: { onBack: () => void }) {
           <button
             type="button"
             onClick={onBack}
+            autoFocus
             aria-label="Back to feed"
-            className="w-9 h-9 grid place-items-center rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+            className="w-11 h-11 grid place-items-center rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
           >
             <ArrowLeft size={18} />
           </button>

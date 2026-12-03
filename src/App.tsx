@@ -1,3 +1,4 @@
+import { useAccountWatchlists } from './hooks/useAccountWatchlists';
 import { parseReferralInput } from './utils/referralInput';
 import { safeSessionGetItem } from './utils/safeStorage';
 import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
@@ -457,20 +458,6 @@ function AppContent() {
   });
   const [settings, setSettings] = useState<any>({});
   const [logs, setLogs] = useState([]);
-  const [watchlists, setWatchlists] = useState<any[]>(() => {
-    try {
-      if (typeof window !== 'undefined') {
-        const raw = localStorage.getItem('bse_nexus_watchlist_cache');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed?.items)) return parsed.items;
-          if (Array.isArray(parsed)) return parsed;
-        }
-      }
-    } catch {}
-    return [];
-  });
-  const [watchlistDataOwner, setWatchlistDataOwner] = useState('');
   const [health, setHealth] = useState({ bse: { status: 'unknown', latency: 0 }, telegram: { status: 'unknown', latency: 0 } });
   
   const { user, profile, authLoading, isAdmin, isPro, adminUnlocked, logout, 
@@ -481,9 +468,8 @@ function AppContent() {
   const { showToast } = useToast();
   const { openIntelModal } = useIntelModal();
   const [feedDensity] = useFeedDensity();
-  const watchlistsRequest = useRef<AbortController | null>(null);
-  const watchlistAccount = user?.uid || profile?.uid || 'guest';
-  const watchlistOwner = useRef(watchlistAccount); watchlistOwner.current = watchlistAccount;
+  const watchlistAccount = user?.isAnonymous ? 'guest' : user?.uid || 'guest';
+  const accountLists = useAccountWatchlists(watchlistAccount, ['home', 'impact-radar', 'adr'].includes(activeTab));
   const [serverAuth, setServerAuth] = useState<{ isAuthenticated: boolean; hasPin: boolean } | null>(null);
 
   // Capture ?ref=CODE referral links across all entry points
@@ -725,6 +711,10 @@ function AppContent() {
       case 'results-calendar':
         targetPath = '/results-calendar';
         break;
+      case 'impact-radar':
+      case 'adr':
+        targetPath = '/' + activeTab;
+        break;
       case 'news':
         targetPath = '/?tab=news';
         break;
@@ -917,36 +907,6 @@ function AppContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, user?.uid, profile?.notificationPreferences?.designTheme, isPaidProActive]);
 
-  const fetchWatchlists = async () => {
-    watchlistsRequest.current?.abort();
-    if (!user && !profile) { setWatchlists([]); return; }
-    const controller = new AbortController(); watchlistsRequest.current = controller;
-    const requestedOwner = watchlistAccount;
-    const current = () => !controller.signal.aborted && watchlistOwner.current === requestedOwner;
-    try {
-      const res = await customFetch('/api/watchlists', { signal: controller.signal });
-      if (!res.ok) throw new Error('Watchlists unavailable');
-      const data = await res.json();
-      if (current()) {
-        const items = Array.isArray(data) ? data : [];
-        setWatchlists(items);
-        setWatchlistDataOwner(requestedOwner);
-        try {
-          localStorage.setItem('bse_nexus_watchlist_cache', JSON.stringify({ items, ts: Date.now(), owner: requestedOwner }));
-        } catch {}
-      }
-    } catch {
-      // Keep cached watchlists on network error
-    }
-  };
-
-  useEffect(() => {
-    void fetchWatchlists();
-    const changed = () => { void fetchWatchlists(); };
-    window.addEventListener('watchlists-changed', changed);
-    return () => { watchlistsRequest.current?.abort(); window.removeEventListener('watchlists-changed', changed); };
-  }, [watchlistAccount]);
-
   const checkAuth = async () => {
     try {
       const res = await customFetch('/auth/status');
@@ -1044,8 +1004,9 @@ function AppContent() {
 
   // Render dedicated standalone routes with direct navigation, refresh, and SEO support
 
-  // Leave a shareable page: drop the share route and return to the app home.
+  // A filing opened from the feed has an in-app return entry, unlike a direct link.
   const exitShareRoute = () => {
+    if (window.history.state?.fromFeed) { window.history.back(); return; }
     window.history.pushState(null, '', '/');
     setShareRoute(null);
     setCurrentRoute('home');
@@ -1314,7 +1275,7 @@ function AppContent() {
         <div ref={tabMotion.ref} tabIndex={-1} className="outline-none" aria-label="Page content">
         {(visitedTabs.has('home') || activeTab === 'home') && (
           <div data-screen-page="home" hidden={tabMotion.displayedKey !== 'home'}>
-            <TabErrorBoundary label="home"><Suspense fallback={<TabFallback />}><HomeForYou isActive={activeTab === 'home'} onNavigate={(tab) => handleTabChange(tab)} /></Suspense></TabErrorBoundary>
+            <TabErrorBoundary label="home"><Suspense fallback={<TabFallback />}><HomeForYou key={watchlistAccount} accountLists={accountLists} isActive={activeTab === 'home'} onNavigate={(tab) => handleTabChange(tab)} /></Suspense></TabErrorBoundary>
           </div>
         )}
         {(visitedTabs.has('dashboard') || activeTab === 'dashboard') && (
@@ -1351,7 +1312,7 @@ function AppContent() {
             <TabErrorBoundary label="news">
             <Suspense fallback={<PageSkeleton page="news" />}>
               <NewsPortal
-                watchlists={watchlistDataOwner === watchlistAccount ? watchlists : []}
+                watchlists={accountLists.lists}
                 user={user}
                 onOpenWatchlists={() => handleTabChange('watchlists')}
                 onOpenSettings={() => handleTabChange('settings')}
@@ -1364,13 +1325,16 @@ function AppContent() {
           <div data-screen-page="impact-radar" hidden={tabMotion.displayedKey !== 'impact-radar'}>
             <TabErrorBoundary label="impact-radar">
             <Suspense fallback={<TabFallback />}>
+              {accountLists.stale && <p role="status" className="p-3 text-sm">Showing your last verified watchlist. <button type="button" className="underline" onClick={accountLists.refresh}>Retry</button></p>}
               <ImpactRadar
+                key={watchlistAccount}
                 active={activeTab === 'impact-radar'}
                 identity={watchlistAccount}
                 onNavigate={(tab) => handleTabChange(tab)}
                 density={feedDensity}
-                watched={[]}
-                watchlistStatus="ready"
+                watched={accountLists.symbols}
+                watchlistStatus={accountLists.status}
+                onRefreshWatchlist={accountLists.refresh}
               />
             </Suspense>
             </TabErrorBoundary>
@@ -1382,9 +1346,8 @@ function AppContent() {
             <Suspense fallback={<TabFallback />}>
               <OvernightAdr
                 active={activeTab === 'adr'}
-                watched={[]}
+                watched={accountLists.symbols}
                 onOpenCompany={(company) => openIntelModal({ scripCode: company.scripCode, symbol: company.symbol, companyName: company.name })}
-                onOpenStory={() => handleTabChange('home')}
                 density={feedDensity}
                 watchlistOnly={false}
               />

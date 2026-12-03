@@ -1228,7 +1228,7 @@ function ResultsCalendarView({ isActive }: { isActive?: boolean } = {}) {
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {lastUpdated > 0 && <span className="text-xs text-slate-500 dark:text-slate-400">Checked {formatTimeOnly(lastUpdated)}</span>}
+            {lastUpdated > 0 && <span className="text-xs text-slate-500 dark:text-slate-400">Checked {formatShortDateTime(lastUpdated)}</span>}
             {isSuperAdmin && (
               <button type="button" onClick={() => setCalendarSheet('operations')}
                 className="min-h-9 px-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#252233] cursor-pointer">
