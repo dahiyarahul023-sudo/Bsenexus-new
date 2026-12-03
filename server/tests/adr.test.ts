@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ADR_COMPANIES, adrCompanyFor, adrSeverity, readAdrSnapshot, type AdrSnapshot } from '../../src/shared/adr.js';
-import { adrFromChart, createAdrService, regularCloseAt } from '../services/adrService.js';
+import { adaptYahooChart, adrFromChart, createAdrService, fetchYahooChart, regularCloseAt } from '../services/adrService.js';
 import { adrMorningDate, buildAdrDigest, createAdrAlertWorker, isAdrMorning } from '../services/adrAlerts.js';
 import { createAdrClient } from '../../src/services/adrClient.js';
 import { OvernightAdrView } from '../../src/components/adr/OvernightAdr.js';
@@ -297,4 +297,42 @@ test('a slow refresh can serve dated evidence without authorizing alerts', async
   assert.equal(early.items.length, saved.items.length);
   finish();
   assert.equal((await service.load()).refreshFailed, false);
+});
+
+const rawYahoo = (splits?: Record<string, unknown>) => ({ chart: { result: [{ meta: {
+  symbol: 'INFY', currency: 'USD', exchangeName: 'NYQ', exchangeTimezoneName: 'America/New_York',
+  currentTradingPeriod: { regular: { start: Date.parse('2026-10-21T13:30:00Z') / 1000, end: Date.parse('2026-10-21T20:00:00Z') / 1000 } },
+}, timestamp: [Date.parse('2026-10-20T13:30:00Z') / 1000, Date.parse('2026-10-21T13:30:00Z') / 1000],
+  indicators: { quote: [{ close: [100, 105], volume: [100000, 150000] }] },
+  ...(splits ? { events: { splits } } : {}) }], error: null } });
+
+test('direct Yahoo chart payload adapts into the validated ADR quote', () => {
+  const quote = adrFromChart(ADR_COMPANIES[0], adaptYahooChart(rawYahoo()), now)!;
+  assert.equal(quote.close, 105); assert.equal(quote.previousClose, 100);
+  assert.equal(quote.sessionDate, '2026-10-21'); assert.equal(quote.previousSessionDate, '2026-10-20');
+  assert.equal(quote.sessionCloseAt, Date.parse('2026-10-21T20:00:00Z'));
+  assert.equal(quote.corporateAction, false);
+  const split = { [String(Date.parse('2026-10-21T04:00:00Z') / 1000)]: { date: Date.parse('2026-10-21T04:00:00Z') / 1000, numerator: 2, denominator: 1, splitRatio: '2:1' } };
+  assert.equal(adrFromChart(ADR_COMPANIES[0], adaptYahooChart(rawYahoo(split)), now)!.corporateAction, true);
+  assert.throws(() => adaptYahooChart({ chart: { result: null, error: { code: 'Not Found' } } }), /incomplete/);
+  assert.throws(() => adaptYahooChart({}), /incomplete/);
+});
+
+test('Yahoo chart fetch falls back from query1 to query2 and surfaces total failure', async () => {
+  const original = globalThis.fetch;
+  const hosts: string[] = [];
+  try {
+    globalThis.fetch = async (input: any) => {
+      const url = new URL(String(input));
+      hosts.push(url.hostname);
+      return url.hostname.startsWith('query1')
+        ? new Response('rate limited', { status: 429 })
+        : new Response(JSON.stringify(rawYahoo()), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    };
+    const adapted: any = await fetchYahooChart('INFY', now, new AbortController().signal);
+    assert.deepEqual(hosts, ['query1.finance.yahoo.com', 'query2.finance.yahoo.com']);
+    assert.equal(adrFromChart(ADR_COMPANIES[0], adapted, now)!.close, 105);
+    globalThis.fetch = async () => new Response('blocked', { status: 403 });
+    await assert.rejects(() => fetchYahooChart('INFY', now, new AbortController().signal), /HTTP 403/);
+  } finally { globalThis.fetch = original; }
 });
