@@ -141,7 +141,6 @@ export function UpcomingCatalystsGrid({
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-2.5">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-[11px] font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
-              <CalendarDateBadge3D month="NOV" date="17" size="icon" />
               <span>Results &amp; Catalyst Calendar</span>
             </span>
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-[11px] font-semibold text-amber-700 dark:text-amber-300">

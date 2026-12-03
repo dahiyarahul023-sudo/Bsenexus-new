@@ -58,13 +58,13 @@ async function withDeadline<T>(work: (signal: AbortSignal) => Promise<T>, timeou
 
 export function createAdrService(fetchChart: (symbol: string, now: number, signal: AbortSignal) => Promise<unknown>, clock = Date.now,
   store?: { read: () => Promise<unknown>; save: (snapshot: AdrSnapshot) => Promise<void> },
-  budgets = { providerMs: 9000, storageMs: 2200 }) {
+  budgets = { providerMs: 22000, storageMs: 2200 }) {
   let cached: AdrSnapshot | null = null;
   let lastAttempt = 0;
   let pending: Promise<AdrSnapshot> | null = null;
   let hydrated = false;
   let failedBatches = 0;
-  return { async load(): Promise<AdrSnapshot> {
+  async function load(): Promise<AdrSnapshot> {
     const now = clock();
     if (pending) return pending;
     // First failure retries after one minute; repeated failures back off to 15 minutes.
@@ -109,14 +109,33 @@ export function createAdrService(fetchChart: (symbol: string, now: number, signa
       return cached;
     })().finally(() => { pending = null; });
     return pending;
-  } };
+  }
+
+  // A slow quote batch can finish for the next reader while the page stays responsive.
+  async function readWithin(waitMs: number) {
+    const batch = load();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      return await Promise.race([batch, new Promise<AdrSnapshot & { refreshing: true }>(resolve => {
+        timer = setTimeout(() => {
+          const now = clock();
+          const saved = readAdrSnapshot(cached, now);
+          const snapshot = saved || readAdrSnapshot({ checkedAt: now, items: [] }, now)!;
+          resolve({ ...snapshot, refreshFailed: true, refreshing: true });
+        }, waitMs);
+      })]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return { load, readWithin };
 }
 let client: InstanceType<typeof YahooFinance> | undefined;
 const service = createAdrService(async (symbol, now, signal) => {
   client ||= new YahooFinance({ YF_QUERY_HOST: 'query1.finance.yahoo.com', queue: { concurrency: 5 },
     suppressNotices: ['yahooSurvey'], versionCheck: false,
-    fetch: (url, init) => fetch(url, { ...init, signal: AbortSignal.any([AbortSignal.timeout(8000), ...(init?.signal ? [init.signal] : [])]) }) });
-  // Five fixed ADRs fit one bounded batch. The source budget leaves room for the 15s website request.
-  return client.chart(symbol, { period1: new Date(now - 16 * 86400000), interval: '1d', includePrePost: false, events: 'splits' }, { fetchOptions: { signal } });
+    fetch: (url, init) => fetch(url, { ...init, signal: AbortSignal.any([AbortSignal.timeout(21000), ...(init?.signal ? [init.signal] : [])]) }) });
+  // The page and Story readers have a shorter deadline than the shared provider batch.
+  return client.chart(symbol, { period1: new Date(now - 16 * 86400000), interval: '1d', includePrePost: false, events: 'split' }, { fetchOptions: { signal } });
 }, Date.now, adrSnapshotStore);
-export const getAdrSnapshot = () => service.load();
+export const getAdrSnapshot = () => service.readWithin(8000);

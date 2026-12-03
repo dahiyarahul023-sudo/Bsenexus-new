@@ -4,8 +4,9 @@ import { ChevronRight, ExternalLink, Globe2, RefreshCw, Star } from 'lucide-reac
 import { adrClient } from '../../services/adrClient';
 import { adrCompanyFor, adrIsRecent, adrPercent, adrSessionLabel, adrSeverity, rankAdrs, type AdrQuote, type AdrSnapshot } from '../../shared/adr';
 import { heliosCard } from '../ui/helios';
-import { ActionButton } from '../ui/ActionButton';
 import type { StoryCompany } from '../story/storyTypes';
+
+const MarketStory = React.lazy(() => import('../TodayMarketStoryModal').then(module => ({ default: module.TodayMarketStoryModal })));
 
 function useAdrSnapshot(active: boolean) {
   const [snapshot, setSnapshot] = useState<AdrSnapshot | null>(() => adrClient.peek());
@@ -16,7 +17,11 @@ function useAdrSnapshot(active: boolean) {
     const version = ++epoch.current;
     setLoading(true);
     try { const data = await adrClient.load(force); if (version === epoch.current) { setSnapshot(data); setError(''); } }
-    catch (failure) { if (version === epoch.current) setError(failure instanceof Error ? failure.message : 'Could not check ADR quotes.'); }
+    catch (failure) {
+      if (version !== epoch.current) return;
+      setSnapshot(adrClient.peek());
+      setError(failure instanceof Error ? failure.message : 'Could not check ADR quotes.');
+    }
     finally { if (version === epoch.current) setLoading(false); }
   };
   useEffect(() => {
@@ -62,7 +67,7 @@ export function OvernightAdrView({ snapshot, watched = [], onOpenCompany, onOpen
   const lead = items.find(item => confirmed && adrIsRecent(item, now) && !item.corporateAction && adrSeverity(item.changePercent) !== 'normal');
   if (watchlistOnly && !items.length) return null;
   return <section className={`adr-panel ${heliosCard}`} data-density={density} data-prominent={Boolean(lead)} aria-label="Overnight ADR">
-    <header className="adr-header"><div><h2><Globe2 size={16} aria-hidden="true" /> Overnight ADR</h2><p>{lead ? `${lead.name} ${lead.changePercent < 0 ? 'fell' : 'rose'} ${Math.abs(lead.changePercent).toFixed(2)}% in the US session` : 'Indian companies in the US market'}</p></div>{onOpenStory && <ActionButton size="sm" variant="ghost" onClick={onOpenStory}>Story <ChevronRight size={13} /></ActionButton>}</header>
+    <header className="adr-header"><div><h2><Globe2 size={16} aria-hidden="true" /> Overnight ADR</h2><p>{lead ? `${lead.name} ${lead.changePercent < 0 ? 'fell' : 'rose'} ${Math.abs(lead.changePercent).toFixed(2)}% in the US session` : 'Indian companies in the US market'}</p></div>{onOpenStory && <button type="button" aria-haspopup="dialog" onClick={onOpenStory}>Market story <ChevronRight size={13} /></button>}</header>
     <AdrRows items={expanded ? items : items.slice(0, 3)} watched={watched} onOpenCompany={onOpenCompany} now={now} confirmed={confirmed} />
     <footer className="adr-footer"><span>USD · Yahoo Finance · Regular sessions</span>{items.length > 3 && <button type="button" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? 'Show less' : `View all ${items.length}`}</button>}</footer>
     {snapshot.status === 'partial' && <p className="adr-status" role="status">Some ADR quotes could not be checked.</p>}
@@ -71,15 +76,19 @@ export function OvernightAdrView({ snapshot, watched = [], onOpenCompany, onOpen
   </section>;
 }
 
-export function OvernightAdr({ active = true, watched, onOpenCompany, onOpenStory, density = 'compact', watchlistOnly = false }: {
-  active?: boolean; watched?: string[]; onOpenCompany: (company: StoryCompany) => void; onOpenStory: () => void; density?: FeedDensity; watchlistOnly?: boolean;
+export function OvernightAdr({ active = true, watched, onOpenCompany, density = 'compact', watchlistOnly = false }: {
+  active?: boolean; watched?: string[]; onOpenCompany: (company: StoryCompany) => void; density?: FeedDensity; watchlistOnly?: boolean;
 }) {
   const state = useAdrSnapshot(active);
+  const [storyOpen, setStoryOpen] = useState(false);
+  useEffect(() => { if (!active) setStoryOpen(false); }, [active]);
   if (watchlistOnly && !watched?.length) return null;
   return <div className="adr-owner">
-    {state.snapshot ? <OvernightAdrView watchlistOnly={watchlistOnly} snapshot={state.snapshot} density={density} watched={watched} onOpenCompany={onOpenCompany} onOpenStory={watchlistOnly ? undefined : onOpenStory} />
-      : <section className={`adr-panel ${heliosCard}`} aria-label="Overnight ADR"><h2 className="adr-loading-title">Overnight ADR</h2>{state.loading ? <div className="adr-skeleton" role="status" aria-label="Loading ADR quotes"><span /><span /><span /></div> : <p className="adr-status">ADR quotes are unavailable.</p>}</section>}
-    {(state.error || state.degraded) && <div className="adr-recovery" role="status">{state.error && <span>{state.error}</span>}<ActionButton size="sm" variant="ghost" disabled={state.loading} onClick={() => void state.retry(true)}><RefreshCw size={12} /> Retry ADR quotes</ActionButton></div>}
+    {state.snapshot ? <OvernightAdrView watchlistOnly={watchlistOnly} snapshot={state.snapshot} density={density} watched={watched} onOpenCompany={onOpenCompany} onOpenStory={watchlistOnly ? undefined : () => setStoryOpen(true)} />
+      : <section className={`adr-panel ${heliosCard}`} aria-label="Overnight ADR"><h2 className="adr-loading-title">Overnight ADR</h2>{state.loading ? <div className="adr-skeleton" role="status" aria-label="Loading ADR quotes"><span /><span /><span /></div> : <p className="adr-status">No verified US close is available yet.</p>}</section>}
+    {active && storyOpen && <React.Suspense fallback={<p role="status">Opening market story…</p>}><MarketStory isOpen initialChapterId="market-pulse" onClose={() => setStoryOpen(false)}
+      onOpenCompanyIntel={(scripCode, symbol, name) => onOpenCompany({ scripCode, symbol: symbol || '', name: name || symbol || '' })} /></React.Suspense>}
+    {(state.error || state.degraded) && <div className="adr-recovery" role="status">{state.snapshot && state.error && <span>{state.error}</span>}<button type="button" disabled={state.loading} onClick={() => void state.retry(true)}><RefreshCw size={16} /> {state.loading ? "Checking quotes…" : "Retry ADR quotes"}</button></div>}
   </div>;
 }
 function CompanyAdrContent({ symbol }: { symbol: string }) {

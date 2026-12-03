@@ -93,17 +93,17 @@ test('Impact Radar error state renders Retry action and does not duplicate empty
   const html = renderToStaticMarkup(React.createElement(exports.ImpactRadar, { active: true, identity: 'guest', onNavigate() {}, density: 'standard' }));
   assert.ok(html.includes('Impact Radar could not be updated.'));
   assert.ok(html.includes('Retry'));
-  assert.ok(!html.includes('No sourced events available yet'));
+  assert.ok(!html.includes('No open events right now'));
 
   scenario = { checkedAt: Date.now(), error: null, sourceUnavailable: true };
   const unavailable = renderToStaticMarkup(React.createElement(exports.ImpactRadar, { active: true, identity: 'guest', onNavigate() {}, density: 'standard' }));
   assert.match(unavailable, /Source scan unavailable/);
   assert.match(unavailable, /Retry/);
-  assert.doesNotMatch(unavailable, /No sourced events available yet|Saved events remain available/);
+  assert.doesNotMatch(unavailable, /No open events right now|Saved events remain available/);
 
   scenario = { ...scenario, sourceUnavailable: false };
   const empty = renderToStaticMarkup(React.createElement(exports.ImpactRadar, { active: true, identity: 'guest', onNavigate() {}, density: 'standard' }));
-  assert.match(empty, /No sourced events available yet/);
+  assert.match(empty, /No open events right now/);
   assert.doesNotMatch(empty, /Source scan unavailable/);
 });
 

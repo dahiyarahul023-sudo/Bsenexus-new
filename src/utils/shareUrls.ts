@@ -59,11 +59,12 @@ export function normalizeQuarterKey(raw: string): string {
 }
 
 /** Client-side navigation to a shareable page (no full reload when in-app). */
-export function navigateToFiling(symbol: string, newsId: string): void {
+export function navigateToFiling(symbol: string, newsId: string, fromFeed = false): void {
   if (typeof window === 'undefined') return;
   const path = new URL(filingUrl(symbol, newsId)).pathname;
   if (window.location.pathname !== path) {
-    window.history.pushState(null, '', path);
+    if (fromFeed) window.history.replaceState({ ...window.history.state, returnFiling: newsId }, '');
+    window.history.pushState(fromFeed ? { fromFeed: true } : null, '', path);
     window.dispatchEvent(new PopStateEvent('popstate'));
   }
 }

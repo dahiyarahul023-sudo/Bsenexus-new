@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, ShieldCheck } from 'lucide-react';
-import { CalendarDateBadge3D } from '../ui/CalendarDateBadge3D';
+import { ArrowUpRight, CalendarDays, ShieldCheck } from 'lucide-react';
 import {
   FilingsIcon,
   AiSummariesIcon,
@@ -50,7 +49,7 @@ const PILLARS: PillarItem[] = [
     logos: ['HDFCBANK', 'INFY', 'ICICIBANK', 'SBIN'],
     renderIcon: () => (
       <span className="inline-flex items-center justify-center shrink-0">
-        <CalendarDateBadge3D month="NOV" date="17" day="TUE" size="sm" />
+        <CalendarDays size={30} aria-hidden="true" className="text-emerald-700 dark:text-emerald-300" />
       </span>
     ),
   },

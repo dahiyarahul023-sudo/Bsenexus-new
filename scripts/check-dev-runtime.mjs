@@ -94,16 +94,29 @@ try {
       assert.equal(await page.getByRole('button',{name:/Switch to (light|dark) mode/i}).count(),0);
       await page.getByRole('button',{name:/Search companies, filings, commands/}).click();
       const palette=page.getByRole('dialog',{name:'Command Palette'});
+      await page.setViewportSize({width:740,height:360});
+      await page.locator('html').evaluate(el=>el.style.fontSize='200%');
+      const closeSearch=palette.getByRole('button',{name:'Close search'});
+      const bounds=await closeSearch.boundingBox();
+      assert.ok(bounds && bounds.x >= 0 && bounds.y >= 0 && bounds.x+bounds.width <= 740 && bounds.y+bounds.height <= 360);
+      await page.locator('html').evaluate(el=>el.style.removeProperty('font-size'));
+      await page.setViewportSize({width:1440,height:900});
       await palette.getByRole('textbox').fill('switch to light mode');
       assert.equal(await palette.getByText('Switch to Light Mode',{exact:true}).count(),0);
       await page.keyboard.press('Escape');
+      assert.ok(await page.getByRole('button',{name:/Search companies, filings, commands/}).evaluate(el=>el===document.activeElement));
+      const inbox = page.getByRole('button',{name:/In-app notifications/});
+      await inbox.press('Enter');
+      await page.getByRole('button',{name:'Close notification inbox'}).waitFor();
+      await page.keyboard.press('Escape');
+      assert.ok(await inbox.evaluate(el=>el===document.activeElement));
       await page.goto(origin+'/announcements');
       await page.getByRole('button',{name:/Switch to (light|dark) mode/i}).waitFor();
     }
     if (width === 390) {
       await page.goto(origin+'/announcements');
       await page.getByRole('heading',{name:'Filings',exact:true}).waitFor();
-      for (const phoneWidth of [360,390]) {
+      for (const phoneWidth of [320,360,390,430]) {
         await page.setViewportSize({width:phoneWidth,height:844});
         const controls = await page.locator('.shell-utilities .shell-utility-button:visible').evaluateAll(buttons => buttons.map(button => {
           const bounds = button.getBoundingClientRect();
@@ -115,6 +128,38 @@ try {
         assert.ok(brand && Math.abs((brand.y+brand.height/2)-(controls[0].y+22)) < 2);
         assert.ok(brand.x+brand.width <= controls[0].x && controls.at(-1).x+controls.at(-1).width <= phoneWidth);
       }
+      const row = {id:'keyboard-filing',newsId:'keyboard-filing',companyName:'Fixture Industries',symbol:'FIXTURE',
+        subject:'Company update',scrip_cd:'500325',source:'BSE_PRIMARY',bseTime:new Date().toISOString(),fetched_at:Date.now()};
+      await page.route('**/api/announcements**', route => route.fulfill({json:route.request().url().includes('/keyboard-filing') ? row : [row]}));
+      await page.reload();
+      const openFiling = page.getByRole('button',{name:/Open filing for Fixture Industries/});
+      await openFiling.press('Enter');
+      await page.getByRole('button',{name:'Back to feed'}).click();
+      await openFiling.waitFor();
+      await page.waitForFunction(() => document.activeElement?.id === 'open-filing-keyboard-filing');
+      const checkedAt=Date.now();
+      const close=checkedAt-86400000;
+      const session=ts=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date(ts));
+      const adr={symbol:'INFY',scripCode:'500209',name:'Infosys',adrSymbol:'INFY',currency:'USD',source:'Yahoo Finance',
+        close:105,previousClose:100,changePercent:5,volume:150000,sessionCloseAt:close,sessionDate:session(close),
+        previousSessionDate:session(close-86400000),corporateAction:false};
+      let quoteReads=0;
+      await page.route('**/api/market/adr',route=>route.fulfill(++quoteReads===1
+        ? {status:202,headers:{'Retry-After':'1'},json:{items:[],refreshing:true}}
+        : {json:{checkedAt,items:[adr]}}));
+      await page.goto(origin+'/impact-radar');
+      await page.getByRole('button',{name:'Watchlist Radar',exact:true}).waitFor();
+      assert.equal(new URL(page.url()).pathname,'/impact-radar');
+      await page.goto(origin+'/adr');
+      const story=page.getByRole('button',{name:'Market story',exact:true});
+      await story.press('Enter');
+      assert.equal(quoteReads,2);
+      await page.getByRole('button',{name:'Close stories'}).waitFor();
+      assert.equal(new URL(page.url()).pathname,'/adr');
+      await page.keyboard.press('Escape');
+      await page.getByRole('button',{name:'Close stories'}).waitFor({state:'hidden'});
+      await story.waitFor();
+      assert.ok(await story.evaluate(el=>el===document.activeElement));
       await page.setViewportSize({width:500,height:736});
       await page.goto(origin);
       await page.getByRole('heading',{name:'BSE filings and earnings, in one place'}).waitFor();
@@ -122,6 +167,15 @@ try {
       assert.ok(landingHeight < 6500, 'landing remains compact with examples collapsed');
       console.log('Landing height at 500 × 736:',landingHeight);
       assert.equal(await page.getByRole('link',{name:/\bEarnings calendar\b/i}).getAttribute('href'),'/results-calendar');
+      let reads=0;
+      await page.route('**/api/announcements?limit=1',route=>route.fulfill({json:++reads===1 ? [] : [row]}));
+      const showFiling=page.getByRole('button',{name:'Preview a filing from the feed'});
+      await showFiling.click();
+      await page.getByRole('button',{name:'Retry filing preview'}).click();
+      const evidence=page.getByRole('link',{name:/From the filing feed .*IST.*Fixture Industries/});
+      assert.equal(await evidence.getAttribute('href'),'/filing/FIXTURE/keyboard-filing');
+      assert.equal(reads,2);
+      assert.ok(await evidence.evaluate(el=>el===document.activeElement));
       const preview=page.getByText('Preview the calendar and filing analysis',{exact:true});
       assert.equal(await page.getByText('Demo · Quarterly Earnings Deck',{exact:true}).count(),0);
       await preview.click();

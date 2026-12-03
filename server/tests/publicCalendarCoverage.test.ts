@@ -50,3 +50,11 @@ test("empty public calendar retains the truthful stale state", () => {
   assert.ok(html.includes("No scheduled dates are available in this cached window."));
   assert.ok(html.includes("Cached coverage is stale or unavailable."));
 });
+
+test('calendar displays a single exchange code and IST sync across midnight, with machine-readable UTC', () => {
+  const lastUpdated = Date.parse('2026-10-22T20:30:00Z');
+  const html = renderPublicCalendarShell(base(), { items: [item(0, { symbol: '900000' })], lastUpdated }, now);
+  assert.match(html, /<time datetime="2026-10-22T20:30:00.000Z">23 Oct 2026,? 2:00 am IST<\/time>/i);
+  assert.ok(html.includes('<p>BSE 900000</p>'));
+  assert.ok(!html.includes('900000 · BSE 900000'));
+});

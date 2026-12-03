@@ -69,3 +69,12 @@
     bottom: 4px;
   }
 }
+
+/* A landscape phone or touch tablet can use the wide header. */
+@media (min-width: 768px) and (pointer: coarse) {
+  .shell-utilities .shell-utility-button {
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+}

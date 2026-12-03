@@ -12,11 +12,28 @@ const row=e=>({version:1,id:e.id+':'+e.companies[0].scripCode,eventId:e.id,updat
 const price={date:'2026-10-27',symbol:'PNCINFRA',series:'EQ',close:100,previousClose:100,changePercent:0,high:110,low:90,sourceUrl:'https://nsearchives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_20261027_F_0000.csv.zip'};
 const research={status:'ready',checkedAt:new Date(now).toISOString(),rows:[{...row(pending),materiality:{snapshot:{scripCode:'532648',marketCapInr:1000e7,currency:'INR',quotedAt:'2026-11-02T10:00:00Z',capturedAt:'2026-11-02T13:00:00Z',sourceUrl:'https://finance.yahoo.com/quote/532648.BO/'},amountInr:50e7,amountToCapPercent:5,sizeBand:'under-5000cr',exposureBand:'over-1pct'}},{...row(observed),observation:{session:price,rangePercent:20,volatile:true,baselineMedian:1,baselineCount:12,unusual:false,baselineRangeMedian:2,baselineRangeCount:12,unusualRange:true}}],patterns:[{fact:'relief',scope:'interim',sourceKind:'disclosure',sizeBand:'under-5000cr',exposureBand:'over-1pct',days:365,samples:20,volatile:14,up:10,down:10,medianAbsMove:2,medianRange:7,rangeSamples:20}]};
 let unavailable=false;
-const entry=`import React from 'react';import{createRoot}from'react-dom/client';import{LazyMotion,domAnimation}from'framer-motion';import{ImpactRadar}from'/src/components/ImpactRadar.tsx';import '/src/index.css';createRoot(document.getElementById('root')).render(<LazyMotion features={domAnimation}><main className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white" style={{minHeight:'100vh',padding:12}}><ImpactRadar active identity="guest" onNavigate={()=>{}}/></main></LazyMotion>);`;
+const entry=`import React from 'react';
+import {createRoot} from 'react-dom/client';
+import {LazyMotion,domAnimation} from 'framer-motion';
+import {ImpactRadar} from '/src/components/ImpactRadar.tsx';
+import {useAccountWatchlists} from '/src/hooks/useAccountWatchlists.ts';
+import '/src/index.css';
+function Fixture(){
+  const [owner,setOwner]=React.useState('guest');
+  const lists=useAccountWatchlists(owner,true);
+  return <main className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white" style={{minHeight:'100vh',padding:12}}>
+    <button onClick={()=>setOwner('one')}>First account</button>
+    <button onClick={()=>setOwner('two')}>Second account</button>
+    <ImpactRadar key={owner} active identity={owner} density="compact" onNavigate={()=>{}}
+      watched={lists.symbols} watchlistStatus={lists.status} onRefreshWatchlist={lists.refresh}/>
+  </main>;
+}
+createRoot(document.getElementById('root')).render(<LazyMotion features={domAnimation}><Fixture/></LazyMotion>);`;
 const server=await createServer({root,configFile:root+'/vite.config.ts',server:{host:'127.0.0.1',port:0,hmr:false},plugins:[{name:'radar-qa',enforce:'pre',resolveId(s,i){if(s==='/@radar-qa')return '\0radar-qa';if(i&&/AuthContext/.test(s))return '\0auth';if(i&&s.endsWith('/api'))return '\0api';},load(id){if(id==='\0auth')return 'export const useAuth=()=>({setIsAuthModalOpen(){}})';if(id==='\0api')return 'export const customFetch=(...a)=>fetch(...a)';if(id==='\0radar-qa')return entry;},async transform(s,id){if(id==='\0radar-qa')return (await import('esbuild')).transform(s,{loader:'jsx',jsx:'automatic'});},configureServer(v){v.middlewares.use(async(req,res,next)=>{
  if(req.url.startsWith('/api/impact-radar')){res.setHeader('Content-Type','application/json');let out;
  const activeResearch=unavailable?{...research,status:'unavailable',rows:[]}:research;
- if(req.url.endsWith('/categories'))out={success:true,categories:[]};
+ if(req.url.endsWith('/following'))out={success:true,ids:[],events:[]};
+ else if(req.url.endsWith('/categories'))out={success:true,categories:[]};
  else if(req.url.endsWith('/movement'))out={success:true,id:req.url.split('/').at(-2),movement:{basis:'report-date',anchorDate:'2026-11-03',afterClose:true,status:'unavailable',checkedAt:new Date(now).toISOString(),companies:[]}};
  else if(req.url==='/api/impact-radar')out={success:true,items:[observed,pending],intake:{checkedAt:now},research:activeResearch};
  else {const e=req.url.endsWith('pending')?pending:observed;out={success:true,event:e,updates:[],related:[],research:activeResearch};}
@@ -29,7 +46,7 @@ try {
  const origin=`http://127.0.0.1:${server.httpServer.address().port}`;
  await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());await page.clock.install({time:new Date(now)});await page.goto(origin+'/radar-fixture');
  await page.getByText('Morning watch',{exact:true}).waitFor();
- for(const width of [360,390,768,1440])for(const dark of [false,true]){
+ for(const width of [320,360,390,430,768,1440])for(const dark of [false,true]){
   await page.setViewportSize({width,height:844});await page.locator('html').evaluate((e,d)=>e.classList.toggle('dark',d),dark);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  }
@@ -43,12 +60,42 @@ try {
  await dialog.getByRole('button',{name:'Volatility observed',exact:true}).click();assert.equal(await dialog.locator('article').count(),1);assert.match(await dialog.locator('article').innerText(),/PNC/);
  await dialog.getByRole('button',{name:/^PNC Infratech Ltd: Operating licence revoked/}).click();await dialog.getByRole('heading',{name:'What changed & market reaction'}).waitFor();
  await dialog.getByText(/Absolute close move 0.00%/).waitFor();await dialog.getByText(/Daily range 20.00%/).waitFor();await dialog.getByText(/10.0× usual range/).waitFor();
- for(const width of [360,390,768,1440])for(const dark of [false,true]){await page.setViewportSize({width,height:844});await page.locator('html').evaluate((e,d)=>e.classList.toggle('dark',d),dark);assert.equal(await dialog.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true,'dialog has no horizontal overflow');}
+ for(const width of [320,360,390,430,768,1440])for(const dark of [false,true]){await page.setViewportSize({width,height:844});await page.locator('html').evaluate((e,d)=>e.classList.toggle('dark',d),dark);assert.equal(await dialog.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true,'dialog has no horizontal overflow');}
  assert.equal(await dialog.getByText(/Daily data cannot/).isVisible(),false,'method starts collapsed');
  await dialog.getByText('Pattern archive · 30 / 60 / 365 days',{exact:true}).click();await dialog.getByText(/No completed comparable samples yet/).waitFor();
  await page.keyboard.press('Escape');await page.getByRole('button',{name:/See more/}).waitFor();
  unavailable=true;await page.getByRole('button',{name:'Refresh Impact Radar',exact:true}).click();await page.getByRole('button',{name:/See more/}).click();
  await dialog.getByRole('group',{name:'Market reaction'}).getByRole('button',{name:'All reactions',exact:true}).click();
  await dialog.getByText(/Reaction research is unavailable/).waitFor();assert.equal(await dialog.getByText('Volatility observed',{exact:true}).count()>=1,true,'saved observed badge survives research outage');
- assert.deepEqual(errors,[]);console.log('Radar research browser passed: company-relative volatility watch, flat-close high range, morning priority, volatility filter, sourced detail, missing history, retained outage, modal dismissal, 360/390/768/1440 widths and light/dark.');
+ await page.keyboard.press('Escape');
+ unavailable=false;
+ let deliver;
+ await page.route('**/api/watchlists', route => deliver(route));
+ const scope=page.getByRole('button',{name:'Watchlist Radar',exact:true});
+ async function request(action){
+   let timer;
+   const pending=new Promise((resolve,reject)=>{
+     deliver=resolve;
+     timer=setTimeout(()=>reject(new Error('Watchlist request timed out')),15000);
+   });
+   try {
+     const [route]=await Promise.all([pending,action()]);
+     return (status,lists)=>route.fulfill({status,json:lists});
+   } finally {clearTimeout(timer);}
+ }
+ const first=await request(()=>page.getByText('First account').click());
+ await scope.click();
+ await page.getByText('Checking your watchlist…').waitFor();
+ await first(200,[{is_active:1,items:[{symbol:'532648'}]},{is_active:0,items:['PNCINFRA']}]);
+ await page.getByRole('button',{name:/^Yes Bank Ltd: Court granted/}).waitFor();
+ assert.equal(await page.locator('article').count(),1);
+ const second=await request(()=>page.getByText('Second account').click());
+ await scope.click();
+ await page.getByText('Checking your watchlist…').waitFor();
+ assert.equal(await page.locator('article').count(),0);
+ await second(503,[]);
+ const retry=await request(()=>page.getByRole('button',{name:'Retry watchlist'}).click());
+ await retry(200,[]);
+ await page.getByRole('button',{name:'Open Watchlist'}).waitFor();
+ assert.deepEqual(errors,[]);console.log('Radar research browser passed: company-relative volatility watch, flat-close high range, morning priority, volatility filter, sourced detail, missing history, retained outage, modal dismissal, account switching, delayed membership, retry, 320/360/390/430/768/1440 widths and light/dark.');
 }finally{await browser?.close();await server.close();}

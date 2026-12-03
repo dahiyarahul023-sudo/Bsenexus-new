@@ -266,3 +266,35 @@ test('overlapping workers recheck the owner and cannot authorize a different own
   const wrongOwner = createAdrAlertWorker({ enabled: async () => true, snapshot: async () => snapshot(), users: async () => [user], recipient: async () => ({ user: { ...user, uid: 'owner-b' }, lists }), save: async () => { assert.fail('Wrong owner notified'); }, now: () => now });
   await wrongOwner();
 });
+
+test('a slow cold batch outlives the page deadline and serves all readers without issuing a second batch', async () => {
+  let finish!: () => void;
+  const gate = new Promise<void>(resolve => { finish = resolve; });
+  let requests = 0;
+  const service = createAdrService(async symbol => {
+    requests++;
+    await gate;
+    return chart(symbol);
+  }, () => now);
+  const early = await service.readWithin(5);
+  assert.equal(early.status, 'unavailable');
+  assert.equal('refreshing' in early && early.refreshing, true);
+  finish();
+  const recovered = await service.readWithin(500);
+  assert.equal(recovered.status, 'ready');
+  assert.equal(requests, ADR_COMPANIES.length);
+});
+
+test('a slow refresh can serve dated evidence without authorizing alerts', async () => {
+  let finish!: () => void;
+  const gate = new Promise<void>(resolve => { finish = resolve; });
+  const saved = snapshot();
+  const service = createAdrService(async symbol => { await gate; return chart(symbol); }, () => now + 60000,
+    { read: async () => saved, save: async () => {} });
+  const early = await service.readWithin(10);
+  assert.equal(early.checkedAt, saved.checkedAt);
+  assert.equal(early.refreshFailed, true);
+  assert.equal(early.items.length, saved.items.length);
+  finish();
+  assert.equal((await service.load()).refreshFailed, false);
+});

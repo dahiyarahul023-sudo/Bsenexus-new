@@ -1,3 +1,4 @@
+import { useCalendarDialog } from '../hooks/useCalendarDialog';
 import { sourceHealthLabel } from '../utils/sourceHealth';
 import { PageHeading } from './ui/PageHeading';
 import React, { useState, useEffect, useRef } from 'react';
@@ -173,6 +174,8 @@ export function Announcements({
   const [filterType, setFilterType] = useState('ALL');
   const [selectedItem, setSelectedItem] = useState<any | null>(null);
   const [isMobileDetailOpen, setIsMobileDetailOpen] = useState(false);
+  const detailDialog = useCalendarDialog(isMobileDetailOpen, () => setIsMobileDetailOpen(false));
+  const desktopOpener = useRef<HTMLElement | null>(null);
   const [isSmartClustering, setIsSmartClustering] = useState<boolean>(true);
   const [expandedClusters, setExpandedClusters] = useState<Record<string, boolean>>({});
   const [currentPage, setCurrentPage] = useState(1);
@@ -231,7 +234,7 @@ export function Announcements({
         ? 'flex flex-col gap-2 p-2.5'
         : 'flex flex-col gap-3 p-3.5';
   const listCardPad = density === 'comfortable' ? 'p-4' : density === 'dense' ? 'p-3' : 'p-3.5';
-  const listTitleSize = density === 'comfortable' ? 'text-[15px]' : density === 'dense' ? 'text-[13px]' : 'text-sm';
+  const listTitleSize = density === 'comfortable' ? 'text-lg' : density === 'dense' ? 'text-[15px]' : 'text-base';
 
   // Creative Feature 3: Market-hours aware UI & After-Hours Summary Mode
   const [isMarketHours, setIsMarketHours] = useState<boolean>(() => {
@@ -729,7 +732,7 @@ export function Announcements({
     const nid = item.id || item.newsId;
     markAsRead(item.id);
     if (sym && nid) {
-      navigateToFiling(sym, nid);
+      navigateToFiling(sym, nid, true);
       return;
     }
     setSelectedItem(item);
@@ -742,6 +745,9 @@ export function Announcements({
     // On mobile view, show dedicated Slide-up Bottom Sheet Modal
     if (typeof window !== 'undefined' && window.innerWidth < 1024) {
       setIsMobileDetailOpen(true);
+    } else {
+      desktopOpener.current = document.activeElement as HTMLElement | null;
+      document.getElementById('disclosure-detail-drawer')?.focus({ preventScroll: true });
     }
   };
 
@@ -940,6 +946,20 @@ export function Announcements({
   const totalPages = Math.max(1, Math.ceil(clusteredAnnouncements.length / itemsPerPage));
   const paginatedItems = clusteredAnnouncements.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
+  useEffect(() => {
+    const id = window.history.state?.returnFiling;
+    if (!isActive || !id || !clusteredAnnouncements.length) return;
+    const index = clusteredAnnouncements.findIndex(group => String(group.primaryItem.id || group.primaryItem.newsId) === String(id));
+    if (index < 0) return;
+    const page = Math.floor(index / itemsPerPage) + 1;
+    if (page !== currentPage) { setCurrentPage(page); return; }
+    const target = document.getElementById('open-filing-' + id);
+    if (!target) return;
+    const { returnFiling, ...rest } = window.history.state;
+    window.history.replaceState(rest, '');
+    target.focus();
+  }, [isActive, clusteredAnnouncements, itemsPerPage, currentPage]);
+
   // Calculate unread filings count
   const unreadCount = React.useMemo(() => {
     return announcements.filter(a => {
@@ -964,13 +984,14 @@ export function Announcements({
     const now = Date.now();
     const isFuture = rawTs > now + 120_000;
     const meetingDate = item?.meetingDate || (isFuture ? item?.bseTime : null);
-    const filingTs = isFuture
-      ? (parseFilingTimestamp(item?.fetched_at) || parseFilingTimestamp(item?.bseTimestamp) || now)
-      : (rawTs || parseFilingTimestamp(item?.fetched_at) || now);
+    // The DAO can copy fetched_at into bseTimestamp when exchange time is missing.
+    const published = rawTs;
+    const validPublication = published > 0 && published <= now + 120_000;
+    const filingTs = validPublication ? published : parseFilingTimestamp(item?.fetched_at);
 
     return {
-      relativeTime: formatFilingRelativeTime(filingTs),
-      fullDateTime: formatFullDateTime(filingTs),
+      relativeTime: filingTs ? formatFilingRelativeTime(filingTs) : 'Time unavailable',
+      fullDateTime: filingTs ? (validPublication ? '' : 'Fetched ') + formatFullDateTime(filingTs) : 'Time unavailable',
       dateOnly: formatDateOnly(filingTs),
       meetingDateText: meetingDate ? formatDateOnly(meetingDate) : null,
       isMeetingNotice: Boolean(meetingDate) || item?.category === 'BOARD_MEETING'
@@ -1768,6 +1789,14 @@ export function Announcements({
               const isExpanded = Boolean(expandedClusters[cluster.id]);
               const detectedNoiseType = detectFilingType(item.subject);
               const timeInfo = getFilingTimeInfo(item);
+              const openFiling = (
+                <button type="button" id={'open-filing-' + (item.id || item.newsId)}
+                  aria-label={'Open filing for ' + (item.companyName || item.subject) + ', ' + timeInfo.fullDateTime}
+                  className="block w-full whitespace-normal break-words rounded-md text-left leading-snug focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:focus-visible:outline-emerald-300"
+                  onClick={event => { event.stopPropagation(); handleSelectAnnouncement(item); }}>
+                  {item.companyName || 'Open filing'}
+                </button>
+              );
 
               // ==========================================
               // GRID CARD VIEW (Multi-column desktop & responsive)
@@ -1802,7 +1831,7 @@ export function Announcements({
                         {timeInfo.meetingDateText && (
                           <HeliosPill tone="amber">Meeting: {timeInfo.meetingDateText}</HeliosPill>
                         )}
-                        <HeliosPill tone="slate">{timeInfo.relativeTime}</HeliosPill>
+                        <span className="text-xs leading-5 tabular-nums text-slate-600 dark:text-slate-300" title={timeInfo.relativeTime}>{timeInfo.fullDateTime}</span>
                         <span className="flex-1" />
                         {item.scrip_cd && (
                           <HeliosPill tone="slate" dot={false} className="font-mono">BSE: {item.scrip_cd}</HeliosPill>
@@ -1815,7 +1844,7 @@ export function Announcements({
                         className={cn(heliosTitle, gridTitleSize)}
                         title={item.companyName}
                       >
-                        {item.companyName}
+                        {openFiling}
                       </motion.h3>
 
                       {/* Headline */}
@@ -1836,7 +1865,7 @@ export function Announcements({
                           AI digest ready
                         </span>
                       ) : (
-                        <span className={heliosMeta}>Tap for AI digest & PDF</span>
+                        <span className={heliosMeta}>Open filing</span>
                       )}
                       <div className="flex items-center gap-2">
                         <ShareActionMenu
@@ -1897,7 +1926,7 @@ export function Announcements({
                         <HeliosPill tone="amber">Meeting: {timeInfo.meetingDateText}</HeliosPill>
                       )}
                       <span className="flex-1" />
-                      <HeliosPill tone="slate">{timeInfo.relativeTime}</HeliosPill>
+                      <span className="text-xs leading-5 tabular-nums text-slate-600 dark:text-slate-300" title={timeInfo.relativeTime}>{timeInfo.fullDateTime}</span>
                     </div>
 
                     <div className="min-w-0">
@@ -1907,7 +1936,7 @@ export function Announcements({
                         className={cn("font-extrabold text-slate-900 dark:text-white tracking-tight truncate block font-display", listTitleSize)}
                         title={item.companyName}
                       >
-                        {item.companyName}
+                        {openFiling}
                       </motion.span>
                       <p className="text-[13px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed mt-0.5">
                         {cleanSub.humanTitle ? (
@@ -1932,7 +1961,7 @@ export function Announcements({
                             AI digest ready
                           </span>
                         ) : (
-                          <span className={heliosMeta}>Tap for AI digest</span>
+                          <span className={heliosMeta}>Open filing</span>
                         )}
                         <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform text-slate-400 dark:text-slate-500" />
                       </div>
@@ -1975,7 +2004,7 @@ export function Announcements({
                       <HeliosPill tone="amber">Meeting: {timeInfo.meetingDateText}</HeliosPill>
                     )}
                     <span className="flex-1" />
-                    <HeliosPill tone="slate">{timeInfo.relativeTime}</HeliosPill>
+                    <span className="text-xs leading-5 tabular-nums text-slate-600 dark:text-slate-300" title={timeInfo.relativeTime}>{timeInfo.fullDateTime}</span>
                   </div>
 
                   <div className="min-w-0">
@@ -1983,7 +2012,7 @@ export function Announcements({
                       className={cn("font-extrabold text-slate-900 dark:text-white tracking-tight truncate block font-display", listTitleSize)}
                       title={item.companyName}
                     >
-                      {item.companyName}
+                      {openFiling}
                     </span>
                     <p className="text-[13px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed mt-0.5">
                       {cleanSub.humanTitle ? (
@@ -2137,7 +2166,10 @@ export function Announcements({
         </div>
 
         {/* Right Desktop Column: Persistent Detail Drawer */}
-        <div id="disclosure-detail-drawer" className="hidden lg:flex lg:col-span-1 bg-white dark:bg-[#1A1926] border border-slate-200/80 dark:border-[#2D283E] rounded-xl overflow-hidden shadow-xs flex-col lg:h-[calc(100vh-210px)] lg:min-h-[520px] lg:max-h-[860px] relative scroll-mt-20">
+        <div id="disclosure-detail-drawer" tabIndex={-1} role="region" aria-label="Filing details"
+          onKeyDown={event => {
+            if (event.key === 'Escape' && !event.defaultPrevented) desktopOpener.current?.focus();
+          }} className="hidden lg:flex lg:col-span-1 bg-white dark:bg-[#1A1926] border border-slate-200/80 dark:border-[#2D283E] rounded-xl overflow-hidden shadow-xs flex-col lg:h-[calc(100vh-210px)] lg:min-h-[520px] lg:max-h-[860px] relative scroll-mt-20">
           {selectedItem ? (
             renderDrawerBody(selectedItem, false)
           ) : (
@@ -2169,8 +2201,7 @@ export function Announcements({
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: '100%', opacity: 0 }}
               transition={springMorph}
-              role="dialog"
-              aria-modal="true"
+              {...detailDialog}
               aria-labelledby="mobile-disclosure-detail-title"
               className="relative w-full max-w-lg bg-white dark:bg-[#1A1926] rounded-t-2xl sm:rounded-2xl max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 dark:border-[#2D283E] overflow-hidden z-10 overscroll-contain"
             >

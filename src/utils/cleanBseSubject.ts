@@ -1,3 +1,4 @@
+import { isShareholdingDisclosure } from '../shared/filingPresentation';
 import { isIntimationOrNoticeFiling } from '../shared/resultFiling';
 /**
  * Utility to clean repetitive BSE announcement subject noise.
@@ -19,6 +20,7 @@ export interface CleanSubjectResult {
 }
 
 export function detectHumanTitle(text: string, category?: string): string {
+  if (isShareholdingDisclosure(text)) return 'Shareholding disclosure';
   const t = text.toLowerCase();
   
   // 1. Investor Call, Analyst Meet, Con Call (highest priority to surface substantive meeting nature)

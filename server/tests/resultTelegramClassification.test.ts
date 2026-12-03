@@ -1,3 +1,5 @@
+import { publicFilingPresentation } from '../../src/shared/filingPresentation.js';
+import { detectHumanTitle } from '../../src/utils/cleanBseSubject.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { determinePriority, isSymbolMatch } from '../utils/helpers.js';
@@ -84,4 +86,14 @@ test('a future meeting notice cannot become declared results just by citing Regu
     'Prior intimation of Board Meeting to consider and approve Financial Results under Regulation 29 and Regulation 33',
     'Notice of Board Meeting to consider the financial results under Reg 33',
   ]) assert.equal(determinePriority(subject, '').category, 'BOARD_MEETING');
+});
+
+test('SAST ownership disclosures and LODR meeting notices keep distinct labels, including stored filings', () => {
+  const subject = 'Disclosure under Regulation 7 (2) of SEBI (Prohibition of Insider Trading) and Regulation 29(2) of SEBI (Substantial Acquisition of Shares and Takeover)';
+  assert.equal(determinePriority(subject, '').category, 'SHAREHOLDING_DISCLOSURE');
+  assert.equal(publicFilingPresentation({ subject, category: 'BOARD_MEETING' }).category, 'Shareholding disclosure');
+  assert.equal(detectHumanTitle(subject), 'Shareholding disclosure');
+  const meeting = 'Board Meeting Intimation under Regulation 29(2) of SEBI LODR';
+  assert.equal(determinePriority(meeting, '').category, 'BOARD_MEETING');
+  assert.equal(publicFilingPresentation({ subject: meeting, category: 'BOARD_MEETING' }).category, 'Board meeting');
 });

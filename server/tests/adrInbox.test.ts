@@ -56,7 +56,7 @@ test('durable insert-once survives concurrency/restart and preserves the origina
 
 test('public ADR read exposes partial data and an honest outage without caching failure as an empty success', async t => {
   const snapshot: AdrSnapshot = { checkedAt: 1000, status: 'partial', items: [{ symbol: 'INFY' } as any], unavailableSymbols: ['HDB'] };
-  let current = snapshot; let fail = false;
+  let current: AdrSnapshot & { refreshing?: boolean } = snapshot; let fail = false;
   const app = express(); app.get('/api/market/adr', createAdrHandler(async () => { if (fail) throw Error('private upstream detail'); return current; }));
   const server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
   t.after(() => { server.close(); server.closeAllConnections(); });
@@ -71,6 +71,11 @@ test('public ADR read exposes partial data and an honest outage without caching 
   response = await fetch(url); assert.equal(response.status, 200); assert.equal(response.headers.get('cache-control'), 'public, max-age=30');
   current = { ...snapshot, items: [], status: 'unavailable' };
   response = await fetch(url); assert.equal(response.status, 503); assert.equal(response.headers.get('cache-control'), 'no-store');
+  current = { ...current, refreshing: true };
+  response = await fetch(url);
+  assert.equal(response.status, 202);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.equal(response.headers.get('retry-after'), '17');
   fail = true; response = await fetch(url);
   assert.equal(response.status, 503); assert.deepEqual(await response.json(), { error: 'ADR quotes are unavailable' });
 });

@@ -39,7 +39,14 @@ export function createAdrClient(request: () => Promise<unknown>, clock = Date.no
 }
 export const adrClient = createAdrClient(async () => {
   const { customFetch } = await import('../api');
-  const response = await customFetch('/api/market/adr', { signal: AbortSignal.timeout(15000) });
+  const read = () => customFetch('/api/market/adr', { signal: AbortSignal.timeout(15000) });
+  let response = await read();
+  if (response.status === 202) {
+    // Only a cold cache waits for the existing batch. Saved quotes stay visible.
+    const delay = Number(response.headers.get('Retry-After')) || 17;
+    await new Promise(resolve => setTimeout(resolve, Math.min(25, Math.max(1, delay)) * 1000));
+    response = await read();
+  }
   if (!response.ok) throw new Error('ADR quotes could not be checked. Try again.');
   return response.json();
 }, Date.now, {
