@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceDigest": "1b750b343213f5d477b27eead6840b4e846b24548ddda4fc3571c5479227fb3d",
+  "sourceDigest": "91682d4671346c84e8bec73b174407ba92ea47470d979a65341877eeb62da833",
   "limitations": [
     "Static call sites and reviewed domain membership, not a complete runtime graph.",
     "Mount middleware, computed references, SQL effects, external systems and production state require manual verification.",
@@ -36,6 +36,11 @@
     {
       "path": "metadata.json",
       "sha256": "ac2598b6aaa999a40b1a001a27752a4f684c896ccf7494ed934af6742c1e6303",
+      "importedBy": []
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "071dd902172e7ab8f8826f35e8f6a663cf97b114eceaf5ec43c58471b638e473",
       "importedBy": []
     },
     {
@@ -1829,7 +1834,7 @@
     },
     {
       "path": "server/tests/aiIngress.test.ts",
-      "sha256": "cdc4bca16396e83748ff9d83f6e718df7981fa4ef47d32780a8f21a3253197c9",
+      "sha256": "21349dd25e62b534d0b851e0a6cfbe61babf43854eb25b8222f1cdf591ecbe9a",
       "importedBy": []
     },
     {
@@ -1889,7 +1894,7 @@
     },
     {
       "path": "server/tests/announcementEgress.test.ts",
-      "sha256": "9f84fdae266ef4b72a988ae6660e311181cbc961ee7c646b7800cb43e457ef15",
+      "sha256": "4e45676502b3fdbbd89035c7d5040b9373a336e767350c81bb03a1e53f9254a5",
       "importedBy": []
     },
     {
@@ -2344,7 +2349,7 @@
     },
     {
       "path": "server/tests/pollerStall.test.ts",
-      "sha256": "ef48de8a3f74fa577a1bbee77d39b3b07b3e02ca1785adf02aa81e317f07656d",
+      "sha256": "b8d76da53e6615a86956bb465a5b97cad414435a6a313d52aaea570d6d9984d8",
       "importedBy": []
     },
     {
@@ -4764,7 +4769,9 @@
         "server/services/filingPushDispatcher.ts",
         "server/services/filingPushRuntime.ts",
         "server/services/monitor.ts",
+        "server/tests/announcementEgress.test.ts",
         "server/tests/filingTimestampContract.test.ts",
+        "server/tests/pollerStall.test.ts",
         "src/components/Announcements.tsx",
         "src/components/HomeForYou.tsx",
         "src/components/ResultsCalendar.tsx",
@@ -5601,7 +5608,7 @@
     },
     {
       "path": "src/version.ts",
-      "sha256": "2dd5f76b2a3c26e514913c44d69c086e890a78c4a86d13bbe3913bb4d19c0419",
+      "sha256": "763b2a14e377bf8b84667a66f69f19179839f1da83655a9ae696d3b2cdba8fae",
       "importedBy": [
         "src/components/Layout.tsx",
         "src/components/SettingsTab.tsx",
@@ -9912,6 +9919,12 @@
       "line": 6
     },
     {
+      "source": "server/tests/announcementEgress.test.ts",
+      "target": "src/shared/filingTimestampContract.ts",
+      "kind": "import",
+      "line": 7
+    },
+    {
       "source": "server/tests/announcementFeed.test.ts",
       "target": "src/utils/announcementFeed.ts",
       "kind": "import",
@@ -11107,9 +11120,15 @@
     },
     {
       "source": "server/tests/pollerStall.test.ts",
-      "target": "server/utils/helpers.ts",
+      "target": "src/shared/filingTimestampContract.ts",
       "kind": "import",
       "line": 7
+    },
+    {
+      "source": "server/tests/pollerStall.test.ts",
+      "target": "server/utils/helpers.ts",
+      "kind": "import",
+      "line": 8
     },
     {
       "source": "server/tests/preferenceSaveQueue.test.ts",
@@ -25422,13 +25441,13 @@
     },
     {
       "file": "server/tests/pollerStall.test.ts",
-      "line": 190,
+      "line": 192,
       "function": "Array.from",
       "key": "{ length: 700 }"
     },
     {
       "file": "server/tests/pollerStall.test.ts",
-      "line": 197,
+      "line": 199,
       "function": "Array.from",
       "key": "await exports.getLogs(2500)"
     },
