@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceDigest": "f87bda2e9eb6be91f5f34dee8e8d25a49d6b70f50560ded3b72ddcd793b912ac",
+  "sourceDigest": "1b750b343213f5d477b27eead6840b4e846b24548ddda4fc3571c5479227fb3d",
   "limitations": [
     "Static call sites and reviewed domain membership, not a complete runtime graph.",
     "Mount middleware, computed references, SQL effects, external systems and production state require manual verification.",
@@ -10,7 +10,7 @@
   "files": [
     {
       "path": ".env.example",
-      "sha256": "ec85608ef2955f90128d42596dbfb08c8e39096eb582ca7b970bee7d11189f2c",
+      "sha256": "cdf54bc948cbda6d44ac38983b364e07fbd38ffbbbee46881036212110834b28",
       "importedBy": []
     },
     {
@@ -39,11 +39,6 @@
       "importedBy": []
     },
     {
-      "path": "package-lock.json",
-      "sha256": "071dd902172e7ab8f8826f35e8f6a663cf97b114eceaf5ec43c58471b638e473",
-      "importedBy": []
-    },
-    {
       "path": "package.json",
       "sha256": "35e84d20304f75a96595634a602420224e6b4bcfb930dcebe8dbfea8b86d7524",
       "importedBy": []
@@ -56,6 +51,16 @@
     {
       "path": "public/OneSignalSDKWorker.js",
       "sha256": "2f213985d10e5c5117acfde4f0cab00ad2c13035577ef38c7f0d86d2dd722fbc",
+      "importedBy": []
+    },
+    {
+      "path": "public/assets/aistudio/BSE-Nexus-Push-Implementation-Prompt.md_b026ad22.txt",
+      "sha256": "b026ad2233c46a3fdbbd84a48c6a1b4c835814c922d43638420047334ccd2267",
+      "importedBy": []
+    },
+    {
+      "path": "public/assets/aistudio/test_filing_event.py_4ab9a1e3.txt",
+      "sha256": "4ab9a1e3351b7d6cdcb83bcf550a11f81e7acf04741818567a0d99c1ec4a2140",
       "importedBy": []
     },
     {
@@ -145,7 +150,7 @@
     },
     {
       "path": "scripts/check-performance-budget.mjs",
-      "sha256": "b0a8532feb56ae22fcba19cc390ab7e0e5a84b84cdb063d3288f564ebefa1276",
+      "sha256": "7a90a41ddaf1b7739a5e706361dbf9e38f2062e0e7506e8bcc8eb25bdad6b1ca",
       "importedBy": [
         "server/tests/performanceBudget.test.ts"
       ]
@@ -304,7 +309,7 @@
     },
     {
       "path": "server.ts",
-      "sha256": "57032318f3c25a3f708e10961fd7110379481b6ca1769658ad95e4bfafce2fe5",
+      "sha256": "698c8c42065eed2b9836d8a75f5c225447be0a447861afe9d527658568b8b435",
       "importedBy": [
         "server/tests/routeResolution.test.ts"
       ]
@@ -367,11 +372,14 @@
     },
     {
       "path": "server/ai/market.ts",
-      "sha256": "3049a3fff6a0161b87bdcbebc6e09ff2a842eec08bc326c85a33a78eb5e433c8",
+      "sha256": "616922e2a863e210359b4db93c0bcf7a905c1234cfe58cd94280b4489d5a0143",
       "importedBy": [
         "server/ai/tools.ts",
+        "server/api/routes.ts",
+        "server/services/filingPushRuntime.ts",
         "server/tests/aiConnections.test.ts",
         "server/tests/aiEvidence.test.ts",
+        "server/tests/filingTimestampContract.test.ts",
         "server/tests/mcpDirectoryQuality.test.ts",
         "server/tests/mcpEfficientReads.test.ts",
         "server/tests/mcpToolMatrix.test.ts"
@@ -389,7 +397,7 @@
     },
     {
       "path": "server/ai/policy.ts",
-      "sha256": "f04e0b2bbc78cd261a4ed8779efde744813a2ddfedfdda85723ed61c50f94af9",
+      "sha256": "ddf1b2b07148aa9dd3a85b91da0b993d9895a541ce82b9d58d1cecbaec1da937",
       "importedBy": [
         "scripts/verify-oauth-routing.mjs",
         "server/ai/calendarRead.ts",
@@ -410,12 +418,13 @@
         "server/tests/aiIngress.test.ts",
         "server/tests/mcpDirectoryQuality.test.ts",
         "server/tests/mcpEfficientReads.test.ts",
+        "server/tests/mcpQuotaIsolation.test.ts",
         "server/tests/mcpToolMatrix.test.ts"
       ]
     },
     {
       "path": "server/ai/tools.ts",
-      "sha256": "e59d3e8621ef6aaf7a2a0d5a3b1f3665a2103e7989e3a8cfd0d4d0f8e7b42748",
+      "sha256": "e773b7010891abbc0e0df3dffce211b7bdfeb4e8e51462e5c0298f6e79ef99e2",
       "importedBy": [
         "server/ai/http.ts",
         "server/api/aiPlugin.ts",
@@ -423,6 +432,7 @@
         "server/tests/aiConnectorQuality.test.ts",
         "server/tests/mcpEfficientReads.test.ts",
         "server/tests/mcpPdfSummary.test.ts",
+        "server/tests/mcpQuotaIsolation.test.ts",
         "server/tests/mcpToolMatrix.test.ts"
       ]
     },
@@ -516,7 +526,7 @@
     },
     {
       "path": "server/api/routes.ts",
-      "sha256": "ab906440dc686e9063a1fef1f3d8fc21613931ebf2e682900e3b0dbdebcf6ff9",
+      "sha256": "895caac03334157a25f5e5f550d6e07d052d326fc1c582e7531b0d290e67781d",
       "importedBy": [
         "server.ts",
         "server/tests/aiQuotaAdmin.test.ts",
@@ -603,7 +613,7 @@
     },
     {
       "path": "server/database/announcementDao.ts",
-      "sha256": "ba348cf94bdde0110136ffcc97cb8c7bd52207fde5028e4bd0b0e4a90a4ee11b",
+      "sha256": "8f2ecd0acb37183e09b784d85c8664d359cfe896c21263060eddda1025825deb",
       "importedBy": [
         "server.ts",
         "server/ai/market.ts",
@@ -614,6 +624,7 @@
         "server/services/bse.ts",
         "server/services/companyIntelService.ts",
         "server/services/currentResultEvidence.ts",
+        "server/services/filingPushRuntime.ts",
         "server/services/gemini.ts",
         "server/services/historicalFilings.ts",
         "server/services/impactRadarService.ts",
@@ -667,6 +678,19 @@
       ]
     },
     {
+      "path": "server/database/filingSubscriptionsDao.ts",
+      "sha256": "8d9673aba0c8a9dc56690de3f1f650670136ec49d7ceef4a1b01da6387522a0a",
+      "importedBy": [
+        "server/ai/tools.ts",
+        "server/api/routes.ts",
+        "server/services/filingPushDispatcher.ts",
+        "server/services/filingPushRuntime.ts",
+        "server/tests/filingPushDelivery.test.ts",
+        "server/tests/mcpQuotaIsolation.test.ts",
+        "server/tests/mcpToolMatrix.test.ts"
+      ]
+    },
+    {
       "path": "server/database/firebase.ts",
       "sha256": "f316ad3231eaf10ec117882de7540c836d8e80ce564248ddc59ba9377f0437be",
       "importedBy": [
@@ -711,6 +735,7 @@
         "server/database/announcementDao.ts",
         "server/database/diagnosticsDao.ts",
         "server/database/feedbackDao.ts",
+        "server/database/filingSubscriptionsDao.ts",
         "server/database/firebase.ts",
         "server/database/logDao.ts",
         "server/database/notesDao.ts",
@@ -776,6 +801,7 @@
         "server/api/routes.ts",
         "server/services/adrAlerts.ts",
         "server/services/adrRuntime.ts",
+        "server/services/filingPushRuntime.ts",
         "server/services/monitor.ts",
         "server/tests/adrInbox.test.ts",
         "server/tests/batchOperations.test.ts",
@@ -876,6 +902,7 @@
         "server/security/auth.ts",
         "server/services/adrRuntime.ts",
         "server/services/calendarTelegramDelivery.ts",
+        "server/services/filingPushRuntime.ts",
         "server/services/gemini.ts",
         "server/services/monitor.ts",
         "server/services/resultsCalendarService.ts",
@@ -901,6 +928,7 @@
         "server/database/calendarTelegramDao.ts",
         "server/database/faqQuotaDao.ts",
         "server/database/feedbackDao.ts",
+        "server/database/filingSubscriptionsDao.ts",
         "server/database/giftAccessDao.ts",
         "server/database/impactRadarDao.ts",
         "server/database/indexNowDao.ts",
@@ -945,6 +973,7 @@
       "importedBy": [
         "server/api/routes.ts",
         "server/api/telegramLinks.ts",
+        "server/services/filingPushRuntime.ts",
         "server/services/gemini.ts",
         "server/services/monitor.ts",
         "server/services/stockNewsService.ts"
@@ -991,6 +1020,7 @@
         "server/api/routes.ts",
         "server/services/adrRuntime.ts",
         "server/services/bse.ts",
+        "server/services/filingPushRuntime.ts",
         "server/services/gemini.ts",
         "server/services/monitor.ts",
         "server/services/resultsCalendarService.ts",
@@ -1314,6 +1344,15 @@
       ]
     },
     {
+      "path": "server/services/filingEventContract.ts",
+      "sha256": "52bf33be98fc72864b5ba097dcde23542cfdd29e375a1299bb3bf1cefd1d4056",
+      "importedBy": [
+        "server/database/filingSubscriptionsDao.ts",
+        "server/services/filingPushDispatcher.ts",
+        "server/tests/filingPushDelivery.test.ts"
+      ]
+    },
+    {
       "path": "server/services/filingIndexNow.ts",
       "sha256": "f719c84bb537aaef0f4dd2e03ee6beb0c56758aade25a0bff53893714fbd5f59",
       "importedBy": [
@@ -1321,6 +1360,21 @@
         "server/tests/brandRefreshInbox.test.ts",
         "server/tests/indexNowIngestion.test.ts",
         "server/tests/indexNowQueue.test.ts"
+      ]
+    },
+    {
+      "path": "server/services/filingPushDispatcher.ts",
+      "sha256": "67467d77acc2b4a19c82dac6c663b248329ee4146b03fb5338fe587ae6952156",
+      "importedBy": [
+        "server/services/filingPushRuntime.ts",
+        "server/tests/filingPushDelivery.test.ts"
+      ]
+    },
+    {
+      "path": "server/services/filingPushRuntime.ts",
+      "sha256": "e4e847f23eaaee392afa497f27b3426ebb0af5bb4e3fd3caebc84c04455def11",
+      "importedBy": [
+        "server.ts"
       ]
     },
     {
@@ -1428,16 +1482,17 @@
     },
     {
       "path": "server/services/marketIndicesService.ts",
-      "sha256": "3a1cbfe2cb85faec5b7609d18ed991ed3d297f81f3c3881c7a1b25d21b537c23",
+      "sha256": "07690e1035cca43426fb74f439289b05e9df3077010541c9558c9ba1397fa8e7",
       "importedBy": [
         "server/api/routes.ts",
         "server/services/storyFeedService.ts",
-        "server/tests/followupAudit.test.ts"
+        "server/tests/followupAudit.test.ts",
+        "server/tests/marketTimingsCas2.test.ts"
       ]
     },
     {
       "path": "server/services/monitor.ts",
-      "sha256": "7231cd98a3a6283fd88ba4878b5c7f4cd875204d9d5b6ef49cd02f6aab40dcfb",
+      "sha256": "a6171177d410d73a5e51aeb67db14bf1de119488eb4e352cc2a6c1b5413cd0fb",
       "importedBy": [
         "server.ts",
         "server/ai/tools.ts",
@@ -1674,6 +1729,7 @@
         "server/api/routes.ts",
         "server/security/auth.ts",
         "server/services/aiQuotaService.ts",
+        "server/services/filingPushRuntime.ts",
         "server/services/monitor.ts",
         "server/services/stockNewsService.ts",
         "server/tests/giftAccessApi.test.ts"
@@ -1687,6 +1743,7 @@
         "server/api/routes.ts",
         "server/database/diagnosticsDao.ts",
         "server/services/calendarTelegramDelivery.ts",
+        "server/services/filingPushRuntime.ts",
         "server/services/gemini.ts",
         "server/services/monitor.ts",
         "server/services/stockNewsService.ts",
@@ -2061,8 +2118,18 @@
       "importedBy": []
     },
     {
+      "path": "server/tests/filingPushDelivery.test.ts",
+      "sha256": "09b9d4bdeb75bf27e360dccbfc3d1b13ae4f2d0617daf8aa83f2e2ce9a71c76e",
+      "importedBy": []
+    },
+    {
       "path": "server/tests/filingSource.test.ts",
       "sha256": "f3b18fba42ada76faf43acf18dc39642df7c54c440c0b7d9a1b0af1da1be83f3",
+      "importedBy": []
+    },
+    {
+      "path": "server/tests/filingTimestampContract.test.ts",
+      "sha256": "67395700f53da2abddbb8a2e08a985f9d858c57f22a79fbd279f457934c91548",
       "importedBy": []
     },
     {
@@ -2181,8 +2248,13 @@
       "importedBy": []
     },
     {
+      "path": "server/tests/marketTimingsCas2.test.ts",
+      "sha256": "3f2575506464ff205e0840656ac058ba81470965d14f35c55a99f7cce4ee16ad",
+      "importedBy": []
+    },
+    {
       "path": "server/tests/mcpDirectoryQuality.test.ts",
-      "sha256": "4b7d531446c67cd809617b8cffabf76405b0fed023a3679675db01a611344b94",
+      "sha256": "899b62fef6e2fc5bae3fdb60dbc9cc10534aa0249721ab3934e7eefcbedf7a26",
       "importedBy": []
     },
     {
@@ -2196,8 +2268,13 @@
       "importedBy": []
     },
     {
+      "path": "server/tests/mcpQuotaIsolation.test.ts",
+      "sha256": "0bd144fa911222671a776080bf41e8c42637b032b67cc9c36ff9a259fd0813d9",
+      "importedBy": []
+    },
+    {
       "path": "server/tests/mcpToolMatrix.test.ts",
-      "sha256": "855d3785efdf2ccd7c57469c1c7ea4d47195869cb79b13d0cb44db879f3a0db1",
+      "sha256": "ce111f6494c259351714a9c64b0adee595a13ee1f582b164b5e21321a08b0d7b",
       "importedBy": []
     },
     {
@@ -2278,6 +2355,11 @@
     {
       "path": "server/tests/previewBackendReload.test.ts",
       "sha256": "b6559d4a1a2b58a7d3e9519c9c8dac8b6739c70f6d03ce222f64ddd52b22f7e0",
+      "importedBy": []
+    },
+    {
+      "path": "server/tests/previewRateLimitGuard.test.ts",
+      "sha256": "bc85af843ffbb2b2edebed9b9714d1a925a11a0b5672630424dc97e74146af6c",
       "importedBy": []
     },
     {
@@ -2684,6 +2766,7 @@
         "server/services/bse.ts",
         "server/services/companyIntelService.ts",
         "server/services/currentResultEvidence.ts",
+        "server/services/filingPushRuntime.ts",
         "server/services/historicalFilings.ts",
         "server/services/monitor.ts",
         "server/services/resultsCalendarService.ts",
@@ -2749,7 +2832,7 @@
     },
     {
       "path": "server/utils/readCache.ts",
-      "sha256": "af14bc38010976cc3e70bd58bbd74d7a19b68aed81749579119a8f96e78399ba",
+      "sha256": "dd4d2e92a0d2292bac8d4134e2d325a9c544543cc81aefdbe4b6b5bf1e44fafc",
       "importedBy": [
         "server/api/impactRadar.ts",
         "server/database/announcementDao.ts",
@@ -2850,6 +2933,7 @@
         "server/services/calendarUniverse.ts",
         "server/services/companyIntelService.ts",
         "server/services/filingIndexNow.ts",
+        "server/services/filingPushRuntime.ts",
         "server/services/impactRadarService.ts",
         "server/services/radarCompanyIdentity.ts",
         "server/services/storyFeedService.ts",
@@ -2892,7 +2976,7 @@
     },
     {
       "path": "src/App.tsx",
-      "sha256": "9a9159bd3feb0186da66ba66c5f9d7c79d2a54364d6330551cf25ec4a6f2fc94",
+      "sha256": "2b7b023df18123f28d623598b48f9cc39718e67d0e2e515587e3abdfb5e63bd1",
       "importedBy": [
         "src/main.tsx"
       ]
@@ -3007,7 +3091,7 @@
     },
     {
       "path": "src/components/AlertRulesModal.tsx",
-      "sha256": "ee0b4fc79ba445938e3d8b4954cb9a368796552eb6565e363e73cd49277e48a7",
+      "sha256": "85df285a71411d1185b8b8467f0abee5ad9ac76acd2d750e046289b0a88d5540",
       "importedBy": [
         "src/components/Layout.tsx",
         "src/components/SettingsTab.tsx"
@@ -3015,7 +3099,7 @@
     },
     {
       "path": "src/components/Announcements.tsx",
-      "sha256": "bc94aae9257cc9ccc5d7ae1afe5c789180f4acd32d2b3cff99cae7d13f0e2798",
+      "sha256": "3bca37dac876698924347f0493992e6b55ca35e2685d9fa6b22ede23f312eab5",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -3105,7 +3189,7 @@
     },
     {
       "path": "src/components/HomeForYou.tsx",
-      "sha256": "5038e3f76c5b02f59d3a890066ef600968b3c943c22f84544bd37577e7a7dfc1",
+      "sha256": "f4608e1029659d070259a6c5093edcbb6f1eedb72e0dd80b6d6bae0527ce18cf",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -3135,7 +3219,7 @@
     },
     {
       "path": "src/components/Layout.tsx",
-      "sha256": "203507d767b4916a9181d3b0c0ac4b7d9038339340f1cb9fc3566e2ad81ea3cf",
+      "sha256": "5c933f04a6a52b5b0da2f67337c1c1c786a85b42eb4d2025093df7fae5538784",
       "importedBy": [
         "src/App.tsx"
       ]
@@ -3278,7 +3362,7 @@
     },
     {
       "path": "src/components/ResultsCalendar.tsx",
-      "sha256": "6e94d73d6d5718416bc71e3723ea85dab1f674d9e587dc4cb94104b8c4718880",
+      "sha256": "5edb3e2d41b2373560ed807018f1fcef25c84d89ec4e2b25aca9df658eabba27",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -3368,7 +3452,7 @@
     },
     {
       "path": "src/components/WatchlistManager.tsx",
-      "sha256": "9bdfbb05204ea5f0b66a48554f138ebe70d7c5b89c4f8fa444f886f713a1a64a",
+      "sha256": "eb77f216075e4657551b77a1082bff3150b8215b5dfc5971db56b7c893b6beb1",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -3393,7 +3477,7 @@
     },
     {
       "path": "src/components/filing/FilingPage.tsx",
-      "sha256": "c5349c65cbd34f5e43f67a8c6922651cca633f0d95212697db0c56722ac60ef6",
+      "sha256": "664b4a1abe0c5f194530499909b0d4fcfd29ab716caae5bbcd6d50a76358c240",
       "importedBy": [
         "src/App.tsx"
       ]
@@ -3935,7 +4019,7 @@
     },
     {
       "path": "src/components/ui/MarketClock.tsx",
-      "sha256": "9e0d4062fc60c53273c6943a11da7f8e1b4c98e4ffd6a0a7b154dcc5f8d8c52b",
+      "sha256": "6c88e8e0130db8d7c4f3e9783e7ced7388590d61caa5206ab5936e91a47eddec",
       "importedBy": [
         "src/components/Layout.tsx"
       ]
@@ -4314,6 +4398,7 @@
       "sha256": "b9f047ebb5f3129ef190c6b830aca3ddc04561b53e1991753da44fb199e2df8c",
       "importedBy": [
         "src/App.tsx",
+        "src/components/Layout.tsx",
         "src/components/notes/NoteEditor.tsx",
         "src/components/notes/SaveNoteButton.tsx",
         "src/components/notes/SavedNotesScreen.tsx"
@@ -4637,9 +4722,10 @@
     },
     {
       "path": "src/shared/filingPresentation.ts",
-      "sha256": "3dd6251cfc7cbe254b1d51e750ddc6fb3f485b49bb2e810fed7c60fba6b4512c",
+      "sha256": "1e256cbe5f1076545b4cecc4c78457fd1646585ca25ddd1c36cfb4dddf0eff1e",
       "importedBy": [
         "server.ts",
+        "server/tests/filingTimestampContract.test.ts",
         "server/tests/resultTelegramClassification.test.ts",
         "server/tests/sevenFixes.test.ts",
         "server/utils/helpers.ts",
@@ -4656,6 +4742,7 @@
         "server/database/announcementDao.ts",
         "server/services/calendarOutcomeRead.ts",
         "server/services/currentResultEvidence.ts",
+        "server/services/filingEventContract.ts",
         "server/services/gemini.ts",
         "server/services/monitor.ts",
         "server/tests/calendarOutcomeRead.test.ts",
@@ -4663,7 +4750,26 @@
         "server/tests/filingSource.test.ts",
         "server/tests/pollerStall.test.ts",
         "server/tests/telegramResultDocument.test.ts",
+        "src/shared/filingTimestampContract.ts",
         "src/utils/announcementFeed.ts"
+      ]
+    },
+    {
+      "path": "src/shared/filingTimestampContract.ts",
+      "sha256": "5f2e565640bca1ef8e0ca4187ef8fb4fbc2aa7aa4fe8c2b15049caad6a69b73a",
+      "importedBy": [
+        "server/ai/market.ts",
+        "server/database/announcementDao.ts",
+        "server/services/filingEventContract.ts",
+        "server/services/filingPushDispatcher.ts",
+        "server/services/filingPushRuntime.ts",
+        "server/services/monitor.ts",
+        "server/tests/filingTimestampContract.test.ts",
+        "src/components/Announcements.tsx",
+        "src/components/HomeForYou.tsx",
+        "src/components/ResultsCalendar.tsx",
+        "src/components/WatchlistManager.tsx",
+        "src/shared/filingPresentation.ts"
       ]
     },
     {
@@ -4714,6 +4820,15 @@
         "src/shared/radarReaction.ts",
         "src/utils/impactRadarFeed.ts",
         "src/utils/radarCompanyGroups.ts"
+      ]
+    },
+    {
+      "path": "src/shared/marketTimings.ts",
+      "sha256": "c65ffa78eaecbe7784e234ad24011f39ad28837e50340b428e9a91a7556b3746",
+      "importedBy": [
+        "server/services/marketIndicesService.ts",
+        "server/tests/marketTimingsCas2.test.ts",
+        "src/components/ui/MarketClock.tsx"
       ]
     },
     {
@@ -4817,6 +4932,8 @@
       "importedBy": [
         "server/services/calendarOutcomeRead.ts",
         "server/services/currentResultEvidence.ts",
+        "server/services/filingEventContract.ts",
+        "server/services/filingPushDispatcher.ts",
         "server/services/historicalFilings.ts",
         "server/services/resultDocumentEvidence.ts",
         "server/services/resultsCalendarService.ts",
@@ -5434,7 +5551,7 @@
     },
     {
       "path": "src/utils/telemetry.ts",
-      "sha256": "c1faadc32da1424bc8a5a3a4359f9fafb3016f9b9cd1d16e1d97ee55347ccb62",
+      "sha256": "4dbb219351d0e0474abf791a913d9eaa882ba26317342c58f58c5b643a500aba",
       "importedBy": [
         "src/components/ui/TabErrorBoundary.tsx",
         "src/main.tsx"
@@ -5484,7 +5601,7 @@
     },
     {
       "path": "src/version.ts",
-      "sha256": "43e6e7155e4cd2a43b6534ccbdc1ae29725bc410e8a6d041582d382782144d03",
+      "sha256": "2dd5f76b2a3c26e514913c44d69c086e890a78c4a86d13bbe3913bb4d19c0419",
       "importedBy": [
         "src/components/Layout.tsx",
         "src/components/SettingsTab.tsx",
@@ -5608,6 +5725,11 @@
       "importedBy": []
     },
     {
+      "path": "supabase/migrations/20261206000001_filing_timestamp_and_push_outbox.sql",
+      "sha256": "3e04738747ee76bab899e4def8ddeb55abb58ed916b6eab6faa0d2304a1a5d65",
+      "importedBy": []
+    },
+    {
       "path": "tsconfig.json",
       "sha256": "fe230f869415b896353b6da2775f2087844884bfb7db80d3ba4773d3c701589c",
       "importedBy": []
@@ -5723,169 +5845,169 @@
     },
     {
       "source": "server.ts",
-      "target": "server/sentry.ts",
+      "target": "server/services/filingPushRuntime.ts",
       "kind": "import",
       "line": 6
     },
     {
       "source": "server.ts",
-      "target": "server/security/responseHeaders.ts",
+      "target": "server/sentry.ts",
       "kind": "import",
-      "line": 13
+      "line": 7
     },
     {
       "source": "server.ts",
-      "target": "server/security/cspNonce.ts",
+      "target": "server/security/responseHeaders.ts",
       "kind": "import",
       "line": 14
     },
     {
       "source": "server.ts",
-      "target": "server/security/cspReports.ts",
+      "target": "server/security/cspNonce.ts",
       "kind": "import",
       "line": 15
     },
     {
       "source": "server.ts",
+      "target": "server/security/cspReports.ts",
+      "kind": "import",
+      "line": 16
+    },
+    {
+      "source": "server.ts",
       "target": "server/utils/serverStartup.ts",
       "kind": "import",
-      "line": 19
+      "line": 20
     },
     {
       "source": "server.ts",
       "target": "server/security/auth.ts",
       "kind": "import",
-      "line": 21
+      "line": 22
     },
     {
       "source": "server.ts",
       "target": "server/security/accountRateLimiter.ts",
       "kind": "import",
-      "line": 22
+      "line": 23
     },
     {
       "source": "server.ts",
       "target": "server/api/routes.ts",
       "kind": "import",
-      "line": 23
+      "line": 24
     },
     {
       "source": "server.ts",
       "target": "server/api/announcementCron.ts",
       "kind": "import",
-      "line": 24
+      "line": 25
     },
     {
       "source": "server.ts",
       "target": "server/services/gemini.ts",
       "kind": "import",
-      "line": 25
+      "line": 26
     },
     {
       "source": "server.ts",
       "target": "server/services/monitor.ts",
       "kind": "import",
-      "line": 26
+      "line": 27
     },
     {
       "source": "server.ts",
       "target": "server/services/resultsCalendarService.ts",
       "kind": "import",
-      "line": 27
+      "line": 28
     },
     {
       "source": "server.ts",
       "target": "server/services/bse.ts",
       "kind": "import",
-      "line": 28
+      "line": 29
     },
     {
       "source": "server.ts",
       "target": "server/database/watchlistDao.ts",
       "kind": "import",
-      "line": 29
+      "line": 30
     },
     {
       "source": "server.ts",
       "target": "server/services/telegram.ts",
       "kind": "import",
-      "line": 30
+      "line": 31
     },
     {
       "source": "server.ts",
       "target": "server/services/impactRadarService.ts",
       "kind": "import",
-      "line": 31
+      "line": 32
     },
     {
       "source": "server.ts",
       "target": "server/services/radarPriceSync.ts",
       "kind": "import",
-      "line": 32
+      "line": 33
     },
     {
       "source": "server.ts",
       "target": "server/services/stockNewsService.ts",
       "kind": "import",
-      "line": 33
+      "line": 34
     },
     {
       "source": "server.ts",
       "target": "server/database/logDao.ts",
       "kind": "import",
-      "line": 34
+      "line": 35
     },
     {
       "source": "server.ts",
       "target": "server/utils/helpers.ts",
       "kind": "import",
-      "line": 35
+      "line": 36
     },
     {
       "source": "server.ts",
       "target": "src/utils/timeFormat.ts",
       "kind": "import",
-      "line": 36
+      "line": 37
     },
     {
       "source": "server.ts",
       "target": "server/services/publicCards.ts",
       "kind": "import",
-      "line": 37
+      "line": 38
     },
     {
       "source": "server.ts",
       "target": "server/services/cardImage.ts",
       "kind": "import",
-      "line": 38
+      "line": 39
     },
     {
       "source": "server.ts",
       "target": "src/shared/filingPresentation.ts",
       "kind": "import",
-      "line": 39
+      "line": 40
     },
     {
       "source": "server.ts",
       "target": "server/database/announcementDao.ts",
       "kind": "import",
-      "line": 40
+      "line": 41
     },
     {
       "source": "server.ts",
       "target": "server/utils/stockResolver.ts",
       "kind": "import",
-      "line": 41
-    },
-    {
-      "source": "server.ts",
-      "target": "server/services/companyIntelService.ts",
-      "kind": "import",
       "line": 42
     },
     {
       "source": "server.ts",
-      "target": "server/services/marketGuidesService.ts",
+      "target": "server/services/companyIntelService.ts",
       "kind": "import",
       "line": 43
     },
@@ -5897,111 +6019,117 @@
     },
     {
       "source": "server.ts",
-      "target": "server/database/firebase.ts",
+      "target": "server/services/marketGuidesService.ts",
       "kind": "import",
       "line": 45
     },
     {
       "source": "server.ts",
-      "target": "server/database/localStore.ts",
+      "target": "server/database/firebase.ts",
       "kind": "import",
       "line": 46
     },
     {
       "source": "server.ts",
-      "target": "server/utils/renderCache.ts",
+      "target": "server/database/localStore.ts",
       "kind": "import",
       "line": 47
     },
     {
       "source": "server.ts",
-      "target": "server/services/indexNow.ts",
+      "target": "server/utils/renderCache.ts",
       "kind": "import",
       "line": 48
     },
     {
       "source": "server.ts",
-      "target": "server/services/guideIndexNow.ts",
+      "target": "server/services/indexNow.ts",
       "kind": "import",
       "line": 49
     },
     {
       "source": "server.ts",
-      "target": "server/security/recaptchaService.ts",
+      "target": "server/services/guideIndexNow.ts",
       "kind": "import",
       "line": 50
     },
     {
       "source": "server.ts",
-      "target": "server/services/bse.ts",
+      "target": "server/security/recaptchaService.ts",
       "kind": "import",
       "line": 51
     },
     {
       "source": "server.ts",
-      "target": "server/database/feedbackDao.ts",
+      "target": "server/services/bse.ts",
       "kind": "import",
       "line": 52
     },
     {
       "source": "server.ts",
-      "target": "server/services/seoPrerender.ts",
+      "target": "server/database/feedbackDao.ts",
       "kind": "import",
       "line": 53
     },
     {
       "source": "server.ts",
-      "target": "server/ai/docs.ts",
+      "target": "server/services/seoPrerender.ts",
       "kind": "import",
       "line": 54
     },
     {
       "source": "server.ts",
-      "target": "src/shared/aiDataDisclosure.ts",
+      "target": "server/ai/docs.ts",
       "kind": "import",
       "line": 55
     },
     {
       "source": "server.ts",
-      "target": "src/config/companyDirectory.ts",
+      "target": "src/shared/aiDataDisclosure.ts",
       "kind": "import",
       "line": 56
     },
     {
       "source": "server.ts",
-      "target": "src/config/exchangeCompanies.ts",
+      "target": "src/config/companyDirectory.ts",
       "kind": "import",
       "line": 57
     },
     {
       "source": "server.ts",
-      "target": "server/ai/http.ts",
+      "target": "src/config/exchangeCompanies.ts",
       "kind": "import",
       "line": 58
     },
     {
       "source": "server.ts",
-      "target": "server/services/resultsCalendarService.ts",
+      "target": "server/ai/http.ts",
       "kind": "import",
       "line": 59
     },
     {
       "source": "server.ts",
-      "target": "server/services/publicCalendar.ts",
+      "target": "server/services/resultsCalendarService.ts",
       "kind": "import",
       "line": 60
     },
     {
       "source": "server.ts",
-      "target": "server/utils/spaRoutes.ts",
+      "target": "server/services/publicCalendar.ts",
       "kind": "import",
       "line": 61
     },
     {
       "source": "server.ts",
-      "target": "server/api/aiPlugin.ts",
+      "target": "server/utils/spaRoutes.ts",
       "kind": "import",
       "line": 62
+    },
+    {
+      "source": "server.ts",
+      "target": "server/api/aiPlugin.ts",
+      "kind": "import",
+      "line": 63
     },
     {
       "source": "server/ai/calendarRead.ts",
@@ -6115,31 +6243,37 @@
       "source": "server/ai/market.ts",
       "target": "server/services/resultsCalendarService.ts",
       "kind": "import",
-      "line": 10
+      "line": 11
     },
     {
       "source": "server/ai/market.ts",
       "target": "server/ai/policy.ts",
       "kind": "import",
-      "line": 14
+      "line": 15
     },
     {
       "source": "server/ai/market.ts",
       "target": "server/utils/helpers.ts",
       "kind": "import",
-      "line": 15
+      "line": 16
     },
     {
       "source": "server/ai/market.ts",
       "target": "server/ai/calendarRead.ts",
       "kind": "import",
-      "line": 16
+      "line": 17
     },
     {
       "source": "server/ai/market.ts",
       "target": "server/ai/filingText.ts",
       "kind": "import",
-      "line": 17
+      "line": 18
+    },
+    {
+      "source": "server/ai/market.ts",
+      "target": "src/shared/filingTimestampContract.ts",
+      "kind": "import",
+      "line": 19
     },
     {
       "source": "server/ai/oauth.ts",
@@ -6191,57 +6325,63 @@
     },
     {
       "source": "server/ai/tools.ts",
-      "target": "server/database/announcementDao.ts",
+      "target": "server/database/filingSubscriptionsDao.ts",
       "kind": "import",
       "line": 15
     },
     {
       "source": "server/ai/tools.ts",
-      "target": "server/services/aiQuotaService.ts",
+      "target": "server/database/announcementDao.ts",
       "kind": "import",
       "line": 16
     },
     {
       "source": "server/ai/tools.ts",
-      "target": "server/ai/filingSummary.ts",
+      "target": "server/services/aiQuotaService.ts",
       "kind": "import",
-      "line": 21
+      "line": 17
     },
     {
       "source": "server/ai/tools.ts",
-      "target": "server/database/watchlistDao.ts",
+      "target": "server/ai/filingSummary.ts",
       "kind": "import",
       "line": 22
     },
     {
       "source": "server/ai/tools.ts",
-      "target": "server/services/monitor.ts",
+      "target": "server/database/watchlistDao.ts",
       "kind": "import",
       "line": 23
     },
     {
       "source": "server/ai/tools.ts",
-      "target": "server/ai/policy.ts",
+      "target": "server/services/monitor.ts",
       "kind": "import",
       "line": 24
     },
     {
       "source": "server/ai/tools.ts",
+      "target": "server/ai/policy.ts",
+      "kind": "import",
+      "line": 25
+    },
+    {
+      "source": "server/ai/tools.ts",
       "target": "server/ai/market.ts",
       "kind": "import",
-      "line": 31
+      "line": 32
     },
     {
       "source": "server/ai/tools.ts",
       "target": "server/services/resultsCalendarService.ts",
       "kind": "import",
-      "line": 38
+      "line": 39
     },
     {
       "source": "server/ai/tools.ts",
       "target": "server/ai/calendarRead.ts",
       "kind": "import",
-      "line": 39
+      "line": 40
     },
     {
       "source": "server/api/adr.ts",
@@ -6761,171 +6901,183 @@
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/services/aiQuotaService.ts",
+      "target": "server/database/filingSubscriptionsDao.ts",
       "kind": "import",
       "line": 82
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/services/ai/providerQuotaLedger.ts",
+      "target": "server/ai/market.ts",
       "kind": "import",
       "line": 83
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/services/ai/modelRegistry.ts",
+      "target": "server/services/aiQuotaService.ts",
       "kind": "import",
       "line": 84
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/services/ai/verifyModels.ts",
+      "target": "server/services/ai/providerQuotaLedger.ts",
       "kind": "import",
       "line": 85
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/database/localStore.ts",
+      "target": "server/services/ai/modelRegistry.ts",
       "kind": "import",
       "line": 86
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/services/timelineClassifier.ts",
+      "target": "server/services/ai/verifyModels.ts",
       "kind": "import",
       "line": 87
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/api/search.ts",
+      "target": "server/database/localStore.ts",
       "kind": "import",
       "line": 88
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/services/marketIndicesService.ts",
+      "target": "server/services/timelineClassifier.ts",
       "kind": "import",
       "line": 89
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/services/adrService.ts",
+      "target": "server/api/search.ts",
       "kind": "import",
       "line": 90
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/services/storyFeedService.ts",
+      "target": "server/services/marketIndicesService.ts",
       "kind": "import",
       "line": 91
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/services/oneSignal.ts",
+      "target": "server/services/adrService.ts",
       "kind": "import",
       "line": 92
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/database/diagnosticsDao.ts",
+      "target": "server/services/storyFeedService.ts",
       "kind": "import",
       "line": 93
     },
     {
       "source": "server/api/routes.ts",
+      "target": "server/services/oneSignal.ts",
+      "kind": "import",
+      "line": 94
+    },
+    {
+      "source": "server/api/routes.ts",
+      "target": "server/database/diagnosticsDao.ts",
+      "kind": "import",
+      "line": 95
+    },
+    {
+      "source": "server/api/routes.ts",
       "target": "server/api/seoRoutes.ts",
-      "kind": "import",
-      "line": 102
-    },
-    {
-      "source": "server/api/routes.ts",
-      "target": "server/database/paymentEntitlementsDao.ts",
-      "kind": "import",
-      "line": 103
-    },
-    {
-      "source": "server/api/routes.ts",
-      "target": "server/database/paymentStore.ts",
       "kind": "import",
       "line": 104
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/api/giftAccess.ts",
+      "target": "server/database/paymentEntitlementsDao.ts",
       "kind": "import",
       "line": 105
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/services/subscriptionAccess.ts",
+      "target": "server/database/paymentStore.ts",
       "kind": "import",
       "line": 106
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/api/payments.ts",
+      "target": "server/api/giftAccess.ts",
       "kind": "import",
       "line": 107
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/api/referrals.ts",
+      "target": "server/services/subscriptionAccess.ts",
       "kind": "import",
       "line": 108
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/api/faq.ts",
+      "target": "server/api/payments.ts",
       "kind": "import",
       "line": 109
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/api/notes.ts",
+      "target": "server/api/referrals.ts",
       "kind": "import",
       "line": 110
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/api/impactRadar.ts",
+      "target": "server/api/faq.ts",
       "kind": "import",
       "line": 111
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/utils/renderCache.ts",
+      "target": "server/api/notes.ts",
       "kind": "import",
       "line": 112
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/services/marketGuidesService.ts",
+      "target": "server/api/impactRadar.ts",
       "kind": "import",
       "line": 113
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/database/watchlistDao.ts",
+      "target": "server/utils/renderCache.ts",
       "kind": "import",
       "line": 114
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/ai/http.ts",
+      "target": "server/services/marketGuidesService.ts",
       "kind": "import",
       "line": 115
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/ai/policy.ts",
+      "target": "server/database/watchlistDao.ts",
       "kind": "import",
       "line": 116
     },
     {
       "source": "server/api/routes.ts",
-      "target": "server/api/aiPlugin.ts",
+      "target": "server/ai/http.ts",
       "kind": "import",
       "line": 117
+    },
+    {
+      "source": "server/api/routes.ts",
+      "target": "server/ai/policy.ts",
+      "kind": "import",
+      "line": 118
+    },
+    {
+      "source": "server/api/routes.ts",
+      "target": "server/api/aiPlugin.ts",
+      "kind": "import",
+      "line": 119
     },
     {
       "source": "server/api/search.ts",
@@ -7121,15 +7273,21 @@
     },
     {
       "source": "server/database/announcementDao.ts",
-      "target": "server/utils/readCache.ts",
+      "target": "src/shared/filingTimestampContract.ts",
       "kind": "import",
       "line": 11
     },
     {
       "source": "server/database/announcementDao.ts",
+      "target": "server/utils/readCache.ts",
+      "kind": "import",
+      "line": 12
+    },
+    {
+      "source": "server/database/announcementDao.ts",
       "target": "server/services/storageMonitor.ts",
       "kind": "dynamic",
-      "line": 759
+      "line": 858
     },
     {
       "source": "server/database/calendarHistoryDao.ts",
@@ -7202,6 +7360,24 @@
       "target": "server/database/localStore.ts",
       "kind": "import",
       "line": 2
+    },
+    {
+      "source": "server/database/filingSubscriptionsDao.ts",
+      "target": "server/database/supabase.ts",
+      "kind": "import",
+      "line": 4
+    },
+    {
+      "source": "server/database/filingSubscriptionsDao.ts",
+      "target": "server/database/localStore.ts",
+      "kind": "import",
+      "line": 5
+    },
+    {
+      "source": "server/database/filingSubscriptionsDao.ts",
+      "target": "server/services/filingEventContract.ts",
+      "kind": "import",
+      "line": 6
     },
     {
       "source": "server/database/firebase.ts",
@@ -8146,6 +8322,24 @@
       "line": 1
     },
     {
+      "source": "server/services/filingEventContract.ts",
+      "target": "src/shared/filingSource.ts",
+      "kind": "import",
+      "line": 3
+    },
+    {
+      "source": "server/services/filingEventContract.ts",
+      "target": "src/shared/resultFiling.ts",
+      "kind": "import",
+      "line": 4
+    },
+    {
+      "source": "server/services/filingEventContract.ts",
+      "target": "src/shared/filingTimestampContract.ts",
+      "kind": "import",
+      "line": 5
+    },
+    {
       "source": "server/services/filingIndexNow.ts",
       "target": "src/shared/scripMatching.ts",
       "kind": "import",
@@ -8168,6 +8362,108 @@
       "target": "server/services/indexNowQueue.ts",
       "kind": "import",
       "line": 4
+    },
+    {
+      "source": "server/services/filingPushDispatcher.ts",
+      "target": "server/services/filingEventContract.ts",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "source": "server/services/filingPushDispatcher.ts",
+      "target": "server/database/filingSubscriptionsDao.ts",
+      "kind": "import",
+      "line": 9
+    },
+    {
+      "source": "server/services/filingPushDispatcher.ts",
+      "target": "src/shared/resultFiling.ts",
+      "kind": "import",
+      "line": 17
+    },
+    {
+      "source": "server/services/filingPushDispatcher.ts",
+      "target": "src/shared/filingTimestampContract.ts",
+      "kind": "import",
+      "line": 18
+    },
+    {
+      "source": "server/services/filingPushRuntime.ts",
+      "target": "server/database/announcementDao.ts",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "source": "server/services/filingPushRuntime.ts",
+      "target": "server/database/filingSubscriptionsDao.ts",
+      "kind": "import",
+      "line": 2
+    },
+    {
+      "source": "server/services/filingPushRuntime.ts",
+      "target": "server/database/notificationDao.ts",
+      "kind": "import",
+      "line": 3
+    },
+    {
+      "source": "server/services/filingPushRuntime.ts",
+      "target": "server/database/settingsDao.ts",
+      "kind": "import",
+      "line": 4
+    },
+    {
+      "source": "server/services/filingPushRuntime.ts",
+      "target": "server/database/telegramLinksDao.ts",
+      "kind": "import",
+      "line": 5
+    },
+    {
+      "source": "server/services/filingPushRuntime.ts",
+      "target": "server/database/watchlistDao.ts",
+      "kind": "import",
+      "line": 6
+    },
+    {
+      "source": "server/services/filingPushRuntime.ts",
+      "target": "server/services/subscriptionAccess.ts",
+      "kind": "import",
+      "line": 7
+    },
+    {
+      "source": "server/services/filingPushRuntime.ts",
+      "target": "server/services/telegram.ts",
+      "kind": "import",
+      "line": 8
+    },
+    {
+      "source": "server/services/filingPushRuntime.ts",
+      "target": "server/utils/helpers.ts",
+      "kind": "import",
+      "line": 9
+    },
+    {
+      "source": "server/services/filingPushRuntime.ts",
+      "target": "server/utils/stockResolver.ts",
+      "kind": "import",
+      "line": 10
+    },
+    {
+      "source": "server/services/filingPushRuntime.ts",
+      "target": "server/services/filingPushDispatcher.ts",
+      "kind": "import",
+      "line": 11
+    },
+    {
+      "source": "server/services/filingPushRuntime.ts",
+      "target": "src/shared/filingTimestampContract.ts",
+      "kind": "import",
+      "line": 16
+    },
+    {
+      "source": "server/services/filingPushRuntime.ts",
+      "target": "server/ai/market.ts",
+      "kind": "import",
+      "line": 17
     },
     {
       "source": "server/services/gemini.ts",
@@ -8470,6 +8766,12 @@
       "line": 1
     },
     {
+      "source": "server/services/marketIndicesService.ts",
+      "target": "src/shared/marketTimings.ts",
+      "kind": "import",
+      "line": 2
+    },
+    {
       "source": "server/services/monitor.ts",
       "target": "server/services/subscriptionAccess.ts",
       "kind": "import",
@@ -8519,81 +8821,87 @@
     },
     {
       "source": "server/services/monitor.ts",
-      "target": "server/services/telegram.ts",
+      "target": "src/shared/filingTimestampContract.ts",
       "kind": "import",
       "line": 9
     },
     {
       "source": "server/services/monitor.ts",
-      "target": "server/services/gemini.ts",
+      "target": "server/services/telegram.ts",
       "kind": "import",
       "line": 10
     },
     {
       "source": "server/services/monitor.ts",
-      "target": "server/database/watchlistDao.ts",
+      "target": "server/services/gemini.ts",
       "kind": "import",
       "line": 11
     },
     {
       "source": "server/services/monitor.ts",
-      "target": "server/database/usersDao.ts",
+      "target": "server/database/watchlistDao.ts",
       "kind": "import",
       "line": 12
     },
     {
       "source": "server/services/monitor.ts",
-      "target": "server/database/announcementDao.ts",
+      "target": "server/database/usersDao.ts",
       "kind": "import",
       "line": 13
     },
     {
       "source": "server/services/monitor.ts",
-      "target": "server/utils/helpers.ts",
+      "target": "server/database/announcementDao.ts",
       "kind": "import",
       "line": 14
     },
     {
       "source": "server/services/monitor.ts",
-      "target": "server/database/notificationDao.ts",
+      "target": "server/utils/helpers.ts",
       "kind": "import",
       "line": 15
     },
     {
       "source": "server/services/monitor.ts",
-      "target": "server/database/alertRulesDao.ts",
+      "target": "server/database/notificationDao.ts",
       "kind": "import",
       "line": 16
     },
     {
       "source": "server/services/monitor.ts",
-      "target": "server/services/timelineClassifier.ts",
+      "target": "server/database/alertRulesDao.ts",
       "kind": "import",
       "line": 17
     },
     {
       "source": "server/services/monitor.ts",
-      "target": "server/utils/alertDecision.ts",
+      "target": "server/services/timelineClassifier.ts",
       "kind": "import",
       "line": 18
     },
     {
       "source": "server/services/monitor.ts",
-      "target": "server/services/oneSignal.ts",
+      "target": "server/utils/alertDecision.ts",
       "kind": "import",
       "line": 19
     },
     {
       "source": "server/services/monitor.ts",
-      "target": "server/database/telegramResultDao.ts",
+      "target": "server/services/oneSignal.ts",
       "kind": "import",
       "line": 20
     },
     {
       "source": "server/services/monitor.ts",
-      "target": "server/services/indexNow.ts",
+      "target": "server/database/telegramResultDao.ts",
       "kind": "import",
       "line": 21
+    },
+    {
+      "source": "server/services/monitor.ts",
+      "target": "server/services/indexNow.ts",
+      "kind": "import",
+      "line": 22
     },
     {
       "source": "server/services/publicCalendar.ts",
@@ -10156,6 +10464,24 @@
       "line": 15
     },
     {
+      "source": "server/tests/filingPushDelivery.test.ts",
+      "target": "server/services/filingEventContract.ts",
+      "kind": "import",
+      "line": 6
+    },
+    {
+      "source": "server/tests/filingPushDelivery.test.ts",
+      "target": "server/database/filingSubscriptionsDao.ts",
+      "kind": "import",
+      "line": 14
+    },
+    {
+      "source": "server/tests/filingPushDelivery.test.ts",
+      "target": "server/services/filingPushDispatcher.ts",
+      "kind": "import",
+      "line": 15
+    },
+    {
       "source": "server/tests/filingSource.test.ts",
       "target": "src/shared/filingSource.ts",
       "kind": "import",
@@ -10166,6 +10492,24 @@
       "target": "src/utils/announcementFeed.ts",
       "kind": "import",
       "line": 4
+    },
+    {
+      "source": "server/tests/filingTimestampContract.test.ts",
+      "target": "src/shared/filingTimestampContract.ts",
+      "kind": "import",
+      "line": 3
+    },
+    {
+      "source": "server/tests/filingTimestampContract.test.ts",
+      "target": "src/shared/filingPresentation.ts",
+      "kind": "import",
+      "line": 9
+    },
+    {
+      "source": "server/tests/filingTimestampContract.test.ts",
+      "target": "server/ai/market.ts",
+      "kind": "import",
+      "line": 10
     },
     {
       "source": "server/tests/firestoreRulesSecurity.test.ts",
@@ -10504,6 +10848,18 @@
       "line": 9
     },
     {
+      "source": "server/tests/marketTimingsCas2.test.ts",
+      "target": "src/shared/marketTimings.ts",
+      "kind": "import",
+      "line": 3
+    },
+    {
+      "source": "server/tests/marketTimingsCas2.test.ts",
+      "target": "server/services/marketIndicesService.ts",
+      "kind": "import",
+      "line": 9
+    },
+    {
       "source": "server/tests/mcpDirectoryQuality.test.ts",
       "target": "server/ai/calendarRead.ts",
       "kind": "import",
@@ -10582,6 +10938,24 @@
       "line": 4
     },
     {
+      "source": "server/tests/mcpQuotaIsolation.test.ts",
+      "target": "server/ai/tools.ts",
+      "kind": "import",
+      "line": 3
+    },
+    {
+      "source": "server/tests/mcpQuotaIsolation.test.ts",
+      "target": "server/ai/policy.ts",
+      "kind": "import",
+      "line": 4
+    },
+    {
+      "source": "server/tests/mcpQuotaIsolation.test.ts",
+      "target": "server/database/filingSubscriptionsDao.ts",
+      "kind": "import",
+      "line": 5
+    },
+    {
       "source": "server/tests/mcpToolMatrix.test.ts",
       "target": "server/ai/tools.ts",
       "kind": "import",
@@ -10622,6 +10996,12 @@
       "target": "server/ai/filingSummary.ts",
       "kind": "import",
       "line": 15
+    },
+    {
+      "source": "server/tests/mcpToolMatrix.test.ts",
+      "target": "server/database/filingSubscriptionsDao.ts",
+      "kind": "import",
+      "line": 16
     },
     {
       "source": "server/tests/navigationMetrics.test.ts",
@@ -11785,205 +12165,199 @@
       "source": "src/App.tsx",
       "target": "src/components/Announcements.tsx",
       "kind": "dynamic",
-      "line": 67
+      "line": 69
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/HomeForYou.tsx",
       "kind": "dynamic",
-      "line": 68
+      "line": 70
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/WatchlistManager.tsx",
       "kind": "dynamic",
-      "line": 71
+      "line": 73
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/ResultsCalendar.tsx",
       "kind": "dynamic",
-      "line": 72
+      "line": 74
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/NewsPortal.tsx",
       "kind": "dynamic",
-      "line": 73
+      "line": 75
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/StorageManager.tsx",
       "kind": "dynamic",
-      "line": 74
+      "line": 76
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/AdminDiagnostics.tsx",
       "kind": "dynamic",
-      "line": 75
+      "line": 77
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/LogsTab.tsx",
       "kind": "dynamic",
-      "line": 76
+      "line": 78
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/SettingsTab.tsx",
       "kind": "dynamic",
-      "line": 77
+      "line": 79
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/seo/SeoStudio.tsx",
       "kind": "dynamic",
-      "line": 78
+      "line": 80
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/ImpactRadar.tsx",
       "kind": "dynamic",
-      "line": 79
+      "line": 81
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/adr/OvernightAdr.tsx",
       "kind": "dynamic",
-      "line": 80
+      "line": 82
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/Layout.tsx",
-      "kind": "dynamic",
-      "line": 143
-    },
-    {
-      "source": "src/App.tsx",
-      "target": "src/components/AuthModal.tsx",
-      "kind": "dynamic",
-      "line": 144
-    },
-    {
-      "source": "src/App.tsx",
-      "target": "src/components/ProUpgradeModal.tsx",
       "kind": "dynamic",
       "line": 145
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/AdminPinModal.tsx",
+      "target": "src/components/AuthModal.tsx",
       "kind": "dynamic",
       "line": 146
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/ProCheckoutView.tsx",
+      "target": "src/components/ProUpgradeModal.tsx",
       "kind": "dynamic",
       "line": 147
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/ProReceiptView.tsx",
+      "target": "src/components/AdminPinModal.tsx",
       "kind": "dynamic",
       "line": 148
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/filing/FilingPage.tsx",
+      "target": "src/components/ProCheckoutView.tsx",
       "kind": "dynamic",
       "line": 149
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/results/ResultsPage.tsx",
+      "target": "src/components/ProReceiptView.tsx",
       "kind": "dynamic",
       "line": 150
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/notes/NoteEditor.tsx",
+      "target": "src/components/filing/FilingPage.tsx",
       "kind": "dynamic",
       "line": 151
     },
     {
       "source": "src/App.tsx",
+      "target": "src/components/results/ResultsPage.tsx",
+      "kind": "dynamic",
+      "line": 152
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/notes/NoteEditor.tsx",
+      "kind": "dynamic",
+      "line": 153
+    },
+    {
+      "source": "src/App.tsx",
       "target": "src/hooks/useScrollRestoration.ts",
-      "kind": "import",
-      "line": 174
-    },
-    {
-      "source": "src/App.tsx",
-      "target": "src/components/ui/TabErrorBoundary.tsx",
-      "kind": "import",
-      "line": 175
-    },
-    {
-      "source": "src/App.tsx",
-      "target": "src/utils/scrollState.ts",
       "kind": "import",
       "line": 176
     },
     {
       "source": "src/App.tsx",
-      "target": "src/utils/shareUrls.ts",
+      "target": "src/components/ui/TabErrorBoundary.tsx",
       "kind": "import",
       "line": 177
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/PricingPage.tsx",
-      "kind": "dynamic",
+      "target": "src/utils/scrollState.ts",
+      "kind": "import",
       "line": 178
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/GuidesPage.tsx",
-      "kind": "dynamic",
+      "target": "src/utils/shareUrls.ts",
+      "kind": "import",
       "line": 179
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/CompaniesPage.tsx",
+      "target": "src/components/PricingPage.tsx",
       "kind": "dynamic",
       "line": 180
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/TrustPages.tsx",
+      "target": "src/components/GuidesPage.tsx",
       "kind": "dynamic",
       "line": 181
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/AiPluginPage.tsx",
+      "target": "src/components/CompaniesPage.tsx",
       "kind": "dynamic",
       "line": 182
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/GiftActivationPage.tsx",
+      "target": "src/components/TrustPages.tsx",
       "kind": "dynamic",
       "line": 183
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/NotFoundPage.tsx",
+      "target": "src/components/AiPluginPage.tsx",
       "kind": "dynamic",
       "line": 184
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/AuthModal.tsx",
+      "target": "src/components/GiftActivationPage.tsx",
       "kind": "dynamic",
-      "line": 956
+      "line": 185
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/Layout.tsx",
+      "target": "src/components/NotFoundPage.tsx",
       "kind": "dynamic",
-      "line": 957
+      "line": 186
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/AuthModal.tsx",
+      "kind": "dynamic",
+      "line": 960
     },
     {
       "source": "src/api.ts",
@@ -12251,141 +12625,147 @@
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/utils/cleanBseSubject.ts",
+      "target": "src/shared/filingTimestampContract.ts",
       "kind": "import",
       "line": 22
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/utils/pdfHelper.ts",
+      "target": "src/utils/cleanBseSubject.ts",
       "kind": "import",
       "line": 23
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/utils/shareUrls.ts",
+      "target": "src/utils/pdfHelper.ts",
       "kind": "import",
       "line": 24
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/context/AuthContext.tsx",
+      "target": "src/utils/shareUrls.ts",
       "kind": "import",
       "line": 25
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/context/IntelModalContext.tsx",
+      "target": "src/context/AuthContext.tsx",
       "kind": "import",
       "line": 26
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/utils/aiQuota.ts",
+      "target": "src/context/IntelModalContext.tsx",
       "kind": "import",
       "line": 27
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/hooks/useBodyScrollLock.ts",
+      "target": "src/utils/aiQuota.ts",
       "kind": "import",
       "line": 28
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/hooks/useFeedDensity.ts",
+      "target": "src/hooks/useBodyScrollLock.ts",
       "kind": "import",
       "line": 29
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/hooks/usePullToRefresh.ts",
+      "target": "src/hooks/useFeedDensity.ts",
       "kind": "import",
       "line": 30
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/hooks/useVisibilityInterval.ts",
+      "target": "src/hooks/usePullToRefresh.ts",
       "kind": "import",
       "line": 31
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/components/ui/PullToRefreshIndicator.tsx",
+      "target": "src/hooks/useVisibilityInterval.ts",
       "kind": "import",
       "line": 32
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/components/ui/ActionButton.tsx",
+      "target": "src/components/ui/PullToRefreshIndicator.tsx",
       "kind": "import",
       "line": 33
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/utils/clusterAnnouncements.ts",
+      "target": "src/components/ui/ActionButton.tsx",
       "kind": "import",
       "line": 34
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/utils/noiseFilter.ts",
+      "target": "src/utils/clusterAnnouncements.ts",
       "kind": "import",
       "line": 35
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/utils/cache.ts",
+      "target": "src/utils/noiseFilter.ts",
       "kind": "import",
       "line": 36
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/utils/announcementFeed.ts",
+      "target": "src/utils/cache.ts",
       "kind": "import",
       "line": 37
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/utils/motionTokens.ts",
+      "target": "src/utils/announcementFeed.ts",
       "kind": "import",
       "line": 38
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/components/AiSummaryViewer.tsx",
+      "target": "src/utils/motionTokens.ts",
       "kind": "import",
-      "line": 51
+      "line": 39
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/components/ui/helios.tsx",
+      "target": "src/components/AiSummaryViewer.tsx",
       "kind": "import",
       "line": 52
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/components/ui/motion/WatchlistStarButton.tsx",
+      "target": "src/components/ui/helios.tsx",
       "kind": "import",
       "line": 53
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/components/ui/motion/ShareActionMenu.tsx",
+      "target": "src/components/ui/motion/WatchlistStarButton.tsx",
       "kind": "import",
       "line": 54
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/components/notes/SaveNoteButton.tsx",
+      "target": "src/components/ui/motion/ShareActionMenu.tsx",
       "kind": "import",
       "line": 55
     },
     {
       "source": "src/components/Announcements.tsx",
-      "target": "src/components/ui/motion/RollingNumber.tsx",
+      "target": "src/components/notes/SaveNoteButton.tsx",
       "kind": "import",
       "line": 56
+    },
+    {
+      "source": "src/components/Announcements.tsx",
+      "target": "src/components/ui/motion/RollingNumber.tsx",
+      "kind": "import",
+      "line": 57
     },
     {
       "source": "src/components/AuthModal.tsx",
@@ -12911,51 +13291,57 @@
     },
     {
       "source": "src/components/HomeForYou.tsx",
-      "target": "src/utils/cleanBseSubject.ts",
+      "target": "src/shared/filingTimestampContract.ts",
       "kind": "import",
       "line": 37
     },
     {
       "source": "src/components/HomeForYou.tsx",
-      "target": "src/utils/pdfHelper.ts",
+      "target": "src/utils/cleanBseSubject.ts",
       "kind": "import",
       "line": 38
     },
     {
       "source": "src/components/HomeForYou.tsx",
-      "target": "src/utils/calendarDateTile.ts",
+      "target": "src/utils/pdfHelper.ts",
       "kind": "import",
       "line": 39
     },
     {
       "source": "src/components/HomeForYou.tsx",
-      "target": "src/hooks/useBodyScrollLock.ts",
+      "target": "src/utils/calendarDateTile.ts",
       "kind": "import",
       "line": 40
     },
     {
       "source": "src/components/HomeForYou.tsx",
-      "target": "src/hooks/useFeedDensity.ts",
+      "target": "src/hooks/useBodyScrollLock.ts",
       "kind": "import",
       "line": 41
     },
     {
       "source": "src/components/HomeForYou.tsx",
-      "target": "src/components/ui/helios.tsx",
+      "target": "src/hooks/useFeedDensity.ts",
       "kind": "import",
       "line": 42
     },
     {
       "source": "src/components/HomeForYou.tsx",
-      "target": "src/utils/motionTokens.ts",
+      "target": "src/components/ui/helios.tsx",
       "kind": "import",
       "line": 43
     },
     {
       "source": "src/components/HomeForYou.tsx",
-      "target": "src/components/ui/ActionButton.tsx",
+      "target": "src/utils/motionTokens.ts",
       "kind": "import",
       "line": 44
+    },
+    {
+      "source": "src/components/HomeForYou.tsx",
+      "target": "src/components/ui/ActionButton.tsx",
+      "kind": "import",
+      "line": 45
     },
     {
       "source": "src/components/HomeMarketNews.tsx",
@@ -13259,225 +13645,237 @@
     },
     {
       "source": "src/components/Layout.tsx",
-      "target": "src/components/ui/SupportFloat.tsx",
+      "target": "src/components/ui/AutosaveIndicator.tsx",
       "kind": "import",
       "line": 25
     },
     {
       "source": "src/components/Layout.tsx",
-      "target": "src/components/ui/AutosaveIndicator.tsx",
+      "target": "src/context/AuthContext.tsx",
       "kind": "import",
       "line": 26
     },
     {
       "source": "src/components/Layout.tsx",
-      "target": "src/components/ui/CommandPalette.tsx",
+      "target": "src/context/IntelModalContext.tsx",
       "kind": "import",
       "line": 27
     },
     {
       "source": "src/components/Layout.tsx",
-      "target": "src/context/AuthContext.tsx",
+      "target": "src/context/NoteEditorContext.tsx",
       "kind": "import",
       "line": 28
     },
     {
       "source": "src/components/Layout.tsx",
-      "target": "src/context/IntelModalContext.tsx",
+      "target": "src/api.ts",
       "kind": "import",
       "line": 29
     },
     {
       "source": "src/components/Layout.tsx",
-      "target": "src/api.ts",
+      "target": "src/hooks/useVisibilityInterval.ts",
       "kind": "import",
       "line": 30
     },
     {
       "source": "src/components/Layout.tsx",
-      "target": "src/hooks/useVisibilityInterval.ts",
+      "target": "src/hooks/useUnreadNotificationCount.ts",
       "kind": "import",
       "line": 31
     },
     {
       "source": "src/components/Layout.tsx",
-      "target": "src/hooks/useUnreadNotificationCount.ts",
+      "target": "src/utils/unreadNotificationCount.ts",
       "kind": "import",
       "line": 32
     },
     {
       "source": "src/components/Layout.tsx",
-      "target": "src/utils/unreadNotificationCount.ts",
+      "target": "src/utils/safeStorage.ts",
       "kind": "import",
       "line": 33
     },
     {
       "source": "src/components/Layout.tsx",
-      "target": "src/utils/safeStorage.ts",
-      "kind": "import",
-      "line": 34
-    },
-    {
-      "source": "src/components/Layout.tsx",
       "target": "src/utils/motionTokens.ts",
       "kind": "import",
-      "line": 37
-    },
-    {
-      "source": "src/components/Layout.tsx",
-      "target": "src/components/UserProfileModal.tsx",
-      "kind": "import",
-      "line": 45
-    },
-    {
-      "source": "src/components/Layout.tsx",
-      "target": "src/components/AuthModal.tsx",
-      "kind": "import",
-      "line": 46
-    },
-    {
-      "source": "src/components/Layout.tsx",
-      "target": "src/components/ProUpgradeModal.tsx",
-      "kind": "import",
-      "line": 47
+      "line": 36
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/ui/SocialLinks.tsx",
       "kind": "import",
-      "line": 48
-    },
-    {
-      "source": "src/components/Layout.tsx",
-      "target": "src/components/AdminPinModal.tsx",
-      "kind": "import",
-      "line": 49
-    },
-    {
-      "source": "src/components/Layout.tsx",
-      "target": "src/components/HelpModal.tsx",
-      "kind": "import",
-      "line": 50
+      "line": 44
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/TermsModal.tsx",
       "kind": "import",
-      "line": 51
-    },
-    {
-      "source": "src/components/Layout.tsx",
-      "target": "src/components/SecurityAuditModal.tsx",
-      "kind": "import",
-      "line": 52
+      "line": 45
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/CookieConsentBanner.tsx",
       "kind": "import",
-      "line": 53
+      "line": 46
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/NotificationInbox.tsx",
       "kind": "import",
-      "line": 54
-    },
-    {
-      "source": "src/components/Layout.tsx",
-      "target": "src/components/AlertRulesModal.tsx",
-      "kind": "import",
-      "line": 55
-    },
-    {
-      "source": "src/components/Layout.tsx",
-      "target": "src/components/CompanyIntelligenceModal.tsx",
-      "kind": "import",
-      "line": 56
-    },
-    {
-      "source": "src/components/Layout.tsx",
-      "target": "src/components/notes/NoteEditor.tsx",
-      "kind": "import",
-      "line": 57
-    },
-    {
-      "source": "src/components/Layout.tsx",
-      "target": "src/components/TodayMarketStoryModal.tsx",
-      "kind": "import",
-      "line": 58
+      "line": 47
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/PushNotificationPrompt.tsx",
       "kind": "import",
-      "line": 59
-    },
-    {
-      "source": "src/components/Layout.tsx",
-      "target": "src/components/ReferralDashboardModal.tsx",
-      "kind": "import",
-      "line": 60
+      "line": 48
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/story/storyData.ts",
       "kind": "import",
-      "line": 61
+      "line": 49
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/special/SpecialDayBanner.tsx",
       "kind": "import",
-      "line": 62
-    },
-    {
-      "source": "src/components/Layout.tsx",
-      "target": "src/components/special/SpecialDayStoryModal.tsx",
-      "kind": "import",
-      "line": 63
+      "line": 50
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/config/specialDay.ts",
       "kind": "import",
+      "line": 51
+    },
+    {
+      "source": "src/components/Layout.tsx",
+      "target": "src/components/ui/SupportFloat.tsx",
+      "kind": "dynamic",
+      "line": 56
+    },
+    {
+      "source": "src/components/Layout.tsx",
+      "target": "src/components/ui/CommandPalette.tsx",
+      "kind": "dynamic",
+      "line": 57
+    },
+    {
+      "source": "src/components/Layout.tsx",
+      "target": "src/components/UserProfileModal.tsx",
+      "kind": "dynamic",
+      "line": 58
+    },
+    {
+      "source": "src/components/Layout.tsx",
+      "target": "src/components/AuthModal.tsx",
+      "kind": "dynamic",
+      "line": 59
+    },
+    {
+      "source": "src/components/Layout.tsx",
+      "target": "src/components/ProUpgradeModal.tsx",
+      "kind": "dynamic",
+      "line": 60
+    },
+    {
+      "source": "src/components/Layout.tsx",
+      "target": "src/components/AdminPinModal.tsx",
+      "kind": "dynamic",
+      "line": 61
+    },
+    {
+      "source": "src/components/Layout.tsx",
+      "target": "src/components/HelpModal.tsx",
+      "kind": "dynamic",
+      "line": 62
+    },
+    {
+      "source": "src/components/Layout.tsx",
+      "target": "src/components/TermsModal.tsx",
+      "kind": "dynamic",
+      "line": 63
+    },
+    {
+      "source": "src/components/Layout.tsx",
+      "target": "src/components/SecurityAuditModal.tsx",
+      "kind": "dynamic",
       "line": 64
     },
     {
       "source": "src/components/Layout.tsx",
-      "target": "src/components/SettingsTab.tsx",
+      "target": "src/components/AlertRulesModal.tsx",
+      "kind": "dynamic",
+      "line": 65
+    },
+    {
+      "source": "src/components/Layout.tsx",
+      "target": "src/components/CompanyIntelligenceModal.tsx",
+      "kind": "dynamic",
+      "line": 66
+    },
+    {
+      "source": "src/components/Layout.tsx",
+      "target": "src/components/notes/NoteEditor.tsx",
       "kind": "dynamic",
       "line": 67
     },
     {
       "source": "src/components/Layout.tsx",
-      "target": "src/components/Announcements.tsx",
+      "target": "src/components/TodayMarketStoryModal.tsx",
       "kind": "dynamic",
       "line": 68
     },
     {
       "source": "src/components/Layout.tsx",
-      "target": "src/components/HomeForYou.tsx",
+      "target": "src/components/ReferralDashboardModal.tsx",
       "kind": "dynamic",
       "line": 69
     },
     {
       "source": "src/components/Layout.tsx",
-      "target": "src/components/WatchlistManager.tsx",
+      "target": "src/components/special/SpecialDayStoryModal.tsx",
       "kind": "dynamic",
       "line": 70
     },
     {
       "source": "src/components/Layout.tsx",
+      "target": "src/components/SettingsTab.tsx",
+      "kind": "dynamic",
+      "line": 88
+    },
+    {
+      "source": "src/components/Layout.tsx",
+      "target": "src/components/Announcements.tsx",
+      "kind": "dynamic",
+      "line": 89
+    },
+    {
+      "source": "src/components/Layout.tsx",
+      "target": "src/components/HomeForYou.tsx",
+      "kind": "dynamic",
+      "line": 90
+    },
+    {
+      "source": "src/components/Layout.tsx",
+      "target": "src/components/WatchlistManager.tsx",
+      "kind": "dynamic",
+      "line": 91
+    },
+    {
+      "source": "src/components/Layout.tsx",
       "target": "src/components/ResultsCalendar.tsx",
       "kind": "dynamic",
-      "line": 71
+      "line": 92
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/NewsPortal.tsx",
       "kind": "dynamic",
-      "line": 72
+      "line": 93
     },
     {
       "source": "src/components/Login.tsx",
@@ -14129,135 +14527,141 @@
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
-      "target": "src/utils/pdfHelper.ts",
+      "target": "src/shared/filingTimestampContract.ts",
       "kind": "import",
       "line": 28
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
-      "target": "src/utils/shareUrls.ts",
+      "target": "src/utils/pdfHelper.ts",
       "kind": "import",
       "line": 29
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
-      "target": "src/utils/marketHolidays.ts",
+      "target": "src/utils/shareUrls.ts",
       "kind": "import",
       "line": 30
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
-      "target": "src/components/ui/MarketHolidaysModal.tsx",
+      "target": "src/utils/marketHolidays.ts",
       "kind": "import",
       "line": 31
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
-      "target": "src/components/ui/CustomDropdown.tsx",
+      "target": "src/components/ui/MarketHolidaysModal.tsx",
       "kind": "import",
       "line": 32
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
-      "target": "src/components/ui/ActionButton.tsx",
+      "target": "src/components/ui/CustomDropdown.tsx",
       "kind": "import",
       "line": 33
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
-      "target": "src/components/ui/HonestProgressBar.tsx",
+      "target": "src/components/ui/ActionButton.tsx",
       "kind": "import",
       "line": 34
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
-      "target": "src/components/QuarterlyResultsLedger.tsx",
+      "target": "src/components/ui/HonestProgressBar.tsx",
       "kind": "import",
       "line": 35
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
-      "target": "src/components/ui/CommonQuestionsFAQ.tsx",
+      "target": "src/components/QuarterlyResultsLedger.tsx",
       "kind": "import",
       "line": 36
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
-      "target": "src/components/ui/motion/ShareActionMenu.tsx",
+      "target": "src/components/ui/CommonQuestionsFAQ.tsx",
       "kind": "import",
       "line": 37
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
-      "target": "src/hooks/useBodyScrollLock.ts",
+      "target": "src/components/ui/motion/ShareActionMenu.tsx",
       "kind": "import",
       "line": 38
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
-      "target": "src/hooks/useFeedDensity.ts",
+      "target": "src/hooks/useBodyScrollLock.ts",
       "kind": "import",
       "line": 39
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
-      "target": "src/hooks/usePullToRefresh.ts",
+      "target": "src/hooks/useFeedDensity.ts",
       "kind": "import",
       "line": 40
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
-      "target": "src/hooks/useVisibilityInterval.ts",
+      "target": "src/hooks/usePullToRefresh.ts",
       "kind": "import",
       "line": 41
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
-      "target": "src/hooks/useSwipeGesture.ts",
+      "target": "src/hooks/useVisibilityInterval.ts",
       "kind": "import",
       "line": 42
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
-      "target": "src/components/ui/PullToRefreshIndicator.tsx",
+      "target": "src/hooks/useSwipeGesture.ts",
       "kind": "import",
       "line": 43
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
-      "target": "src/components/ui/helios.tsx",
+      "target": "src/components/ui/PullToRefreshIndicator.tsx",
       "kind": "import",
       "line": 44
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
-      "target": "src/components/notes/SaveNoteButton.tsx",
+      "target": "src/components/ui/helios.tsx",
       "kind": "import",
       "line": 45
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
-      "target": "src/utils/motionTokens.ts",
+      "target": "src/components/notes/SaveNoteButton.tsx",
       "kind": "import",
-      "line": 49
+      "line": 46
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
-      "target": "src/utils/cache.ts",
+      "target": "src/utils/motionTokens.ts",
       "kind": "import",
       "line": 50
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
+      "target": "src/utils/cache.ts",
+      "kind": "import",
+      "line": 51
+    },
+    {
+      "source": "src/components/ResultsCalendar.tsx",
       "target": "src/utils/calendarDateTile.ts",
       "kind": "import",
-      "line": 56
+      "line": 57
     },
     {
       "source": "src/components/ResultsCalendar.tsx",
       "target": "src/components/ui/RichVisual.tsx",
       "kind": "import",
-      "line": 57
+      "line": 58
     },
     {
       "source": "src/components/SecurityAuditModal.tsx",
@@ -14801,117 +15205,123 @@
     },
     {
       "source": "src/components/WatchlistManager.tsx",
-      "target": "src/utils/cleanBseSubject.ts",
+      "target": "src/shared/filingTimestampContract.ts",
       "kind": "import",
       "line": 28
     },
     {
       "source": "src/components/WatchlistManager.tsx",
-      "target": "src/utils/pdfHelper.ts",
+      "target": "src/utils/cleanBseSubject.ts",
       "kind": "import",
       "line": 29
     },
     {
       "source": "src/components/WatchlistManager.tsx",
-      "target": "src/utils/safeStorage.ts",
+      "target": "src/utils/pdfHelper.ts",
       "kind": "import",
       "line": 30
     },
     {
       "source": "src/components/WatchlistManager.tsx",
-      "target": "src/types.ts",
+      "target": "src/utils/safeStorage.ts",
       "kind": "import",
       "line": 31
     },
     {
       "source": "src/components/WatchlistManager.tsx",
-      "target": "src/utils/aiQuota.ts",
+      "target": "src/types.ts",
       "kind": "import",
       "line": 32
     },
     {
       "source": "src/components/WatchlistManager.tsx",
-      "target": "src/utils/announcementFeed.ts",
+      "target": "src/utils/aiQuota.ts",
       "kind": "import",
       "line": 33
     },
     {
       "source": "src/components/WatchlistManager.tsx",
-      "target": "src/hooks/useBodyScrollLock.ts",
+      "target": "src/utils/announcementFeed.ts",
       "kind": "import",
       "line": 34
     },
     {
       "source": "src/components/WatchlistManager.tsx",
-      "target": "src/components/ui/RichVisual.tsx",
+      "target": "src/hooks/useBodyScrollLock.ts",
       "kind": "import",
       "line": 35
     },
     {
       "source": "src/components/WatchlistManager.tsx",
-      "target": "src/hooks/useFeedDensity.ts",
+      "target": "src/components/ui/RichVisual.tsx",
       "kind": "import",
       "line": 36
     },
     {
       "source": "src/components/WatchlistManager.tsx",
-      "target": "src/hooks/usePullToRefresh.ts",
+      "target": "src/hooks/useFeedDensity.ts",
       "kind": "import",
       "line": 37
     },
     {
       "source": "src/components/WatchlistManager.tsx",
-      "target": "src/components/ui/PullToRefreshIndicator.tsx",
+      "target": "src/hooks/usePullToRefresh.ts",
       "kind": "import",
       "line": 38
     },
     {
       "source": "src/components/WatchlistManager.tsx",
-      "target": "src/components/ui/ActionButton.tsx",
+      "target": "src/components/ui/PullToRefreshIndicator.tsx",
       "kind": "import",
       "line": 39
     },
     {
       "source": "src/components/WatchlistManager.tsx",
-      "target": "src/components/ui/ThinkingPill.tsx",
+      "target": "src/components/ui/ActionButton.tsx",
       "kind": "import",
       "line": 40
     },
     {
       "source": "src/components/WatchlistManager.tsx",
-      "target": "src/utils/clusterAnnouncements.ts",
+      "target": "src/components/ui/ThinkingPill.tsx",
       "kind": "import",
       "line": 41
     },
     {
       "source": "src/components/WatchlistManager.tsx",
-      "target": "src/utils/motionTokens.ts",
+      "target": "src/utils/clusterAnnouncements.ts",
       "kind": "import",
-      "line": 43
+      "line": 42
     },
     {
       "source": "src/components/WatchlistManager.tsx",
-      "target": "src/components/ui/motion/ShareActionMenu.tsx",
+      "target": "src/utils/motionTokens.ts",
       "kind": "import",
       "line": 44
     },
     {
       "source": "src/components/WatchlistManager.tsx",
-      "target": "src/components/ui/helios.tsx",
+      "target": "src/components/ui/motion/ShareActionMenu.tsx",
       "kind": "import",
       "line": 45
     },
     {
       "source": "src/components/WatchlistManager.tsx",
-      "target": "src/components/notes/SaveNoteButton.tsx",
+      "target": "src/components/ui/helios.tsx",
       "kind": "import",
       "line": 46
     },
     {
       "source": "src/components/WatchlistManager.tsx",
-      "target": "src/components/AiSummaryViewer.tsx",
+      "target": "src/components/notes/SaveNoteButton.tsx",
       "kind": "import",
       "line": 47
+    },
+    {
+      "source": "src/components/WatchlistManager.tsx",
+      "target": "src/components/AiSummaryViewer.tsx",
+      "kind": "import",
+      "line": 48
     },
     {
       "source": "src/components/adr/AdrAlertPreference.tsx",
@@ -15761,9 +16171,15 @@
     },
     {
       "source": "src/components/ui/MarketClock.tsx",
-      "target": "src/components/ui/MarketHolidaysModal.tsx",
+      "target": "src/shared/marketTimings.ts",
       "kind": "import",
       "line": 24
+    },
+    {
+      "source": "src/components/ui/MarketClock.tsx",
+      "target": "src/components/ui/MarketHolidaysModal.tsx",
+      "kind": "dynamic",
+      "line": 29
     },
     {
       "source": "src/components/ui/MarketHolidaysModal.tsx",
@@ -16216,6 +16632,18 @@
       "line": 1
     },
     {
+      "source": "src/shared/filingPresentation.ts",
+      "target": "src/shared/filingTimestampContract.ts",
+      "kind": "import",
+      "line": 2
+    },
+    {
+      "source": "src/shared/filingTimestampContract.ts",
+      "target": "src/shared/filingSource.ts",
+      "kind": "import",
+      "line": 1
+    },
+    {
       "source": "src/shared/impactRadar.ts",
       "target": "src/shared/radarScope.ts",
       "kind": "import",
@@ -16659,7 +17087,13 @@
         "server/utils/readCache.ts",
         "server/services/currentResultEvidence.ts",
         "server/utils/notificationReceiptReads.ts",
-        "src/shared/newsRelevance.ts"
+        "src/shared/newsRelevance.ts",
+        "src/shared/filingTimestampContract.ts",
+        "server/services/filingEventContract.ts",
+        "server/database/filingSubscriptionsDao.ts",
+        "server/services/filingPushDispatcher.ts",
+        "server/services/filingPushRuntime.ts",
+        "supabase/migrations/20261206000001_filing_timestamp_and_push_outbox.sql"
       ],
       "tests": [
         "server/tests/bseBackfill.test.ts",
@@ -16699,9 +17133,11 @@
         "server/tests/resultFreshness.test.ts",
         "server/tests/notificationReadTransport.test.ts",
         "server/tests/newsIssuerRelevance.test.ts",
-        "server/tests/telegramHealth.test.ts"
+        "server/tests/telegramHealth.test.ts",
+        "server/tests/filingTimestampContract.test.ts",
+        "server/tests/filingPushDelivery.test.ts"
       ],
-      "reason": "Poll → normalize/dedupe → persistence → feed and alert decisions → recipient-specific delivery/inbox. Global and personal recipients must remain distinct. Preset saves replace stable per-owner IDs atomically; confirmed cloud settings feed every poll. Personal channels supersede inherited defaults once presets are saved. Live polling has a CRON_SECRET bearer-protected HTTP trigger, a 60-second in-container watchdog timer, a continuous 15-second active poller, and a 15-second-stale traffic trigger. The shared process-local monitor lock skips running cycles without queueing. Request lifetime covers bounded ingestion, raw delivery/write drain and then result AI after releasing the ingestion lock; cron source failure eligibility is capped at 60 seconds. External Scheduler remains necessary for idle request-based Cloud Run; legacy cron returns 410. Numbered IST worker summaries and cron request summaries have distinct event fields. Automatic Telegram AI applies only to actual financial results with a stable security-code/period identity. Private durable claims share one valid analysis per period/language and reserve one reply per chat across exchange copies, languages and restart. Failed evidence uses a bounded newer-source retry; uncertain send acceptance never replays. Private admin delivery timings retain exchange, observed, processed and Telegram acceptance dates without recipient identity. Migration must precede runtime release. Confirmed public filing changes queue company/announcements IndexNow URLs after successful upsert; the poll collection hold is idempotently released in finally. Indexing I/O runs outside ingestion and does not change alert recipients or intake. Overnight ADR adds one existing Market pulse screen and an opt-in private morning inbox digest; source dates and fetch times remain distinct, and durable insertion prevents per-session repeats. Stored 30-day filing counts share one exact-company projection with company detail, independently of the seven-day updates feed. Count revalidation retains a confirmed same-owner value with an explicit stale state and never removes the filings action. Durable per-company history uses keyset pages; company Filings and Material Actions expose numbered pages. Explicit paid archive imports all categories over selected years with bounded workers, source failure and storage confirmation, and does not persist PDFs. Process restart or another instance may make worker status unavailable; saved evidence remains and no success is invented. Financial result titles include Results For Quarter/Q1 and board Outcome - Results. Generic outcomes need identity-bound proof from bounded official BSE PDF text; no PDF is persisted. Archive receipts distinguish saved filings from documents awaiting verification. Calendar retains one lower history control; Stock 360 and automatic readers share completion copy. Background watchlist readers share a paged uid/revision/update-time inventory, fetching only changed list bodies and retaining the original 60-second check time in owner read caches. Writes keep fresh CAS; local changes invalidate snapshots. Public cloud-only filing lookups are bounded/coalesced and invalidated before and after writes; failures never become cached successful empties. Telegram health readers share one two-minute bounded probe per instance; a newer send result supersedes an older probe. BSE rows capture source-observation time immediately on receipt, before deep-history waits, for the existing delivery timing ledger."
+      "reason": "Poll → normalize/dedupe → persistence → feed and alert decisions → recipient-specific delivery/inbox. Global and personal recipients must remain distinct. Preset saves replace stable per-owner IDs atomically; confirmed cloud settings feed every poll. Personal channels supersede inherited defaults once presets are saved. Live polling has a CRON_SECRET bearer-protected HTTP trigger, a 60-second in-container watchdog timer, a continuous 15-second active poller, and a 15-second-stale traffic trigger. The shared process-local monitor lock skips running cycles without queueing. Request lifetime covers bounded ingestion, raw delivery/write drain and then result AI after releasing the ingestion lock; cron source failure eligibility is capped at 60 seconds. External Scheduler remains necessary for idle request-based Cloud Run; legacy cron returns 410. Numbered IST worker summaries and cron request summaries have distinct event fields. Automatic Telegram AI applies only to actual financial results with a stable security-code/period identity. Private durable claims share one valid analysis per period/language and reserve one reply per chat across exchange copies, languages and restart. Failed evidence uses a bounded newer-source retry; uncertain send acceptance never replays. Private admin delivery timings retain exchange, observed, processed and Telegram acceptance dates without recipient identity. Migration must precede runtime release. Confirmed public filing changes queue company/announcements IndexNow URLs after successful upsert; the poll collection hold is idempotently released in finally. Indexing I/O runs outside ingestion and does not change alert recipients or intake. Overnight ADR adds one existing Market pulse screen and an opt-in private morning inbox digest; source dates and fetch times remain distinct, and durable insertion prevents per-session repeats. Stored 30-day filing counts share one exact-company projection with company detail, independently of the seven-day updates feed. Count revalidation retains a confirmed same-owner value with an explicit stale state and never removes the filings action. Durable per-company history uses keyset pages; company Filings and Material Actions expose numbered pages. Explicit paid archive imports all categories over selected years with bounded workers, source failure and storage confirmation, and does not persist PDFs. Process restart or another instance may make worker status unavailable; saved evidence remains and no success is invented. Financial result titles include Results For Quarter/Q1 and board Outcome - Results. Generic outcomes need identity-bound proof from bounded official BSE PDF text; no PDF is persisted. Archive receipts distinguish saved filings from documents awaiting verification. Calendar retains one lower history control; Stock 360 and automatic readers share completion copy. Background watchlist readers share a paged uid/revision/update-time inventory, fetching only changed list bodies and retaining the original 60-second check time in owner read caches. Writes keep fresh CAS; local changes invalidate snapshots. Public cloud-only filing lookups are bounded/coalesced and invalidated before and after writes; failures never become cached successful empties. Telegram health readers share one two-minute bounded probe per instance; a newer send result supersedes an older probe. BSE rows capture source-observation time immediately on receipt, before deep-history waits, for the existing delivery timing ledger. Confirmed filing persistence emits canonical bse.filing.published and verified-proof bse.result.verified events outside the ingestion lock into a durable deduped outbox with optional +5 min honest-late reminders, explicit per-user opt-in subscriptions, anti-SSRF disabled-by-default staging MCP webhooks, and strict refusal to route per-user alerts to broadcast web push."
     },
     {
       "id": "user-data",
@@ -16905,7 +17341,10 @@
         "src/components/ResultTimingPanel.tsx",
         "server/services/calendarOutcomeRead.ts",
         "src/shared/resultDeclaration.ts",
-        "server/services/currentResultEvidence.ts"
+        "server/services/currentResultEvidence.ts",
+        "src/shared/marketTimings.ts",
+        "src/components/ui/MarketClock.tsx",
+        "src/shared/filingTimestampContract.ts"
       ],
       "tests": [
         "server/tests/core.test.ts",
@@ -16934,9 +17373,11 @@
         "server/tests/studioMigrationReview.test.ts",
         "server/tests/calendarOutcomeRead.test.ts",
         "server/tests/declarationParity.test.ts",
-        "server/tests/resultFreshness.test.ts"
+        "server/tests/resultFreshness.test.ts",
+        "server/tests/marketTimingsCas2.test.ts",
+        "server/tests/filingTimestampContract.test.ts"
       ],
-      "reason": "Upstream timestamps, stock identity and market sessions affect cached API results, screen freshness and alert timing. Public market data availability does not establish trading-data accuracy. Verified security identities repair IndusInd/J&K and current Eternal naming; conflicting legacy cache entries cannot overwrite them. Watchlist, Story and F&O fallback maps use the shared verified codes. Connector read projections follow security code and mark legacy conflicts rather than silently rewriting personal lists. Financial result titles include Results For Quarter/Q1 and board Outcome - Results. Generic outcomes need identity-bound proof from bounded official BSE PDF text; no PDF is persisted. Archive receipts distinguish saved filings from documents awaiting verification. Calendar retains one lower history control; Stock 360 and automatic readers share completion copy. Global watchlist archive counts completed and failed/unresolved imports separately; partial source failure cannot become an all-success receipt. English summary variants survive calendar/history reads. Company Hub peers reuse catalogue identities and explicit industry membership, with exact-sector fallback and a four-stock limit. Calendar email/reminder-copy actions live inside both shared Share menus; other share consumers keep their existing options. For You uses exact active-watchlist projections for results, news, Radar, ADR and company Stories, with explicit target/new-list stock additions through existing guarded routes. Canonical result history supplies first-declaration IST timing dots, a supported one/two-hour concentration and labelled exceptions; no scheduled or ingestion clocks imply release times. Today preserves declared results with distinct wording and accent. Calendar recent meetings supplement the bounded global cache with batched durable exact-code result reads, preserving source clocks and explicit incomplete coverage. Peer industries use the full stock catalogue independently of watchlists/F&O/quotes."
+      "reason": "Upstream timestamps, stock identity and market sessions affect cached API results, screen freshness and alert timing. Public market data availability does not establish trading-data accuracy. Verified security identities repair IndusInd/J&K and current Eternal naming; conflicting legacy cache entries cannot overwrite them. Watchlist, Story and F&O fallback maps use the shared verified codes. Connector read projections follow security code and mark legacy conflicts rather than silently rewriting personal lists. Financial result titles include Results For Quarter/Q1 and board Outcome - Results. Generic outcomes need identity-bound proof from bounded official BSE PDF text; no PDF is persisted. Archive receipts distinguish saved filings from documents awaiting verification. Calendar retains one lower history control; Stock 360 and automatic readers share completion copy. Global watchlist archive counts completed and failed/unresolved imports separately; partial source failure cannot become an all-success receipt. English summary variants survive calendar/history reads. Company Hub peers reuse catalogue identities and explicit industry membership, with exact-sector fallback and a four-stock limit. Calendar email/reminder-copy actions live inside both shared Share menus; other share consumers keep their existing options. For You uses exact active-watchlist projections for results, news, Radar, ADR and company Stories, with explicit target/new-list stock additions through existing guarded routes. Canonical result history supplies first-declaration IST timing dots, a supported one/two-hour concentration and labelled exceptions; no scheduled or ingestion clocks imply release times. Today preserves declared results with distinct wording and accent. Calendar recent meetings supplement the bounded global cache with batched durable exact-code result reads, preserving source clocks and explicit incomplete coverage. Peer industries use the full stock catalogue independently of watchlists/F&O/quotes. Official exchange publication timestamps stay separate from ingestion/observed clocks and surface null/unavailable honestly when missing. Indian market display sessions reflect primary-source 7 Dec 2026 CAS 2.0 timings (09:15–15:30 CTS, 15:30–15:40 CAS, 15:40–15:45 CAS matching & derivatives with expiring index F&O closing at 15:30, 15:50–16:00 post-close) without changing live filing poller cadence."
     },
     {
       "id": "faq-search-seo",
@@ -17305,7 +17746,10 @@
         "src/components/filingArchive.css",
         "server/api/filingArchive.ts",
         "server/tests/discoveryArchive.test.ts",
-        "scripts/verify-glass-interactions.mjs"
+        "scripts/verify-glass-interactions.mjs",
+        "src/shared/filingTimestampContract.ts",
+        "src/shared/marketTimings.ts",
+        "src/components/ui/MarketClock.tsx"
       ],
       "tests": [
         "server/tests/core.test.ts",
@@ -17762,7 +18206,11 @@
         "server/database/giftAccessDao.ts",
         "supabase/migrations/20261026192403_gift_pro_access.sql",
         "server/database/announcementDao.ts",
-        "server/utils/readCache.ts"
+        "server/utils/readCache.ts",
+        "src/shared/filingTimestampContract.ts",
+        "server/services/filingEventContract.ts",
+        "server/database/filingSubscriptionsDao.ts",
+        "server/services/filingPushDispatcher.ts"
       ],
       "tests": [
         "server/tests/aiConnections.test.ts",
@@ -17786,9 +18234,12 @@
         "server/tests/deepAuditSql.test.ts",
         "server/tests/deepAuditAuth.test.ts",
         "server/tests/studioMigrationReview.test.ts",
-        "server/tests/mcpEfficientReads.test.ts"
+        "server/tests/mcpEfficientReads.test.ts",
+        "server/tests/filingTimestampContract.test.ts",
+        "server/tests/mcpQuotaIsolation.test.ts",
+        "server/tests/filingPushDelivery.test.ts"
       ],
-      "reason": "Website sign-in approves a public PKCE client with explicit permissions. External opaque credentials never accept website cookies or client-supplied owners/roles. Live durable entitlement and shared per-account quotas precede bounded tools; writes recheck grant and plan in a transaction with an idempotent receipt. Website watchlists use request-local revision CAS while enabled, and reads do not restore stale backups. Connection/consent responses bypass browser, CDN and SW caches. Profile/watchlist/notes refresh on return; account changes suppress late responses. Root OAuth endpoints, MCP and the four compatibility GET routes share the same authorization owner. The disabled-by-default flag is required until an approved service-only schema rollout and live client/browser checks; source tests do not certify deployment or marketplace publication. Connection discovery uses the configured Express trusted-proxy hostname while all issuer/resource URLs remain canonical. Exact browser-Origin checks cover MCP requests and preflights. Settings owns the sole visible entry; client-specific web setup distinguishes public URL copying, approved grants and completed client setup. Same-account refresh retains content and account/request changes hide obsolete responses. Approved-access cards use a minmax content column and non-wrapping action column, with permission rows and a single-column phone layout; confirmed revoke and account guards are unchanged. Every wire tool has a title and complete read/write hints; descriptions are factual. PDF analysis has an independent provenance cache, language/coverage validation and shared-quota refunds, with no heuristic success. Service-only owner predicates and request receipts survive guessed IDs; local wire/SQL tests and rolled-back staging checks are distinct from a clean deployed Claude/Inspector flow. DCR supports exact loopback hosts with port relaxation and rejects client_credentials. Public docs/privacy describe partial coverage, upstream processing and retention; reviewer fixtures/expiring UID-specific limits never grant a paid entitlement. Connector filing reads support exact owner-watchlist scope before pagination; empty scopes never widen. Public company bodies share a bounded 30-second process cache invalidated around writes/deletes, while access and quota checks remain durable. Agent descriptions, initialization instructions and public docs direct small scoped requests, inclusive publication watermarks, seen-ID deduplication and allowance-aware polling; they do not claim lossless ingestion delivery or enforce model compliance."
+      "reason": "Website sign-in approves a public PKCE client with explicit permissions. External opaque credentials never accept website cookies or client-supplied owners/roles. Live durable entitlement and shared per-account quotas precede bounded tools; writes recheck grant and plan in a transaction with an idempotent receipt. Website watchlists use request-local revision CAS while enabled, and reads do not restore stale backups. Connection/consent responses bypass browser, CDN and SW caches. Profile/watchlist/notes refresh on return; account changes suppress late responses. Root OAuth endpoints, MCP and the four compatibility GET routes share the same authorization owner. The disabled-by-default flag is required until an approved service-only schema rollout and live client/browser checks; source tests do not certify deployment or marketplace publication. Connection discovery uses the configured Express trusted-proxy hostname while all issuer/resource URLs remain canonical. Exact browser-Origin checks cover MCP requests and preflights. Settings owns the sole visible entry; client-specific web setup distinguishes public URL copying, approved grants and completed client setup. Same-account refresh retains content and account/request changes hide obsolete responses. Approved-access cards use a minmax content column and non-wrapping action column, with permission rows and a single-column phone layout; confirmed revoke and account guards are unchanged. Every wire tool has a title and complete read/write hints; descriptions are factual. PDF analysis has an independent provenance cache, language/coverage validation and shared-quota refunds, with no heuristic success. Service-only owner predicates and request receipts survive guessed IDs; local wire/SQL tests and rolled-back staging checks are distinct from a clean deployed Claude/Inspector flow. DCR supports exact loopback hosts with port relaxation and rejects client_credentials. Public docs/privacy describe partial coverage, upstream processing and retention; reviewer fixtures/expiring UID-specific limits never grant a paid entitlement. Connector filing reads support exact owner-watchlist scope before pagination; empty scopes never widen. Public company bodies share a bounded 30-second process cache invalidated around writes/deletes, while access and quota checks remain durable. Agent descriptions, initialization instructions and public docs direct small scoped requests, inclusive publication watermarks, seen-ID deduplication and allowance-aware polling; they do not claim lossless ingestion delivery or enforce model compliance. MCP filing reads expose official exchangePublishedAt separately from ingestion timestamps, project bounded columns with indexed keyset reads, and expose owner-scoped paginated filing_alert_events_read under alerts:read with existing quota enforcement and zero cross-user leakage."
     },
     {
       "id": "overnight-adr",
@@ -17937,7 +18388,7 @@
     },
     {
       "file": "server.ts",
-      "line": 85,
+      "line": 86,
       "receiver": "app",
       "method": "USE",
       "path": "compression({ threshold: 1024, // Don't compress payloads under 1KB level: 6, // Optimal balance between CPU usage and compression ratio filter: (req, res) => { // 1. Honor client bypass header if requested if (req.headers['x-no-compression",
@@ -17945,7 +18396,7 @@
     },
     {
       "file": "server.ts",
-      "line": 117,
+      "line": 118,
       "receiver": "app",
       "method": "USE",
       "path": "responseHeaders(undefined, cspTrialEnabled)",
@@ -17953,7 +18404,7 @@
     },
     {
       "file": "server.ts",
-      "line": 118,
+      "line": 119,
       "receiver": "app",
       "method": "USE",
       "path": "cspReportRouter()",
@@ -17961,7 +18412,7 @@
     },
     {
       "file": "server.ts",
-      "line": 119,
+      "line": 120,
       "receiver": "app",
       "method": "USE",
       "path": "/api/payments/webhook",
@@ -17971,7 +18422,7 @@
     },
     {
       "file": "server.ts",
-      "line": 120,
+      "line": 121,
       "receiver": "app",
       "method": "USE",
       "path": "['/mcp','/register']",
@@ -17981,7 +18432,7 @@
     },
     {
       "file": "server.ts",
-      "line": 121,
+      "line": 122,
       "receiver": "app",
       "method": "USE",
       "path": "['/token','/revoke']",
@@ -17991,7 +18442,7 @@
     },
     {
       "file": "server.ts",
-      "line": 122,
+      "line": 123,
       "receiver": "app",
       "method": "USE",
       "path": "express.json({ limit: '1mb' })",
@@ -17999,7 +18450,7 @@
     },
     {
       "file": "server.ts",
-      "line": 123,
+      "line": 124,
       "receiver": "app",
       "method": "USE",
       "path": "cookieParser()",
@@ -18007,7 +18458,7 @@
     },
     {
       "file": "server.ts",
-      "line": 125,
+      "line": 126,
       "receiver": "app",
       "method": "GET",
       "path": "/api/cron/poll-announcements",
@@ -18017,7 +18468,7 @@
     },
     {
       "file": "server.ts",
-      "line": 143,
+      "line": 145,
       "receiver": "app",
       "method": "USE",
       "path": "/activate-gift",
@@ -18027,7 +18478,7 @@
     },
     {
       "file": "server.ts",
-      "line": 146,
+      "line": 148,
       "receiver": "app",
       "method": "USE",
       "path": "authMiddleware",
@@ -18035,7 +18486,7 @@
     },
     {
       "file": "server.ts",
-      "line": 150,
+      "line": 152,
       "receiver": "app",
       "method": "GET",
       "path": "/sw.js",
@@ -18045,7 +18496,7 @@
     },
     {
       "file": "server.ts",
-      "line": 171,
+      "line": 173,
       "receiver": "app",
       "method": "GET",
       "path": "/OneSignalSDKWorker.js",
@@ -18055,7 +18506,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5379,
+      "line": 5381,
       "receiver": "app",
       "method": "GET",
       "path": "['/health', '/healthz']",
@@ -18065,7 +18516,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5385,
+      "line": 5387,
       "receiver": "app",
       "method": "GET",
       "path": "/robots.txt",
@@ -18075,7 +18526,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5391,
+      "line": 5393,
       "receiver": "app",
       "method": "GET",
       "path": "['/sitemap.xml', '/sitemap', '/sitemap_index.xml', '/sitemap.txt']",
@@ -18085,7 +18536,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5400,
+      "line": 5402,
       "receiver": "app",
       "method": "GET",
       "path": "/sitemap-core.xml",
@@ -18095,7 +18546,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5437,
+      "line": 5439,
       "receiver": "app",
       "method": "GET",
       "path": "/sitemap-filings-hot.xml",
@@ -18105,7 +18556,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5470,
+      "line": 5472,
       "receiver": "app",
       "method": "GET",
       "path": "['/rss.xml', '/rss', '/feed.xml', '/feed']",
@@ -18115,7 +18566,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5536,
+      "line": 5538,
       "receiver": "app",
       "method": "GET",
       "path": "[/^\\/https?:\\/?\\/?(?:www\\.)?bsenexus\\.in\\/sitemap(?:\\.xml)?$/i]",
@@ -18125,7 +18576,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5541,
+      "line": 5543,
       "receiver": "app",
       "method": "GET",
       "path": "[`/${INDEXNOW_KEY}.txt`, '/indexnow-key.txt']",
@@ -18135,7 +18586,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5549,
+      "line": 5551,
       "receiver": "app",
       "method": "GET",
       "path": "/opensearch.xml",
@@ -18145,7 +18596,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5556,
+      "line": 5558,
       "receiver": "app",
       "method": "GET",
       "path": "['/.well-known/ai-plugin.json', '/ai-plugin.json']",
@@ -18155,7 +18606,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5580,
+      "line": 5582,
       "receiver": "app",
       "method": "GET",
       "path": "[sourcePath, sourcePath + '/']",
@@ -18165,7 +18616,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5586,
+      "line": 5588,
       "receiver": "app",
       "method": "GET",
       "path": "/share-card/v1/:kind/:id/:revision",
@@ -18175,7 +18626,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5589,
+      "line": 5591,
       "receiver": "app",
       "method": "GET",
       "path": "/filing/:symbol/:newsId",
@@ -18185,7 +18636,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5648,
+      "line": 5650,
       "receiver": "app",
       "method": "GET",
       "path": "/filing/:symbol",
@@ -18195,7 +18646,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5659,
+      "line": 5661,
       "receiver": "app",
       "method": "GET",
       "path": "['/filing', '/filing/']",
@@ -18205,7 +18656,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5665,
+      "line": 5667,
       "receiver": "app",
       "method": "GET",
       "path": "/announcement/:newsId",
@@ -18215,7 +18666,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5989,
+      "line": 5991,
       "receiver": "app",
       "method": "GET",
       "path": "/results/:symbol/:quarterKey",
@@ -18225,7 +18676,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6044,
+      "line": 6046,
       "receiver": "app",
       "method": "GET",
       "path": "/ai-docs",
@@ -18235,7 +18686,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6047,
+      "line": 6049,
       "receiver": "app",
       "method": "GET",
       "path": "['/company/:symbol', '/stock/:symbol']",
@@ -18245,7 +18696,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6127,
+      "line": 6129,
       "receiver": "app",
       "method": "GET",
       "path": "/guides/:slug",
@@ -18255,7 +18706,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6173,
+      "line": 6175,
       "receiver": "app",
       "method": "GET",
       "path": "['/faq', '/faqs']",
@@ -18265,7 +18716,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6180,
+      "line": 6182,
       "receiver": "app",
       "method": "GET",
       "path": "['/pricing', '/pricing/']",
@@ -18275,7 +18726,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6187,
+      "line": 6189,
       "receiver": "app",
       "method": "GET",
       "path": "['/plans', '/plans/']",
@@ -18285,7 +18736,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6192,
+      "line": 6194,
       "receiver": "app",
       "method": "GET",
       "path": "['/guides', '/guides/']",
@@ -18295,7 +18746,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6199,
+      "line": 6201,
       "receiver": "app",
       "method": "GET",
       "path": "['/market-guides', '/market-guides/']",
@@ -18305,7 +18756,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6204,
+      "line": 6206,
       "receiver": "app",
       "method": "GET",
       "path": "['/companies', '/companies/']",
@@ -18315,7 +18766,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6211,
+      "line": 6213,
       "receiver": "app",
       "method": "GET",
       "path": "['/company-directory', '/company-directory/']",
@@ -18325,7 +18776,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6216,
+      "line": 6218,
       "receiver": "app",
       "method": "GET",
       "path": "['/about', '/about/']",
@@ -18335,7 +18786,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6223,
+      "line": 6225,
       "receiver": "app",
       "method": "GET",
       "path": "['/contact', '/contact/']",
@@ -18345,7 +18796,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6230,
+      "line": 6232,
       "receiver": "app",
       "method": "GET",
       "path": "['/disclaimer', '/disclaimer/']",
@@ -18355,7 +18806,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6237,
+      "line": 6239,
       "receiver": "app",
       "method": "GET",
       "path": "['/privacy-policy', '/privacy-policy/']",
@@ -18365,7 +18816,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6244,
+      "line": 6246,
       "receiver": "app",
       "method": "GET",
       "path": "['/privacy', '/privacy/']",
@@ -18375,7 +18826,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6250,
+      "line": 6252,
       "receiver": "app",
       "method": "GET",
       "path": "['/terms', '/terms/']",
@@ -18385,7 +18836,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6257,
+      "line": 6259,
       "receiver": "app",
       "method": "GET",
       "path": "['/terms-of-service', '/terms-of-service/']",
@@ -18395,7 +18846,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6262,
+      "line": 6264,
       "receiver": "app",
       "method": "GET",
       "path": "/embed/widget",
@@ -18405,7 +18856,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6316,
+      "line": 6318,
       "receiver": "app",
       "method": "GET",
       "path": "/sitemap-companies.xml",
@@ -18415,7 +18866,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6335,
+      "line": 6337,
       "receiver": "app",
       "method": "GET",
       "path": "/sitemap-guides.xml",
@@ -18425,7 +18876,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6353,
+      "line": 6355,
       "receiver": "app",
       "method": "GET",
       "path": "/llms.txt",
@@ -18435,7 +18886,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6358,
+      "line": 6360,
       "receiver": "app",
       "method": "GET",
       "path": "/llms-full.txt",
@@ -18445,7 +18896,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6368,
+      "line": 6370,
       "receiver": "app",
       "method": "GET",
       "path": "/^\\/google([a-zA-Z0-9_-]+)\\.html$/",
@@ -18455,7 +18906,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6378,
+      "line": 6380,
       "receiver": "app",
       "method": "GET",
       "path": "/",
@@ -18465,7 +18916,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6381,
+      "line": 6383,
       "receiver": "app",
       "method": "USE",
       "path": "express.static(path.join(process.cwd(), 'public'), { maxAge: '1d', immutable: false, setHeaders: (res, filePath) => { if (filePath.includes(`${path.sep}fonts${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=2592000'); if (fileP",
@@ -18473,7 +18924,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6391,
+      "line": 6393,
       "receiver": "app",
       "method": "USE",
       "path": "['/api', '/auth']",
@@ -18483,7 +18934,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6397,
+      "line": 6399,
       "receiver": "app",
       "method": "USE",
       "path": "/auth",
@@ -18493,7 +18944,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6400,
+      "line": 6402,
       "receiver": "app",
       "method": "POST",
       "path": "/api/security/verify-recaptcha",
@@ -18504,7 +18955,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6441,
+      "line": 6443,
       "receiver": "app",
       "method": "USE",
       "path": "/api",
@@ -18515,7 +18966,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6445,
+      "line": 6447,
       "receiver": "app",
       "method": "USE",
       "path": "['/api/*', '/auth/*']",
@@ -18525,7 +18976,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6450,
+      "line": 6452,
       "receiver": "app",
       "method": "USE",
       "path": "(err: any, req: express.Request, res: express.Response, next: express.NextFunction) => { if (req.path.startsWith('/api') || req.path.startsWith('/auth')) { console.error(\"API Error handler caught:\", err?.message || err); const isProd = proc",
@@ -18533,7 +18984,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6875,
+      "line": 6877,
       "receiver": "app",
       "method": "GET",
       "path": "SPA_PATHS",
@@ -18543,7 +18994,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6911,
+      "line": 6913,
       "receiver": "app",
       "method": "USE",
       "path": "(req, res, next) => { if (req.method !== 'GET' && req.method !== 'HEAD') return next(); const p = normalizeSpaPath(req.path); if ( p === '/' || p === '/announcements' || p === '/results-calendar' || p === '/watchlist' || p === '/watchlists'",
@@ -18551,7 +19002,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6949,
+      "line": 6951,
       "receiver": "app",
       "method": "USE",
       "path": "vite.middlewares",
@@ -18559,7 +19010,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6960,
+      "line": 6962,
       "receiver": "app",
       "method": "GET",
       "path": "/index.html",
@@ -18569,7 +19020,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6963,
+      "line": 6965,
       "receiver": "app",
       "method": "USE",
       "path": "express.static(distPath, { maxAge: '1y', immutable: true, index: false, setHeaders: (res, filePath) => { if (filePath.endsWith('.html')) { res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600'); } } }",
@@ -18577,7 +19028,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6983,
+      "line": 6985,
       "receiver": "app",
       "method": "GET",
       "path": "['/announcements', '/announcements/']",
@@ -18587,7 +19038,7 @@
     },
     {
       "file": "server.ts",
-      "line": 7030,
+      "line": 7032,
       "receiver": "app",
       "method": "GET",
       "path": "*",
@@ -19202,7 +19653,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 120,
+      "line": 122,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "telegramLinksRouter",
@@ -19210,7 +19661,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 123,
+      "line": 125,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "/ai/connections",
@@ -19220,7 +19671,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 124,
+      "line": 126,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "/ai",
@@ -19230,7 +19681,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 127,
+      "line": 129,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "/seo",
@@ -19242,7 +19693,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 130,
+      "line": 132,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "/payments",
@@ -19252,7 +19703,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 131,
+      "line": 133,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "/gifts",
@@ -19262,7 +19713,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 134,
+      "line": 136,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "/referrals",
@@ -19272,7 +19723,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 137,
+      "line": 139,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "/faq",
@@ -19282,7 +19733,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 140,
+      "line": 142,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "/notes",
@@ -19292,7 +19743,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 141,
+      "line": 143,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "/impact-radar",
@@ -19302,7 +19753,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 144,
+      "line": 146,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/market-guides",
@@ -19312,7 +19763,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 153,
+      "line": 155,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/market-guides/:slug",
@@ -19322,7 +19773,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 166,
+      "line": 168,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/config/public",
@@ -19332,7 +19783,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 173,
+      "line": 175,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/health",
@@ -19342,7 +19793,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 197,
+      "line": 199,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/cron/poll",
@@ -19352,7 +19803,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 202,
+      "line": 204,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/ping",
@@ -19362,7 +19813,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 207,
+      "line": 209,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/cache/stats",
@@ -19373,7 +19824,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 217,
+      "line": 219,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/cache/clear",
@@ -19384,7 +19835,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 238,
+      "line": 240,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/circuit-breakers",
@@ -19395,7 +19846,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 246,
+      "line": 248,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/circuit-breakers/:name/reset",
@@ -19406,7 +19857,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 261,
+      "line": 263,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/circuit-breakers/reset-all",
@@ -19417,7 +19868,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 296,
+      "line": 298,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/settings",
@@ -19427,7 +19878,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 337,
+      "line": 339,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/settings",
@@ -19438,7 +19889,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 360,
+      "line": 362,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/logs",
@@ -19449,7 +19900,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 371,
+      "line": 373,
       "receiver": "apiRouter",
       "method": "DELETE",
       "path": "/logs",
@@ -19460,7 +19911,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 381,
+      "line": 383,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/admin/ai-usage",
@@ -19471,7 +19922,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 442,
+      "line": 444,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/admin/ai-verify",
@@ -19482,7 +19933,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 453,
+      "line": 455,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/client-log",
@@ -19493,7 +19944,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 470,
+      "line": 472,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/feedback",
@@ -19504,7 +19955,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 501,
+      "line": 503,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/feedback",
@@ -19515,7 +19966,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 510,
+      "line": 512,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/test-gemini",
@@ -19527,7 +19978,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 540,
+      "line": 542,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/announcements",
@@ -19538,7 +19989,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 588,
+      "line": 590,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/announcements/:id",
@@ -19548,7 +19999,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 602,
+      "line": 604,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/announcements/refresh",
@@ -19560,7 +20011,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 612,
+      "line": 614,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/billing/quota",
@@ -19570,7 +20021,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 622,
+      "line": 624,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/billing/reset-quota",
@@ -19581,7 +20032,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 655,
+      "line": 657,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/announcements/:id/generate-summary",
@@ -19593,7 +20044,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 786,
+      "line": 788,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/watchlists",
@@ -19604,7 +20055,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 792,
+      "line": 794,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/watchlists",
@@ -19615,7 +20066,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 798,
+      "line": 800,
       "receiver": "apiRouter",
       "method": "DELETE",
       "path": "/watchlists/:id",
@@ -19626,7 +20077,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 810,
+      "line": 812,
       "receiver": "apiRouter",
       "method": "DELETE",
       "path": "/watchlists/all/symbols",
@@ -19637,7 +20088,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 817,
+      "line": 819,
       "receiver": "apiRouter",
       "method": "DELETE",
       "path": "/watchlists/:id/symbols",
@@ -19648,7 +20099,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 824,
+      "line": 826,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/watchlists/reset-default",
@@ -19659,7 +20110,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 831,
+      "line": 833,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "[\"/watchlists/sync\", \"/watchlists/sync-historical\"]",
@@ -19670,7 +20121,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 842,
+      "line": 844,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/watchlists/sync-stock",
@@ -19681,7 +20132,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 857,
+      "line": 859,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/results-calendar/sync-stock",
@@ -19692,7 +20143,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 872,
+      "line": 874,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/stock-master",
@@ -19703,7 +20154,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 880,
+      "line": 882,
       "receiver": "apiRouter",
       "method": "PATCH",
       "path": "/watchlists/:id/toggle",
@@ -19714,7 +20165,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 888,
+      "line": 890,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/watchlists/:id/symbols",
@@ -19725,7 +20176,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 907,
+      "line": 909,
       "receiver": "apiRouter",
       "method": "PATCH",
       "path": "/watchlists/:id/symbols/:symbol/priority",
@@ -19736,7 +20187,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 915,
+      "line": 917,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/watchlists/:id/symbols/bulk",
@@ -19747,7 +20198,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 953,
+      "line": 955,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/search-company",
@@ -19757,7 +20208,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 967,
+      "line": 969,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/stock/resolve",
@@ -19767,7 +20218,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1014,
+      "line": 1016,
       "receiver": "apiRouter",
       "method": "DELETE",
       "path": "/watchlists/:id/symbols/:symbol",
@@ -19778,7 +20229,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1021,
+      "line": 1023,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/watchlists/:id/symbols/remove-batch",
@@ -19789,7 +20240,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1035,
+      "line": 1037,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/watchlists/:id/symbols/priority-batch",
@@ -19800,7 +20251,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1065,
+      "line": 1067,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/toggle",
@@ -19811,7 +20262,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1066,
+      "line": 1068,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/toggle-engine",
@@ -19822,7 +20273,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1068,
+      "line": 1070,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/test-telegram",
@@ -19834,7 +20285,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1094,
+      "line": 1096,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/admin/push/broadcast",
@@ -19845,7 +20296,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1121,
+      "line": 1123,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/push/status",
@@ -19855,7 +20306,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1129,
+      "line": 1131,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/users/test-telegram",
@@ -19867,7 +20318,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1181,
+      "line": 1183,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/users/check-username",
@@ -19877,7 +20328,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1207,
+      "line": 1209,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/users/profile",
@@ -19888,7 +20339,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1268,
+      "line": 1270,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/users/profile",
@@ -19899,7 +20350,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1404,
+      "line": 1406,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/users/telegram/settings",
@@ -19910,7 +20361,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1507,
+      "line": 1509,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/test-bse",
@@ -19921,7 +20372,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1527,
+      "line": 1529,
       "receiver": "apiRouter",
       "method": "PATCH",
       "path": "/watchlists/:id/name",
@@ -19932,7 +20383,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1534,
+      "line": 1536,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/send-to-telegram-manual",
@@ -19944,7 +20395,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1590,
+      "line": 1592,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/send-holiday-telegram",
@@ -19956,7 +20407,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1630,
+      "line": 1632,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/results-calendar",
@@ -19966,7 +20417,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1645,
+      "line": 1647,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/results-calendar/refresh",
@@ -19978,7 +20429,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1677,
+      "line": 1679,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/results-calendar/telegram-broadcast",
@@ -19990,7 +20441,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1690,
+      "line": 1692,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/market/adr",
@@ -20000,7 +20451,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1692,
+      "line": 1694,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/story/feed",
@@ -20010,7 +20461,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1705,
+      "line": 1707,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "[\"/news\", \"/news/general\"]",
@@ -20020,7 +20471,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1717,
+      "line": 1719,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/news/watchlist",
@@ -20030,7 +20481,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1728,
+      "line": 1730,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/news/sources",
@@ -20041,7 +20492,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1746,
+      "line": 1748,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/news/stock/:symbol",
@@ -20051,7 +20502,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1757,
+      "line": 1759,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/news/summarize",
@@ -20063,7 +20514,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1857,
+      "line": 1859,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/news/telegram/send",
@@ -20075,7 +20526,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1876,
+      "line": 1878,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/news/telegram/digest",
@@ -20087,7 +20538,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1894,
+      "line": 1896,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/news/telegram/preferences",
@@ -20097,7 +20548,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1922,
+      "line": 1924,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/news/telegram/toggle-auto",
@@ -20108,7 +20559,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1979,
+      "line": 1981,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/news/telegram/trigger-worker",
@@ -20119,7 +20570,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1989,
+      "line": 1991,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/storage/status",
@@ -20130,7 +20581,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1998,
+      "line": 2000,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/storage/cleanup",
@@ -20141,7 +20592,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2008,
+      "line": 2010,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/storage/test-alert",
@@ -20152,7 +20603,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2026,
+      "line": 2028,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/storage/quota-mode",
@@ -20162,7 +20613,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2038,
+      "line": 2040,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/storage/quota-mode",
@@ -20173,7 +20624,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2063,
+      "line": 2065,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/storage/reset-quota",
@@ -20184,7 +20635,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2076,
+      "line": 2078,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/storage/reset-permission",
@@ -20195,7 +20646,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2089,
+      "line": 2091,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/admin/announcements/prune-percentage",
@@ -20206,7 +20657,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2120,
+      "line": 2122,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/stock-results-history",
@@ -20216,7 +20667,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2139,
+      "line": 2141,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/stocks/:scripCode/fetch-deep-history",
@@ -20228,7 +20679,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2152,
+      "line": 2154,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/stocks/:scripCode/fetch-deep-history",
@@ -20239,7 +20690,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2162,
+      "line": 2164,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/watchlist/fetch-deep-history",
@@ -20251,7 +20702,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2173,
+      "line": 2175,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/stocks/:scripCode/boost-runup-priority",
@@ -20262,7 +20713,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2185,
+      "line": 2187,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/stocks/:scripCode/runup-announcements",
@@ -20272,7 +20723,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2199,
+      "line": 2201,
       "receiver": "apiRouter",
       "method": "PATCH",
       "path": "/watchlists/symbols/:symbol/priority-sync",
@@ -20283,7 +20734,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2216,
+      "line": 2218,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/help/ask-ai",
@@ -20295,7 +20746,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2233,
+      "line": 2235,
       "receiver": "apiRouter",
       "method": "USE",
       "path": "pdfOpenRouter",
@@ -20303,7 +20754,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2239,
+      "line": 2241,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/filing-archive",
@@ -20313,7 +20764,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2241,
+      "line": 2243,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/company-filing-counts",
@@ -20323,7 +20774,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2255,
+      "line": 2257,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/company-intel/:identifier",
@@ -20333,7 +20784,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2269,
+      "line": 2271,
       "receiver": "apiRouter",
       "method": "ALL",
       "path": "/company-intel/:identifier/ai-overview",
@@ -20345,7 +20796,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2334,
+      "line": 2336,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/stocks/:symbol/quote",
@@ -20355,7 +20806,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2350,
+      "line": 2352,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/material-events",
@@ -20365,7 +20816,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2388,
+      "line": 2390,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/notifications",
@@ -20375,7 +20826,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2418,
+      "line": 2420,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/notifications/unread-count",
@@ -20386,7 +20837,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2437,
+      "line": 2439,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/notifications/:id/read",
@@ -20397,7 +20848,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2447,
+      "line": 2449,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/notifications/read-batch",
@@ -20408,7 +20859,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2458,
+      "line": 2460,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/notifications/read-all",
@@ -20419,7 +20870,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2468,
+      "line": 2470,
       "receiver": "apiRouter",
       "method": "DELETE",
       "path": "/notifications",
@@ -20430,7 +20881,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2478,
+      "line": 2480,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/notifications/toggle-mute",
@@ -20441,7 +20892,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2537,
+      "line": 2539,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/alert-rules",
@@ -20452,7 +20903,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2548,
+      "line": 2550,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/alert-rules",
@@ -20463,7 +20914,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2558,
+      "line": 2560,
       "receiver": "apiRouter",
       "method": "PATCH",
       "path": "/alert-rules/:id/toggle",
@@ -20474,7 +20925,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2569,
+      "line": 2571,
       "receiver": "apiRouter",
       "method": "DELETE",
       "path": "/alert-rules/:id",
@@ -20485,7 +20936,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2579,
+      "line": 2581,
       "receiver": "apiRouter",
       "method": "PUT",
       "path": "/alert-rules/presets",
@@ -20496,7 +20947,51 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2588,
+      "line": 2590,
+      "receiver": "apiRouter",
+      "method": "GET",
+      "path": "/filing-subscriptions",
+      "middleware": [
+        "requireAuth",
+        "<handler>"
+      ]
+    },
+    {
+      "file": "server/api/routes.ts",
+      "line": 2614,
+      "receiver": "apiRouter",
+      "method": "POST",
+      "path": "/filing-subscriptions",
+      "middleware": [
+        "requireAuth",
+        "<handler>"
+      ]
+    },
+    {
+      "file": "server/api/routes.ts",
+      "line": 2687,
+      "receiver": "apiRouter",
+      "method": "PATCH",
+      "path": "/filing-subscriptions/:id",
+      "middleware": [
+        "requireAuth",
+        "<handler>"
+      ]
+    },
+    {
+      "file": "server/api/routes.ts",
+      "line": 2705,
+      "receiver": "apiRouter",
+      "method": "DELETE",
+      "path": "/filing-subscriptions/:id",
+      "middleware": [
+        "requireAuth",
+        "<handler>"
+      ]
+    },
+    {
+      "file": "server/api/routes.ts",
+      "line": 2722,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/market/indices",
@@ -20507,7 +21002,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2601,
+      "line": 2735,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/market/status",
@@ -20518,7 +21013,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2623,
+      "line": 2757,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/telemetry/event",
@@ -20529,7 +21024,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2658,
+      "line": 2792,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/admin/diagnostics",
@@ -20540,7 +21035,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2684,
+      "line": 2818,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/admin/diagnostics/clear",
@@ -20551,7 +21046,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2694,
+      "line": 2828,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/admin/diagnostics/test-alert",
@@ -20562,7 +21057,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2731,
+      "line": 2865,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/admin/diagnostics/approved-bugs",
@@ -20573,7 +21068,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2741,
+      "line": 2875,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/admin/diagnostics/approved-bugs",
@@ -20584,7 +21079,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2755,
+      "line": 2889,
       "receiver": "apiRouter",
       "method": "DELETE",
       "path": "/admin/diagnostics/approved-bugs/:id",
@@ -20595,7 +21090,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2765,
+      "line": 2899,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/admin/diagnostics/toggle-mute-alerts",
@@ -20606,7 +21101,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2782,
+      "line": 2916,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/security/audit",
@@ -20617,7 +21112,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2793,
+      "line": 2927,
       "receiver": "apiRouter",
       "method": "POST",
       "path": "/security/pen-test",
@@ -20628,7 +21123,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2804,
+      "line": 2938,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/admin/bloom-stats",
@@ -20639,7 +21134,7 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2814,
+      "line": 2948,
       "receiver": "apiRouter",
       "method": "GET",
       "path": "/admin/bloom-test",
@@ -21405,7 +21900,7 @@
     },
     {
       "file": "server/tests/mcpToolMatrix.test.ts",
-      "line": 52,
+      "line": 55,
       "receiver": "app",
       "method": "USE",
       "path": "express.json()",
@@ -21553,7 +22048,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6568,
+      "line": 6570,
       "function": "fetch",
       "target": "`http://127.0.0.1:${port}/api/health`"
     },
@@ -21619,19 +22114,19 @@
     },
     {
       "file": "server/services/marketIndicesService.ts",
-      "line": 285,
+      "line": 221,
       "function": "fetch",
       "target": "url"
     },
     {
       "file": "server/services/marketIndicesService.ts",
-      "line": 347,
+      "line": 283,
       "function": "fetch",
       "target": "'https://www.nseindia.com'"
     },
     {
       "file": "server/services/marketIndicesService.ts",
-      "line": 378,
+      "line": 314,
       "function": "fetch",
       "target": "'https://www.nseindia.com/api/allIndices'"
     },
@@ -22255,31 +22750,31 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 483,
+      "line": 485,
       "function": "fetch",
       "target": "'/api/referrals/track-visit'"
     },
     {
       "file": "src/App.tsx",
-      "line": 905,
+      "line": 907,
       "function": "customFetch",
       "target": "'/auth/status'"
     },
     {
       "file": "src/App.tsx",
-      "line": 925,
+      "line": 927,
       "function": "customFetch",
       "target": "'/api/settings'"
     },
     {
       "file": "src/App.tsx",
-      "line": 934,
+      "line": 936,
       "function": "customFetch",
       "target": "'/api/logs?limit=400'"
     },
     {
       "file": "src/App.tsx",
-      "line": 974,
+      "line": 977,
       "function": "customFetch",
       "target": "'/api/toggle'"
     },
@@ -22393,73 +22888,73 @@
     },
     {
       "file": "src/components/AlertRulesModal.tsx",
-      "line": 111,
+      "line": 135,
       "function": "customFetch",
       "target": "url"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 160,
+      "line": 161,
       "function": "customFetch",
       "target": "`/api/announcements/${encodeURIComponent(annId)}`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 376,
+      "line": 377,
       "function": "customFetch",
       "target": "'/api/watchlists'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 419,
+      "line": 420,
       "function": "customFetch",
       "target": "`/api/watchlists/${targetList.id}/symbols/${encodeURIComponent(symbolOrScrip)}`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 447,
+      "line": 448,
       "function": "customFetch",
       "target": "'/api/watchlists'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 458,
+      "line": 459,
       "function": "customFetch",
       "target": "`/api/watchlists/${targetList.id}/symbols`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 501,
+      "line": 502,
       "function": "customFetch",
       "target": "'/api/settings'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 525,
+      "line": 526,
       "function": "customFetch",
       "target": "'/api/toggle'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 587,
+      "line": 588,
       "function": "customFetch",
       "target": "'/api/send-to-telegram-manual'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 647,
+      "line": 648,
       "function": "customFetch",
       "target": "`/api/announcements/${id}/generate-summary`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 796,
+      "line": 797,
       "function": "customFetch",
       "target": "`/api/announcements/${encodeURIComponent(String(id))}`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 811,
+      "line": 812,
       "function": "customFetch",
       "target": "'/api/announcements?limit=300'"
     },
@@ -22507,19 +23002,19 @@
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 164,
+      "line": 165,
       "function": "customFetch",
       "target": "`/api/search-company?q=${encodeURIComponent(modalSearch.trim())}`"
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 188,
+      "line": 189,
       "function": "customFetch",
       "target": "'/api/watchlists'"
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 197,
+      "line": 198,
       "function": "customFetch",
       "target": "`/api/watchlists/${encodeURIComponent(target.id)}/symbols`"
     },
@@ -22549,13 +23044,13 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 224,
+      "line": 258,
       "function": "customFetch",
       "target": "'/api/storage/quota-mode'"
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 676,
+      "line": 710,
       "function": "customFetch",
       "target": "'/api/health'"
     },
@@ -22711,55 +23206,55 @@
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 368,
+      "line": 369,
       "function": "customFetch",
       "target": "`/api/stocks/${encodeURIComponent(scripCode)}/fetch-deep-history`"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 441,
+      "line": 442,
       "function": "customFetch",
       "target": "`/api/stocks/${encodeURIComponent(scripCode)}/runup-announcements?symbol=${encodeURIComponent(symbol)}&resultDate=${encodeURIComponent(resultDateStr)}&windowDays=${daysToUse}`"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 459,
+      "line": 460,
       "function": "customFetch",
       "target": "'/api/watchlist/fetch-deep-history'"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 564,
+      "line": 565,
       "function": "customFetch",
       "target": "url"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 626,
+      "line": 627,
       "function": "customFetch",
       "target": "'/api/watchlists'"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 728,
+      "line": 729,
       "function": "customFetch",
       "target": "`/api/announcements/${announcementId}/generate-summary`"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 794,
+      "line": 795,
       "function": "customFetch",
       "target": "'/api/send-to-telegram-manual'"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 926,
+      "line": 927,
       "function": "customFetch",
       "target": "'/api/send-to-telegram-manual'"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 979,
+      "line": 980,
       "function": "customFetch",
       "target": "'/api/results-calendar/telegram-broadcast'"
     },
@@ -22909,127 +23404,127 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 765,
+      "line": 766,
       "function": "customFetch",
       "target": "'/api/send-to-telegram-manual'"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 816,
+      "line": 817,
       "function": "customFetch",
       "target": "`/api/announcements/${id}/generate-summary`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 869,
+      "line": 870,
       "function": "customFetch",
       "target": "'/api/watchlists'"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 917,
+      "line": 918,
       "function": "customFetch",
       "target": "url"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 951,
+      "line": 952,
       "function": "customFetch",
       "target": "'/api/results-calendar?filter=today&scope=watchlist'"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 986,
+      "line": 987,
       "function": "customFetch",
       "target": "'/api/stock-master'"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1016,
+      "line": 1017,
       "function": "customFetch",
       "target": "`/api/search-company?q=${encodeURIComponent(query)}`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1055,
+      "line": 1056,
       "function": "customFetch",
       "target": "'/api/watchlists'"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1078,
+      "line": 1079,
       "function": "customFetch",
       "target": "`/api/watchlists/${id}/name`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1098,
+      "line": 1099,
       "function": "customFetch",
       "target": "`/api/watchlists/${id}`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1110,
+      "line": 1111,
       "function": "customFetch",
       "target": "'/api/watchlists'"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1123,
+      "line": 1124,
       "function": "customFetch",
       "target": "`/api/watchlists/${created.id}/symbols`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1163,
+      "line": 1164,
       "function": "customFetch",
       "target": "`/api/watchlists/${id}/toggle`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1261,
+      "line": 1262,
       "function": "customFetch",
       "target": "`/api/watchlists/${targetList.id}/symbols`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1291,
+      "line": 1292,
       "function": "customFetch",
       "target": "'/api/watchlists/sync-stock'"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1351,
+      "line": 1352,
       "function": "customFetch",
       "target": "`/api/watchlists/${targetId}/symbols/bulk`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1378,
+      "line": 1379,
       "function": "customFetch",
       "target": "'/api/watchlists/sync-stock'"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1419,
+      "line": 1420,
       "function": "customFetch",
       "target": "`/api/watchlists/symbols/${encodeURIComponent(currentItem.symbol)}/priority-sync`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1465,
+      "line": 1466,
       "function": "customFetch",
       "target": "`/api/watchlists/${listId}/symbols`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1485,
+      "line": 1486,
       "function": "customFetch",
       "target": "`/api/watchlists/${listId}/symbols/${encodeURIComponent(symbol)}`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 3442,
+      "line": 3443,
       "function": "customFetch",
       "target": "url"
     },
@@ -23107,7 +23602,7 @@
     },
     {
       "file": "src/components/ui/MarketClock.tsx",
-      "line": 182,
+      "line": 187,
       "function": "customFetch",
       "target": "'/api/send-holiday-telegram'"
     },
@@ -23293,7 +23788,13 @@
     },
     {
       "file": "src/utils/telemetry.ts",
-      "line": 227,
+      "line": 250,
+      "function": "fetch",
+      "target": "'/api/telemetry/event'"
+    },
+    {
+      "file": "src/utils/telemetry.ts",
+      "line": 264,
       "function": "fetch",
       "target": "'/api/telemetry/event'"
     }
@@ -23541,13 +24042,13 @@
     },
     {
       "file": "server/ai/market.ts",
-      "line": 21,
+      "line": 26,
       "function": "Array.from",
       "key": "new Map(getAllStockEntries().map((e) => [e.scripCode, e])).values()"
     },
     {
       "file": "server/ai/market.ts",
-      "line": 39,
+      "line": 44,
       "function": "Array.from",
       "key": "{length:b.length+1}"
     },
@@ -23601,43 +24102,43 @@
     },
     {
       "file": "server/ai/tools.ts",
-      "line": 160,
+      "line": 162,
       "function": "db.from",
       "key": "\"user_watchlists\""
     },
     {
       "file": "server/ai/tools.ts",
-      "line": 182,
+      "line": 184,
       "function": "db.from",
       "key": "\"user_watchlists\""
     },
     {
       "file": "server/ai/tools.ts",
-      "line": 207,
+      "line": 209,
       "function": "db\n            .from",
       "key": "\"user_watchlists\""
     },
     {
       "file": "server/ai/tools.ts",
-      "line": 227,
+      "line": 229,
       "function": "db\n            .from",
       "key": "\"user_watchlists\""
     },
     {
       "file": "server/ai/tools.ts",
-      "line": 245,
+      "line": 247,
       "function": "db\n            .from",
       "key": "\"user_notes\""
     },
     {
       "file": "server/ai/tools.ts",
-      "line": 325,
+      "line": 378,
       "function": "db\n              .from",
       "key": "\"ai_connection_operations\""
     },
     {
       "file": "server/ai/tools.ts",
-      "line": 372,
+      "line": 425,
       "function": "db\n            .from",
       "key": "\"ai_connection_operations\""
     },
@@ -23751,73 +24252,85 @@
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 131,
+      "line": 190,
       "function": "getSupabase()\n      .from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 165,
+      "line": 224,
       "function": "Array.from",
       "key": "mergedMap.values()"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 232,
+      "line": 291,
       "function": "getSupabase()\n        .from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 270,
+      "line": 329,
       "function": "getSupabase()\n      .from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 386,
+      "line": 445,
       "function": "getSupabase()\n          .from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 406,
+      "line": 465,
       "function": "getSupabase()\n          .from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 567,
+      "line": 633,
       "function": "getSupabase()\n          .from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 840,
+      "line": 939,
       "function": "getSupabase().from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 862,
+      "line": 961,
       "function": "Array.from",
       "key": "byId.values()"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 891,
+      "line": 990,
       "function": "getSupabase().from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 950,
+      "line": 1105,
+      "function": "getSupabase()\n          .from",
+      "key": "ANNOUNCEMENTS_TABLE"
+    },
+    {
+      "file": "server/database/announcementDao.ts",
+      "line": 1150,
+      "function": "getSupabase()\n              .from",
+      "key": "ANNOUNCEMENTS_TABLE"
+    },
+    {
+      "file": "server/database/announcementDao.ts",
+      "line": 1257,
       "function": "getSupabase().from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 988,
+      "line": 1295,
       "function": "getSupabase().from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
@@ -23868,6 +24381,96 @@
       "line": 80,
       "function": "getSupabase()\n          .from",
       "key": "'feedback'"
+    },
+    {
+      "file": "server/database/filingSubscriptionsDao.ts",
+      "line": 687,
+      "function": "getSupabase()\n        .from",
+      "key": "'filing_event_subscriptions'"
+    },
+    {
+      "file": "server/database/filingSubscriptionsDao.ts",
+      "line": 717,
+      "function": "getSupabase()\n        .from",
+      "key": "'filing_event_subscriptions'"
+    },
+    {
+      "file": "server/database/filingSubscriptionsDao.ts",
+      "line": 746,
+      "function": "getSupabase()\n        .from",
+      "key": "'filing_event_subscriptions'"
+    },
+    {
+      "file": "server/database/filingSubscriptionsDao.ts",
+      "line": 760,
+      "function": "getSupabase()\n        .from",
+      "key": "'filing_event_subscriptions'"
+    },
+    {
+      "file": "server/database/filingSubscriptionsDao.ts",
+      "line": 777,
+      "function": "getSupabase()\n        .from",
+      "key": "'filing_event_subscriptions'"
+    },
+    {
+      "file": "server/database/filingSubscriptionsDao.ts",
+      "line": 795,
+      "function": "getSupabase()\n        .from",
+      "key": "'filing_event_subscriptions'"
+    },
+    {
+      "file": "server/database/filingSubscriptionsDao.ts",
+      "line": 832,
+      "function": "getSupabase()\n        .from",
+      "key": "'filing_canonical_events'"
+    },
+    {
+      "file": "server/database/filingSubscriptionsDao.ts",
+      "line": 849,
+      "function": "getSupabase()\n        .from",
+      "key": "'filing_canonical_events'"
+    },
+    {
+      "file": "server/database/filingSubscriptionsDao.ts",
+      "line": 888,
+      "function": "getSupabase()\n        .from",
+      "key": "'filing_delivery_outbox'"
+    },
+    {
+      "file": "server/database/filingSubscriptionsDao.ts",
+      "line": 901,
+      "function": "getSupabase()\n        .from",
+      "key": "'filing_delivery_outbox'"
+    },
+    {
+      "file": "server/database/filingSubscriptionsDao.ts",
+      "line": 938,
+      "function": "getSupabase()\n        .from",
+      "key": "'filing_delivery_outbox'"
+    },
+    {
+      "file": "server/database/filingSubscriptionsDao.ts",
+      "line": 957,
+      "function": "getSupabase()\n      .from",
+      "key": "'filing_delivery_outbox'"
+    },
+    {
+      "file": "server/database/filingSubscriptionsDao.ts",
+      "line": 975,
+      "function": "getSupabase()\n          .from",
+      "key": "'filing_canonical_events'"
+    },
+    {
+      "file": "server/database/filingSubscriptionsDao.ts",
+      "line": 993,
+      "function": "getSupabase()\n        .from",
+      "key": "'filing_event_reconcile_cursor'"
+    },
+    {
+      "file": "server/database/filingSubscriptionsDao.ts",
+      "line": 1017,
+      "function": "getSupabase()\n        .from",
+      "key": "'filing_event_reconcile_cursor'"
     },
     {
       "file": "server/database/firebase.ts",
@@ -24458,6 +25061,48 @@
       "key": "filingMap.values()"
     },
     {
+      "file": "server/services/filingEventContract.ts",
+      "line": 164,
+      "function": "Buffer.from",
+      "key": "secret"
+    },
+    {
+      "file": "server/services/filingEventContract.ts",
+      "line": 165,
+      "function": "Buffer.from",
+      "key": "body"
+    },
+    {
+      "file": "server/services/filingEventContract.ts",
+      "line": 166,
+      "function": "Buffer.from",
+      "key": "`${eventId}.${timestampSec}.`"
+    },
+    {
+      "file": "server/services/filingEventContract.ts",
+      "line": 178,
+      "function": "Buffer.from",
+      "key": "JSON.stringify(event)"
+    },
+    {
+      "file": "server/services/filingEventContract.ts",
+      "line": 211,
+      "function": "Buffer.from",
+      "key": "expected"
+    },
+    {
+      "file": "server/services/filingEventContract.ts",
+      "line": 212,
+      "function": "Buffer.from",
+      "key": "sig"
+    },
+    {
+      "file": "server/services/filingPushDispatcher.ts",
+      "line": 502,
+      "function": "Array.from",
+      "key": "{ length: Math.min(concurrency, due.length) }"
+    },
+    {
       "file": "server/services/guideIndexNow.ts",
       "line": 38,
       "function": "Array.from",
@@ -24728,6 +25373,12 @@
       "key": "{ length: 8 }"
     },
     {
+      "file": "server/tests/filingPushDelivery.test.ts",
+      "line": 74,
+      "function": "Buffer.from",
+      "key": "'{\"tampered\":true}'"
+    },
+    {
       "file": "server/tests/forYouPersonal.test.ts",
       "line": 9,
       "function": "Array.from",
@@ -24957,91 +25608,91 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 49,
+      "line": 51,
       "function": "sessionStorage.getItem",
       "key": "flag"
     },
     {
       "file": "src/App.tsx",
-      "line": 52,
+      "line": 54,
       "function": "sessionStorage.setItem",
       "key": "flag"
     },
     {
       "file": "src/App.tsx",
-      "line": 277,
+      "line": 279,
       "function": "sessionStorage.setItem",
       "key": "'cf_pending_order_id'"
     },
     {
       "file": "src/App.tsx",
-      "line": 320,
+      "line": 322,
       "function": "sessionStorage.removeItem",
       "key": "'cf_pending_order_id'"
     },
     {
       "file": "src/App.tsx",
-      "line": 448,
+      "line": 450,
       "function": "localStorage.getItem",
       "key": "'theme'"
     },
     {
       "file": "src/App.tsx",
-      "line": 450,
+      "line": 452,
       "function": "localStorage.getItem",
       "key": "'bse_nexus_auth_session'"
     },
     {
       "file": "src/App.tsx",
-      "line": 482,
+      "line": 484,
       "function": "localStorage.setItem",
       "key": "'bse_referral_code'"
     },
     {
       "file": "src/App.tsx",
-      "line": 671,
+      "line": 673,
       "function": "sessionStorage.setItem",
       "key": "'bse_shared_query'"
     },
     {
       "file": "src/App.tsx",
-      "line": 826,
+      "line": 828,
       "function": "localStorage.setItem",
       "key": "'theme'"
     },
     {
       "file": "src/App.tsx",
-      "line": 841,
+      "line": 843,
       "function": "localStorage.getItem",
       "key": "'bse_nexus_auth_session'"
     },
     {
       "file": "src/App.tsx",
-      "line": 847,
+      "line": 849,
       "function": "localStorage.getItem",
       "key": "'bse_design_theme'"
     },
     {
       "file": "src/App.tsx",
-      "line": 864,
+      "line": 866,
       "function": "localStorage.setItem",
       "key": "'bse_design_theme'"
     },
     {
       "file": "src/App.tsx",
-      "line": 865,
+      "line": 867,
       "function": "localStorage.setItem",
       "key": "`bse_design_theme_${user.uid}`"
     },
     {
       "file": "src/App.tsx",
-      "line": 889,
+      "line": 891,
       "function": "localStorage.getItem",
       "key": "user?.uid ? `bse_design_theme_${user.uid}` : 'bse_design_theme'"
     },
     {
       "file": "src/App.tsx",
-      "line": 898,
+      "line": 900,
       "function": "localStorage.setItem",
       "key": "user?.uid ? `bse_design_theme_${user.uid}` : 'bse_design_theme'"
     },
@@ -25065,55 +25716,55 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 127,
+      "line": 128,
       "function": "sessionStorage.getItem",
       "key": "'bse_shared_query'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 129,
+      "line": 130,
       "function": "sessionStorage.removeItem",
       "key": "'bse_shared_query'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 189,
+      "line": 190,
       "function": "localStorage.getItem",
       "key": "'nexus_announcements_view_mode'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 200,
+      "line": 201,
       "function": "localStorage.setItem",
       "key": "'nexus_announcements_view_mode'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 207,
+      "line": 208,
       "function": "localStorage.getItem",
       "key": "'nexus_last_checked_ts'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 331,
+      "line": 332,
       "function": "localStorage.setItem",
       "key": "'nexus_last_checked_ts'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 338,
+      "line": 339,
       "function": "localStorage.getItem",
       "key": "'nexus_read_filings'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 351,
+      "line": 352,
       "function": "localStorage.setItem",
       "key": "'nexus_read_filings'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 351,
+      "line": 352,
       "function": "Array.from",
       "key": "next"
     },
@@ -25143,7 +25794,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 163,
+      "line": 184,
       "function": "localStorage.setItem",
       "key": "sessionKey"
     },
@@ -25203,19 +25854,19 @@
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 231,
+      "line": 232,
       "function": "localStorage.getItem",
       "key": "'nexus_calendar_view_mode'"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 242,
+      "line": 243,
       "function": "localStorage.setItem",
       "key": "'nexus_calendar_view_mode'"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 1197,
+      "line": 1198,
       "function": "Array.from",
       "key": "map.values()"
     },
@@ -25257,61 +25908,61 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 53,
+      "line": 54,
       "function": "localStorage.getItem",
       "key": "`bsenexus_watchlists_cache:${accountId}`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 60,
+      "line": 61,
       "function": "localStorage.getItem",
       "key": "'bse_nexus_watchlist_cache'"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 636,
+      "line": 637,
       "function": "localStorage.getItem",
       "key": "`bsenexus_watchlist_feed:${accountId}`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 674,
+      "line": 675,
       "function": "localStorage.setItem",
       "key": "'nexus_watchlist_view_mode'"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 876,
+      "line": 877,
       "function": "localStorage.setItem",
       "key": "`bsenexus_watchlists_cache:${owner}`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 877,
+      "line": 878,
       "function": "localStorage.setItem",
       "key": "'bse_nexus_watchlist_cache'"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 893,
+      "line": 894,
       "function": "Array.from",
       "key": "new Set(watchlists.flatMap(l => (l.items || []).map((it: any) => parseSymbolItem(it).symbol).filter(Boolean)))"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 910,
+      "line": 911,
       "function": "Array.from",
       "key": "new Set(watchlists.flatMap(l => (l.items || []).map((it: any) => parseSymbolItem(it).symbol).filter(Boolean)))"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 928,
+      "line": 929,
       "function": "localStorage.setItem",
       "key": "`bsenexus_watchlist_feed:${accountId}`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1207,
+      "line": 1208,
       "function": "Array.from",
       "key": "new Set(watchlists.flatMap(l => (l.items || []).map((it: any) => parseSymbolItem(it).symbol)))"
     },
@@ -25962,6 +26613,18 @@
       "line": 66,
       "function": "sessionStorage.removeItem",
       "key": "`${STORAGE_PREFIX}${key}`"
+    },
+    {
+      "file": "src/utils/telemetry.ts",
+      "line": 212,
+      "function": "window.localStorage.getItem",
+      "key": "'bse_nexus_auth_session'"
+    },
+    {
+      "file": "src/utils/telemetry.ts",
+      "line": 222,
+      "function": "window.localStorage.getItem",
+      "key": "'bse_nexus_fb_id_token'"
     }
   ],
   "environment": [
@@ -26212,62 +26875,62 @@
     },
     {
       "file": "server.ts",
-      "line": 81,
+      "line": 82,
       "name": "TRUST_PROXY_HOPS"
     },
     {
       "file": "server.ts",
-      "line": 153,
+      "line": 155,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 6366,
+      "line": 6368,
       "name": "GOOGLE_SITE_VERIFICATION_HASH"
     },
     {
       "file": "server.ts",
-      "line": 6366,
+      "line": 6368,
       "name": "GOOGLE_SITE_VERIFICATION_HASH"
     },
     {
       "file": "server.ts",
-      "line": 6453,
+      "line": 6455,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 6864,
+      "line": 6866,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 6869,
+      "line": 6871,
       "name": "DISABLE_HMR"
     },
     {
       "file": "server.ts",
-      "line": 7093,
+      "line": 7095,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 7145,
+      "line": 7148,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 7160,
+      "line": 7163,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 7174,
+      "line": 7177,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 7174,
+      "line": 7177,
       "name": "TEST_RUNNER"
     },
     {
@@ -26297,12 +26960,12 @@
     },
     {
       "file": "server/ai/policy.ts",
-      "line": 393,
+      "line": 407,
       "name": "AI_REVIEWER_UNTIL"
     },
     {
       "file": "server/ai/policy.ts",
-      "line": 394,
+      "line": 408,
       "name": "AI_REVIEWER_UID"
     },
     {
@@ -26432,92 +27095,92 @@
     },
     {
       "file": "server/api/routes.ts",
-      "line": 168,
+      "line": 170,
       "name": "SENTRY_DSN"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 168,
+      "line": 170,
       "name": "VITE_SENTRY_DSN"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 314,
+      "line": 316,
       "name": "TELEGRAM_BOT_TOKEN"
-    },
-    {
-      "file": "server/api/routes.ts",
-      "line": 326,
-      "name": "GEMINI_API_KEY"
     },
     {
       "file": "server/api/routes.ts",
       "line": 328,
-      "name": "TELEGRAM_BOT_TOKEN"
-    },
-    {
-      "file": "server/api/routes.ts",
-      "line": 329,
-      "name": "TELEGRAM_CHAT_ID"
+      "name": "GEMINI_API_KEY"
     },
     {
       "file": "server/api/routes.ts",
       "line": 330,
-      "name": "APP_PIN"
-    },
-    {
-      "file": "server/api/routes.ts",
-      "line": 331,
-      "name": "GEMINI_API_KEY"
-    },
-    {
-      "file": "server/api/routes.ts",
-      "line": 512,
-      "name": "GEMINI_API_KEY"
-    },
-    {
-      "file": "server/api/routes.ts",
-      "line": 1141,
       "name": "TELEGRAM_BOT_TOKEN"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1149,
+      "line": 331,
       "name": "TELEGRAM_CHAT_ID"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1374,
+      "line": 332,
+      "name": "APP_PIN"
+    },
+    {
+      "file": "server/api/routes.ts",
+      "line": 333,
+      "name": "GEMINI_API_KEY"
+    },
+    {
+      "file": "server/api/routes.ts",
+      "line": 514,
+      "name": "GEMINI_API_KEY"
+    },
+    {
+      "file": "server/api/routes.ts",
+      "line": 1143,
+      "name": "TELEGRAM_BOT_TOKEN"
+    },
+    {
+      "file": "server/api/routes.ts",
+      "line": 1151,
       "name": "TELEGRAM_CHAT_ID"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1479,
+      "line": 1376,
       "name": "TELEGRAM_CHAT_ID"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1866,
+      "line": 1481,
       "name": "TELEGRAM_CHAT_ID"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1866,
+      "line": 1868,
       "name": "TELEGRAM_CHAT_ID"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1883,
+      "line": 1868,
       "name": "TELEGRAM_CHAT_ID"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 1883,
+      "line": 1885,
       "name": "TELEGRAM_CHAT_ID"
     },
     {
       "file": "server/api/routes.ts",
-      "line": 2795,
+      "line": 1885,
+      "name": "TELEGRAM_CHAT_ID"
+    },
+    {
+      "file": "server/api/routes.ts",
+      "line": 2929,
       "name": "PORT"
     },
     {
@@ -26577,17 +27240,27 @@
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 826,
+      "line": 925,
       "name": "NODE_ENV"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 885,
+      "line": 984,
       "name": "NODE_ENV"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 980,
+      "line": 1095,
+      "name": "NODE_ENV"
+    },
+    {
+      "file": "server/database/announcementDao.ts",
+      "line": 1287,
+      "name": "NODE_ENV"
+    },
+    {
+      "file": "server/database/filingSubscriptionsDao.ts",
+      "line": 1037,
       "name": "NODE_ENV"
     },
     {
@@ -27121,6 +27794,16 @@
       "name": "TELEGRAM_CHAT_ID"
     },
     {
+      "file": "server/services/filingPushRuntime.ts",
+      "line": 93,
+      "name": "TELEGRAM_CHAT_ID"
+    },
+    {
+      "file": "server/services/filingPushRuntime.ts",
+      "line": 168,
+      "name": "TELEGRAM_CHAT_ID"
+    },
+    {
       "file": "server/services/gemini.ts",
       "line": 687,
       "name": "TELEGRAM_CHAT_ID"
@@ -27152,7 +27835,7 @@
     },
     {
       "file": "server/services/monitor.ts",
-      "line": 610,
+      "line": 630,
       "name": "TELEGRAM_CHAT_ID"
     },
     {
@@ -28112,22 +28795,22 @@
     },
     {
       "file": "server/tests/mcpToolMatrix.test.ts",
-      "line": 50,
+      "line": 53,
       "name": "AI_CONNECTIONS_ENABLED"
     },
     {
       "file": "server/tests/mcpToolMatrix.test.ts",
-      "line": 51,
+      "line": 54,
       "name": "AI_CONNECTIONS_ENABLED"
     },
     {
       "file": "server/tests/mcpToolMatrix.test.ts",
-      "line": 67,
+      "line": 70,
       "name": "AI_CONNECTIONS_ENABLED"
     },
     {
       "file": "server/tests/mcpToolMatrix.test.ts",
-      "line": 67,
+      "line": 70,
       "name": "AI_CONNECTIONS_ENABLED"
     },
     {
@@ -28392,17 +29075,22 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 46,
+      "line": 48,
       "name": "DEV"
     },
     {
       "file": "src/App.tsx",
-      "line": 833,
+      "line": 835,
       "name": "DEV"
     },
     {
       "file": "src/App.tsx",
-      "line": 840,
+      "line": 842,
+      "name": "DEV"
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 958,
       "name": "DEV"
     },
     {
@@ -28466,7 +29154,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 672,
+      "line": 674,
       "target": "window",
       "kind": "dispatch",
       "name": "bse-share-target",
@@ -28474,7 +29162,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 681,
+      "line": 683,
       "target": "window",
       "kind": "listen",
       "name": "popstate",
@@ -28482,31 +29170,31 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 682,
+      "line": 684,
       "target": "window",
       "kind": "remove",
       "name": "popstate",
       "expression": "window.removeEventListener('popstate', handlePopState)"
-    },
-    {
-      "file": "src/App.tsx",
-      "line": 808,
-      "target": "window",
-      "kind": "listen",
-      "name": "popstate",
-      "expression": "window.addEventListener('popstate', handlePopState)"
     },
     {
       "file": "src/App.tsx",
       "line": 810,
       "target": "window",
+      "kind": "listen",
+      "name": "popstate",
+      "expression": "window.addEventListener('popstate', handlePopState)"
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 812,
+      "target": "window",
       "kind": "remove",
       "name": "popstate",
       "expression": "window.removeEventListener('popstate', handlePopState)"
     },
     {
       "file": "src/App.tsx",
-      "line": 919,
+      "line": 921,
       "target": "window",
       "kind": "listen",
       "name": "auth-expired",
@@ -28514,7 +29202,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 920,
+      "line": 922,
       "target": "window",
       "kind": "remove",
       "name": "auth-expired",
@@ -28594,7 +29282,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 144,
+      "line": 145,
       "target": "window",
       "kind": "listen",
       "name": "bse-share-target",
@@ -28602,7 +29290,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 145,
+      "line": 146,
       "target": "window",
       "kind": "remove",
       "name": "bse-share-target",
@@ -28610,7 +29298,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 397,
+      "line": 398,
       "target": "window",
       "kind": "listen",
       "name": "auth-state-changed",
@@ -28618,7 +29306,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 398,
+      "line": 399,
       "target": "window",
       "kind": "remove",
       "name": "auth-state-changed",
@@ -28770,7 +29458,7 @@
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 126,
+      "line": 127,
       "target": "window",
       "kind": "listen",
       "name": "bse_nav_tab_refresh",
@@ -28778,7 +29466,7 @@
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 127,
+      "line": 128,
       "target": "window",
       "kind": "remove",
       "name": "bse_nav_tab_refresh",
@@ -28786,7 +29474,7 @@
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 194,
+      "line": 195,
       "target": "window",
       "kind": "dispatch",
       "name": "watchlists-changed",
@@ -28794,7 +29482,7 @@
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 203,
+      "line": 204,
       "target": "window",
       "kind": "dispatch",
       "name": "watchlists-changed",
@@ -28898,7 +29586,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 130,
+      "line": 151,
       "target": "window",
       "kind": "listen",
       "name": "open-referral-modal",
@@ -28906,7 +29594,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 131,
+      "line": 152,
       "target": "window",
       "kind": "remove",
       "name": "open-referral-modal",
@@ -28914,7 +29602,23 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 209,
+      "line": 201,
+      "target": "window",
+      "kind": "listen",
+      "name": "keydown",
+      "expression": "window.addEventListener('keydown', handleGlobalSearchShortcut)"
+    },
+    {
+      "file": "src/components/Layout.tsx",
+      "line": 202,
+      "target": "window",
+      "kind": "remove",
+      "name": "keydown",
+      "expression": "window.removeEventListener('keydown', handleGlobalSearchShortcut)"
+    },
+    {
+      "file": "src/components/Layout.tsx",
+      "line": 243,
       "target": "window",
       "kind": "listen",
       "name": "network-status",
@@ -28922,7 +29626,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 212,
+      "line": 246,
       "target": "window",
       "kind": "listen",
       "name": "online",
@@ -28930,7 +29634,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 213,
+      "line": 247,
       "target": "window",
       "kind": "listen",
       "name": "offline",
@@ -28938,7 +29642,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 215,
+      "line": 249,
       "target": "window",
       "kind": "remove",
       "name": "network-status",
@@ -28946,7 +29650,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 216,
+      "line": 250,
       "target": "window",
       "kind": "remove",
       "name": "online",
@@ -28954,7 +29658,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 217,
+      "line": 251,
       "target": "window",
       "kind": "remove",
       "name": "offline",
@@ -28962,7 +29666,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 251,
+      "line": 285,
       "target": "window",
       "kind": "dispatch",
       "name": "bse_nav_tab_refresh",
@@ -29034,7 +29738,7 @@
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 384,
+      "line": 385,
       "target": "window",
       "kind": "dispatch",
       "name": "company-filings-changed",
@@ -29042,7 +29746,7 @@
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 643,
+      "line": 644,
       "target": "window",
       "kind": "listen",
       "name": "watchlists-changed",
@@ -29050,7 +29754,7 @@
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 644,
+      "line": 645,
       "target": "window",
       "kind": "remove",
       "name": "watchlists-changed",
@@ -29058,7 +29762,7 @@
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 681,
+      "line": 682,
       "target": "window",
       "kind": "listen",
       "name": "company-intel-updated",
@@ -29066,7 +29770,7 @@
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 682,
+      "line": 683,
       "target": "window",
       "kind": "remove",
       "name": "company-intel-updated",
@@ -29218,7 +29922,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 602,
+      "line": 603,
       "target": "document",
       "kind": "listen",
       "name": "pointerdown",
@@ -29226,7 +29930,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 603,
+      "line": 604,
       "target": "document",
       "kind": "listen",
       "name": "keydown",
@@ -29234,7 +29938,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 605,
+      "line": 606,
       "target": "document",
       "kind": "remove",
       "name": "pointerdown",
@@ -29242,7 +29946,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 606,
+      "line": 607,
       "target": "document",
       "kind": "remove",
       "name": "keydown",
@@ -29250,7 +29954,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 628,
+      "line": 629,
       "target": "document",
       "kind": "listen",
       "name": "keydown",
@@ -29258,7 +29962,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 629,
+      "line": 630,
       "target": "document",
       "kind": "remove",
       "name": "keydown",
@@ -29266,7 +29970,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 879,
+      "line": 880,
       "target": "window",
       "kind": "dispatch",
       "name": "watchlists-changed",
@@ -29274,7 +29978,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 966,
+      "line": 967,
       "target": "window",
       "kind": "listen",
       "name": "focus",
@@ -29282,7 +29986,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 967,
+      "line": 968,
       "target": "window",
       "kind": "listen",
       "name": "watchlists-changed",
@@ -29290,7 +29994,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 968,
+      "line": 969,
       "target": "document",
       "kind": "listen",
       "name": "visibilitychange",
@@ -29298,7 +30002,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 969,
+      "line": 970,
       "target": "window",
       "kind": "remove",
       "name": "focus",
@@ -29306,7 +30010,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 969,
+      "line": 970,
       "target": "window",
       "kind": "remove",
       "name": "watchlists-changed",
@@ -29314,7 +30018,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 969,
+      "line": 970,
       "target": "document",
       "kind": "remove",
       "name": "visibilitychange",
@@ -29322,7 +30026,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 980,
+      "line": 981,
       "target": "window",
       "kind": "listen",
       "name": "auth-state-changed",
@@ -29330,7 +30034,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 981,
+      "line": 982,
       "target": "window",
       "kind": "remove",
       "name": "auth-state-changed",
@@ -29618,7 +30322,7 @@
     },
     {
       "file": "src/components/ui/MarketClock.tsx",
-      "line": 57,
+      "line": 62,
       "target": "document",
       "kind": "listen",
       "name": "mousedown",
@@ -29626,7 +30330,7 @@
     },
     {
       "file": "src/components/ui/MarketClock.tsx",
-      "line": 59,
+      "line": 64,
       "target": "document",
       "kind": "remove",
       "name": "mousedown",
@@ -29634,7 +30338,7 @@
     },
     {
       "file": "src/components/ui/MarketClock.tsx",
-      "line": 70,
+      "line": 75,
       "target": "window",
       "kind": "listen",
       "name": "keydown",
@@ -29642,7 +30346,7 @@
     },
     {
       "file": "src/components/ui/MarketClock.tsx",
-      "line": 71,
+      "line": 76,
       "target": "window",
       "kind": "remove",
       "name": "keydown",

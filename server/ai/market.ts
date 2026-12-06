@@ -6,6 +6,7 @@ import {
   getRecentAnnouncements,
   getAnnouncementsForScrip,
   getCachedCompanyFilings,
+  queryCompanyFilingsBounded,
 } from "../database/announcementDao.js";
 import {
   getStockResultsHistory,
@@ -15,6 +16,10 @@ import { AiError } from "./policy.js";
 import { parseBseDate } from "../utils/helpers.js";
 import { selectCalendarMeetings, type CalendarReadArgs } from "./calendarRead.js";
 import { plainFilingText as clean, filingCategories, summaryText, FILING_CATEGORIES } from './filingText';
+import {
+  resolveOfficialFilingTimestamps,
+  formatOfficialFilingTime,
+} from "../../src/shared/filingTimestampContract.js";
 export function companyCandidates(query: string, approximate = false) {
   const q = query.trim().toUpperCase();
   if (!q) return [];
@@ -71,6 +76,8 @@ export function officialPdf(value: any): string {
   return "";
 }
 export function filingTimestamp(ann: any): number {
+  const official = resolveOfficialFilingTimestamps(ann);
+  if (official.exchangePublishedAtMs !== null) return official.exchangePublishedAtMs;
   const numeric = Number(ann.bseTimestamp || ann.submissionTimestamp);
   if (Number.isFinite(numeric) && numeric > 0) return numeric;
   return parseBseDate(ann.dt_tm || ann.bseTime || ann.declarationDate || "") || 0;
@@ -92,8 +99,11 @@ export function formatFiling(ann: any, detail: ReadDetail = "brief") {
     scrip = String(ann.scrip_cd || ann.scripCode || ann.SCRIP_CD || "");
   const company = companyCandidates(scrip)[0];
   const symbol = company?.symbol || clean(ann.symbol, 30);
-  const timestamp = filingTimestamp(ann);
+  const official = resolveOfficialFilingTimestamps(ann);
+  const formattedTime = formatOfficialFilingTime(ann);
+  const legacyTs = official.exchangePublishedAtMs ?? filingTimestamp(ann);
   const categories = filingCategories(ann);
+  const pdfUrl = officialPdf(ann.pdfLink || ann.attachmentname || ann.attachmentUrl);
   return {
     id,
     symbol,
@@ -107,11 +117,22 @@ export function formatFiling(ann: any, detail: ReadDetail = "brief") {
     category: categories[0],
     categories,
     publishedAt:
-      Number.isFinite(Number(timestamp)) && Number(timestamp) > 0
-        ? new Date(Number(timestamp)).toISOString()
-        : "",
-    pdfUrl: officialPdf(ann.pdfLink || ann.attachmentname),
-    sourceKind: officialPdf(ann.pdfLink || ann.attachmentname) ? "exchange_filing" : "stored_filing_record",
+      official.exchangePublishedAtMs !== null
+        ? new Date(official.exchangePublishedAtMs).toISOString()
+        : (Number.isFinite(Number(legacyTs)) && Number(legacyTs) > 0 && !ann.fetched_at
+            ? new Date(Number(legacyTs)).toISOString()
+            : ""),
+    exchange: official.exchange,
+    exchangePublishedAt: official.exchangePublishedAt,
+    exchangePublishedAtRaw: official.exchangePublishedAtRaw,
+    exchangePublishedAtSource: official.exchangePublishedAtSource,
+    exchangePublishedAtPrecision: official.exchangePublishedAtPrecision,
+    sourceObservedAt: official.sourceObservedAt,
+    ingestedAt: official.ingestedAt,
+    publishedLabel: formattedTime.label,
+    publishedDisplayIst: formattedTime.displayText,
+    pdfUrl,
+    sourceKind: pdfUrl ? "exchange_filing" : "stored_filing_record",
     nexusUrl: id && (symbol || /^\d{6}$/.test(scrip))
       ? `https://bsenexus.in/filing/${encodeURIComponent(symbol || scrip)}/${encodeURIComponent(id)}`
       : "",
@@ -133,16 +154,58 @@ export async function filingsData(args: {
   company?: string; category?: string; limit?: number; before?: string;
   beforeId?: string; after?: string; detail?: ReadDetail;
 }, sources: {
-  recent?: typeof getRecentAnnouncements; company?: typeof getAnnouncementsForScrip;
+  recent?: typeof getRecentAnnouncements;
+  company?: typeof getAnnouncementsForScrip;
+  boundedCompany?: typeof queryCompanyFilingsBounded;
   scripCodes?: readonly string[];
 } = {}) {
   const entry = args.company ? exactCompany(args.company) : null;
-  const raw = entry
-    ? await (sources.company ? sources.company(entry.scripCode, 400) : getCachedCompanyFilings(entry.scripCode))
-    : sources.scripCodes?.length === 0 ? [] : await (sources.recent || getRecentAnnouncements)(500);
-  const allowedCodes = sources.scripCodes ? new Set(sources.scripCodes) : null;
+  const limit = args.limit || 10;
   const before = args.before ? Date.parse(args.before) : Infinity;
   const after = args.after ? Date.parse(args.after) : -Infinity;
+
+  // Empty watchlist must NEVER widen into a market-wide query.
+  if (!entry && sources.scripCodes && sources.scripCodes.length === 0) {
+    return {
+      success: true, count: 0, filings: [], validCategories: [...FILING_CATEGORIES], deduplicatedCount: 0,
+      timezone: "Asia/Kolkata", generatedAt: new Date().toISOString(),
+      newestPublishedAt: null,
+      recommendedPollIntervalSeconds: 60,
+      coverage: { kind: "recent_watchlist_window", scanned: 0, scanLimit: 0, completeArchive: false },
+      hasMore: false,
+      nextBefore: null,
+      nextBeforeId: null,
+    };
+  }
+
+  let raw: any[];
+  let boundedMeta: { hasMore: boolean; scanned: number; usedCanonicalIndex: boolean; fromCache: boolean } | null = null;
+  if (entry) {
+    if (sources.company) {
+      raw = await sources.company(entry.scripCode, 400);
+    } else {
+      const bounded = await (sources.boundedCompany || queryCompanyFilingsBounded)({
+        scripCode: entry.scripCode,
+        limit: args.category ? Math.min(50, limit * 3) : limit,
+        afterMs: Number.isFinite(after) ? after : null,
+        beforeMs: Number.isFinite(before) ? before : null,
+        beforeId: args.beforeId || null,
+        detail: args.detail || "brief",
+        strict: true,
+      });
+      raw = bounded.rows;
+      boundedMeta = {
+        hasMore: bounded.hasMore,
+        scanned: bounded.scanned,
+        usedCanonicalIndex: bounded.usedCanonicalIndex,
+        fromCache: bounded.fromCache,
+      };
+    }
+  } else {
+    raw = await (sources.recent || getRecentAnnouncements)(500);
+  }
+
+  const allowedCodes = sources.scripCodes ? new Set(sources.scripCodes) : null;
   const filtered = raw.filter(ann => {
     const timestamp = filingTimestamp(ann);
     return (!allowedCodes || allowedCodes.has(String(ann.scrip_cd || ann.scripCode || ann.SCRIP_CD || ""))) &&
@@ -151,15 +214,25 @@ export async function filingsData(args: {
       (after === -Infinity || timestamp >= after);
   }).sort((a, b) => filingTimestamp(b) - filingTimestamp(a) || filingId(a).localeCompare(filingId(b)));
   const unique = dedupeFilings(filtered);
-  const distinct = unique.filter(ann => {const timestamp=filingTimestamp(ann);return before === Infinity || timestamp < before || timestamp === before && Boolean(args.beforeId) && filingId(ann).localeCompare(args.beforeId!) > 0;});
-  const items = distinct.slice(0, args.limit || 10).map(ann => formatFiling(ann, args.detail));
-  const hasMore = distinct.length > items.length;
+  const distinct = unique.filter(ann => {
+    const timestamp = filingTimestamp(ann);
+    return before === Infinity || timestamp < before || (timestamp === before && Boolean(args.beforeId) && filingId(ann).localeCompare(args.beforeId!) > 0);
+  });
+  const items = distinct.slice(0, limit).map(ann => formatFiling(ann, args.detail));
+  const hasMore = distinct.length > items.length || Boolean(boundedMeta?.hasMore && items.length >= limit);
+  const newestItemTs = filtered.length ? filingTimestamp(filtered[0]) : 0;
   return {
     success: true, count: items.length, filings: items, validCategories: [...FILING_CATEGORIES], deduplicatedCount: filtered.length - unique.length,
     timezone: "Asia/Kolkata", generatedAt: new Date().toISOString(),
-    newestPublishedAt: filtered.length && filingTimestamp(filtered[0]) ? new Date(filingTimestamp(filtered[0])).toISOString() : null,
+    newestPublishedAt: newestItemTs > 0 ? new Date(newestItemTs).toISOString() : null,
     recommendedPollIntervalSeconds: 60,
-    coverage: { kind: entry ? "stored_company_filings" : allowedCodes ? "recent_watchlist_window" : "recent_market_window", scanned: raw.length, scanLimit: entry ? 400 : 500, completeArchive: false },
+    coverage: {
+      kind: entry ? (boundedMeta ? "bounded_company_keyset" : "stored_company_filings") : allowedCodes ? "recent_watchlist_window" : "recent_market_window",
+      scanned: boundedMeta ? boundedMeta.scanned : raw.length,
+      scanLimit: entry ? (boundedMeta ? limit : 400) : 500,
+      completeArchive: false,
+      ...(boundedMeta ? { usedCanonicalIndex: boundedMeta.usedCanonicalIndex, cacheHit: boundedMeta.fromCache } : {}),
+    },
     hasMore,
     nextBefore: items.at(-1)?.publishedAt || null,
     nextBeforeId: hasMore ? items.at(-1)?.id || null : null,
@@ -174,17 +247,33 @@ export async function resultsData(query: string, options: { limit?: number; offs
   const declared = history.filter(h => h.isOutcome === true && Boolean(officialPdf(h.pdfLink)))
     .sort((a, b) => filingTimestamp(b) - filingTimestamp(a) || a.id.localeCompare(b.id));
   const offset = options.offset || 0, limit = options.limit || 8;
-  const results = declared.slice(offset, offset + limit).map(h => ({
-    quarterKey: h.quarterKey || "", period: h.periodOrMeeting || h.quarterKey || "",
-    meetingDate: h.meetingDate || h.boardMeetingDate || "",
-    declarationDate: h.declarationDate || "",
-    publishedAt: filingTimestamp(h) ? new Date(filingTimestamp(h)).toISOString() : "",
-    headline: clean(h.subject, 1000),
-    ...summaryText(h.aiSummary || h.details, options.detail || "brief"),
-    summarySource: h.aiSummary ? "stored_summary" : "filing_text",
-    pdfUrl: officialPdf(h.pdfLink),
-    nexusResultsUrl: h.quarterKey ? `https://bsenexus.in/results/${encodeURIComponent(e.symbol)}/${encodeURIComponent(h.quarterKey)}` : "",
-  }));
+  const results = declared.slice(offset, offset + limit).map(h => {
+    const official = resolveOfficialFilingTimestamps({ ...h, scrip_cd: e.scripCode });
+    const formatted = formatOfficialFilingTime({ ...h, scrip_cd: e.scripCode });
+    return {
+      filingId: clean(h.id || (h as any).newsId, 100),
+      scripCode: e.scripCode,
+      quarterKey: h.quarterKey || "", period: h.periodOrMeeting || h.quarterKey || "",
+      meetingDate: h.meetingDate || h.boardMeetingDate || "",
+      declarationDate: h.declarationDate || "",
+      publishedAt: official.exchangePublishedAtMs !== null
+        ? new Date(official.exchangePublishedAtMs).toISOString()
+        : (filingTimestamp(h) ? new Date(filingTimestamp(h)).toISOString() : ""),
+      exchange: official.exchange,
+      exchangePublishedAt: official.exchangePublishedAt,
+      exchangePublishedAtRaw: official.exchangePublishedAtRaw,
+      exchangePublishedAtSource: official.exchangePublishedAtSource,
+      exchangePublishedAtPrecision: official.exchangePublishedAtPrecision,
+      sourceObservedAt: official.sourceObservedAt,
+      publishedLabel: formatted.label,
+      publishedDisplayIst: formatted.displayText,
+      headline: clean(h.subject, 1000),
+      ...summaryText(h.aiSummary || h.details, options.detail || "brief"),
+      summarySource: h.aiSummary ? "stored_summary" : "filing_text",
+      pdfUrl: officialPdf(h.pdfLink),
+      nexusResultsUrl: h.quarterKey ? `https://bsenexus.in/results/${encodeURIComponent(e.symbol)}/${encodeURIComponent(h.quarterKey)}` : "",
+    };
+  });
   return {
     success: true, symbol: e.symbol, scripCode: e.scripCode, companyName: e.name, financialMetricsIncluded: false,
     resultsCount: results.length, results, totalResults: declared.length,

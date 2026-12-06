@@ -132,9 +132,9 @@ export function FilingPage({ onBack }: { onBack: () => void }) {
                 </span>
               )}
               {publication.iso ? (
-                <time dateTime={publication.iso} className="ml-auto text-xs text-slate-600 dark:text-slate-300">{publication.date}</time>
+                <time dateTime={publication.iso} className="ml-auto text-xs text-slate-600 dark:text-slate-300">{publication.fullDateWithLabel}</time>
               ) : (
-                <span className="ml-auto text-xs text-slate-600 dark:text-slate-300">Publication time unavailable</span>
+                <span className="ml-auto text-xs text-slate-600 dark:text-slate-300">{publication.fullDateWithLabel}</span>
               )}
             </div>
 

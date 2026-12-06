@@ -25,6 +25,7 @@ import { useIntelModal } from '../context/IntelModalContext';
 import { useAiQuota, syncQuotaFromResponse } from '../utils/aiQuota';
 import { useDeveloperMode } from '../utils/developerMode';
 import { formatFullDateTime, formatShortDateTime, formatTimeOnly, formatDateOnly } from '../utils/timeFormat';
+import { formatOfficialFilingTime } from '../shared/filingTimestampContract';
 import { getSafePdfUrl } from '../utils/pdfHelper';
 import { resultsUrl, normalizeQuarterKey, navigateToResults } from '../utils/shareUrls';
 import { checkIfDateIsTradingHoliday, generateGoogleCalendarUrl, downloadIcsCalendarFile, downloadMultiIcsCalendarFile } from '../utils/marketHolidays';
@@ -2540,7 +2541,13 @@ function ResultsCalendarView({ isActive }: { isActive?: boolean } = {}) {
                         {selectedModalItem.isDeclared && selectedModalItem.resultDeclarationTime ? (
                           <div className="text-xs text-emerald-700 dark:text-emerald-300 font-mono font-bold flex items-center gap-1">
                             <Clock size={13} className="text-emerald-600" />
-                            <span>Submitted to BSE on: {formatFullDateTime(selectedModalItem.resultDeclarationTime)}</span>
+                            <span>
+                              {formatOfficialFilingTime({
+                                resultDeclarationTime: selectedModalItem.resultDeclarationTime,
+                                scrip_cd: selectedModalItem.scripCode,
+                                source: 'BSE',
+                              }).fullWithLabel}
+                            </span>
                           </div>
                         ) : (
                           <div className="text-xs text-slate-500">

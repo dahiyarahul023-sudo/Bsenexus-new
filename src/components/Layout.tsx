@@ -5,7 +5,7 @@ import { triggerNavigationHaptic } from '../utils/haptics';
 import { UserAvatar } from './ui/UserAvatar';
 import '../styles/mobile-repairs.css';
 import { RichIcon } from './ui/RichVisual';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { 
   Activity, Settings, List, Star,
@@ -22,11 +22,10 @@ import { SyncStatusBadge } from './ui/SyncStatusBadge';
 import { ComponentSkeleton } from './ui/ComponentSkeleton';
 import { ScrollProgressBar } from './ui/ScrollProgressBar';
 import { BackToTop } from './ui/BackToTop';
-import { SupportModal } from './ui/SupportFloat';
 import { AutosaveIndicator } from './ui/AutosaveIndicator';
-import { CommandPalette } from './ui/CommandPalette';
 import { useAuth } from '../context/AuthContext';
 import { useIntelModal } from '../context/IntelModalContext';
+import { useNoteEditor } from '../context/NoteEditorContext';
 import { customFetch } from '../api';
 import { useVisibilityInterval } from '../hooks/useVisibilityInterval';
 import { useUnreadNotificationCount } from '../hooks/useUnreadNotificationCount';
@@ -42,28 +41,50 @@ import {
   subtleHover 
 } from '../utils/motionTokens';
 
-import { UserProfileModal } from './UserProfileModal';
-import { AuthModal } from './AuthModal';
-import { ProUpgradeModal } from './ProUpgradeModal';
 import { SocialIconsRow } from './ui/SocialLinks';
-import { AdminPinModal } from './AdminPinModal';
-import { HelpModal } from './HelpModal';
-import { TermsModal, LegalTabType } from './TermsModal';
-import { SecurityAuditModal } from './SecurityAuditModal';
+import type { LegalTabType } from './TermsModal';
 import { CookieConsentBanner } from './CookieConsentBanner';
 import { NotificationInbox } from './NotificationInbox';
-import { AlertRulesModal } from './AlertRulesModal';
-import { CompanyIntelligenceModal } from './CompanyIntelligenceModal';
-import { NoteEditorHost } from './notes/NoteEditor';
-import { TodayMarketStoryModal } from './TodayMarketStoryModal';
 import { PushNotificationBanner } from './PushNotificationPrompt';
-import { ReferralDashboardModal } from './ReferralDashboardModal';
 import { getStorySessionStorageKey, getISTMarketSession } from './story/storyData';
 import { SpecialDayBanner } from './special/SpecialDayBanner';
-import { SpecialDayStoryModal } from './special/SpecialDayStoryModal';
 import type { SpecialDayConfig } from '../config/specialDay';
 
+// Lazy-load closed modals and dialogs so mounting the terminal shell never pulls
+// 100+ unused module files on initial boot (critical for Vite dev preview and
+// fast terminal startup).
+const SupportModal = lazy(() => import('./ui/SupportFloat').then(m => ({ default: m.SupportModal })));
+const CommandPalette = lazy(() => import('./ui/CommandPalette').then(m => ({ default: m.CommandPalette })));
+const UserProfileModal = lazy(() => import('./UserProfileModal').then(m => ({ default: m.UserProfileModal })));
+const AuthModal = lazy(() => import('./AuthModal').then(m => ({ default: m.AuthModal })));
+const ProUpgradeModal = lazy(() => import('./ProUpgradeModal').then(m => ({ default: m.ProUpgradeModal })));
+const AdminPinModal = lazy(() => import('./AdminPinModal').then(m => ({ default: m.AdminPinModal })));
+const HelpModal = lazy(() => import('./HelpModal').then(m => ({ default: m.HelpModal })));
+const TermsModal = lazy(() => import('./TermsModal').then(m => ({ default: m.TermsModal })));
+const SecurityAuditModal = lazy(() => import('./SecurityAuditModal').then(m => ({ default: m.SecurityAuditModal })));
+const AlertRulesModal = lazy(() => import('./AlertRulesModal').then(m => ({ default: m.AlertRulesModal })));
+const CompanyIntelligenceModal = lazy(() => import('./CompanyIntelligenceModal').then(m => ({ default: m.CompanyIntelligenceModal })));
+const LazyNoteEditorChunk = lazy(() => import('./notes/NoteEditor').then(m => ({ default: m.NoteEditorHost })));
+const TodayMarketStoryModal = lazy(() => import('./TodayMarketStoryModal').then(m => ({ default: m.TodayMarketStoryModal })));
+const ReferralDashboardModal = lazy(() => import('./ReferralDashboardModal').then(m => ({ default: m.ReferralDashboardModal })));
+const SpecialDayStoryModal = lazy(() => import('./special/SpecialDayStoryModal').then(m => ({ default: m.SpecialDayStoryModal })));
+
+function LayoutNoteEditorHost() {
+  const { isOpen } = useNoteEditor();
+  const [hasOpened, setHasOpened] = useState(false);
+  useEffect(() => {
+    if (isOpen) setHasOpened(true);
+  }, [isOpen]);
+  if (!isOpen && !hasOpened) return null;
+  return (
+    <Suspense fallback={null}>
+      <LazyNoteEditorChunk />
+    </Suspense>
+  );
+}
+
 function preloadTabChunk(tabId: string) {
+  if (typeof window !== 'undefined' && (window as any).__vite_plugin_react_preamble_installed__) return;
   if (tabId === 'settings') void import('./SettingsTab').catch(() => {});
   else if (tabId === 'dashboard') void import('./Announcements').catch(() => {});
   else if (tabId === 'home') void import('./HomeForYou').catch(() => {});
@@ -168,6 +189,19 @@ export function Layout({
 
   // Advanced Features State
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+
+  // Global ⌘K / Ctrl+K shortcut so CommandPalette stays lazy until opened
+  useEffect(() => {
+    const handleGlobalSearchShortcut = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandPaletteOpen(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalSearchShortcut);
+    return () => window.removeEventListener('keydown', handleGlobalSearchShortcut);
+  }, []);
+
   const [notificationInboxOpen, setNotificationInboxOpen] = useState(false);
   const [alertRulesModalOpen, setAlertRulesModalOpen] = useState(false);
   const [networkDisrupted, setNetworkDisrupted] = useState<boolean>(false);
@@ -775,78 +809,80 @@ export function Layout({
         </div>
       </nav>
 
-      {/* Global Modals */}
-      {isAuthModalOpen && <AuthModal />}
-      {isProModalOpen && <ProUpgradeModal />}
-      {isAdminPinModalOpen && <AdminPinModal />}
-      {profileModalOpen && (
-        <UserProfileModal 
-          unreadCount={unreadNotifCount}
-          isOpen={profileModalOpen} 
-          onClose={() => setProfileModalOpen(false)}
-          onOpenSettings={() => onTabChange('settings')}
-          onOpenSavedNotes={() => onTabChange('saved-notes')}
-          onOpenWatchlist={() => onTabChange('watchlists')}
-          onOpenAlertRules={() => setAlertRulesModalOpen(true)}
-          onOpenHelp={() => setHelpModalOpen(true)}
-          onOpenTerms={() => handleOpenTermsModal('terms')}
-        />
-      )}
-      {helpModalOpen && (
-        <HelpModal 
-          isOpen={helpModalOpen} 
-          onClose={() => setHelpModalOpen(false)}
-          onOpenSettings={() => onTabChange('settings')}
-        />
-      )}
-      {supportModalOpen && (
-        <SupportModal
-          isOpen={supportModalOpen}
-          onClose={() => setSupportModalOpen(false)}
-          onOpenHelp={() => {
-            setSupportModalOpen(false);
-            setHelpModalOpen(true);
-          }}
-        />
-      )}
-      {storyModalOpen && (
-        <TodayMarketStoryModal
-          isOpen={storyModalOpen}
-          onClose={() => setStoryModalOpen(false)}
-          onStoryViewed={handleStoryViewed}
-          onOpenCompanyIntel={handleOpenCompanyIntel}
-        />
-      )}
-      {specialDayConfig && (
-        <SpecialDayStoryModal
-          config={specialDayConfig}
-          isOpen={Boolean(specialDayConfig)}
-          onClose={() => setSpecialDayConfig(null)}
-          onNavigateTab={(tab) => {
-            setSpecialDayConfig(null);
-            handleTabClick(tab);
-          }}
-        />
-      )}
-      {termsModalOpen && (
-        <TermsModal 
-          isOpen={termsModalOpen} 
-          initialTab={termsModalTab}
-          onClose={() => setTermsModalOpen(false)}
-        />
-      )}
-      {securityAuditModalOpen && (
-        <SecurityAuditModal
-          isOpen={securityAuditModalOpen}
-          onClose={() => setSecurityAuditModalOpen(false)}
-        />
-      )}
-      {referralModalOpen && (
-        <ReferralDashboardModal
-          isOpen={referralModalOpen}
-          onClose={() => setReferralModalOpen(false)}
-        />
-      )}
+      {/* Global Modals (lazy-loaded on demand) */}
+      <Suspense fallback={null}>
+        {isAuthModalOpen && <AuthModal />}
+        {isProModalOpen && <ProUpgradeModal />}
+        {isAdminPinModalOpen && <AdminPinModal />}
+        {profileModalOpen && (
+          <UserProfileModal 
+            unreadCount={unreadNotifCount}
+            isOpen={profileModalOpen} 
+            onClose={() => setProfileModalOpen(false)}
+            onOpenSettings={() => onTabChange('settings')}
+            onOpenSavedNotes={() => onTabChange('saved-notes')}
+            onOpenWatchlist={() => onTabChange('watchlists')}
+            onOpenAlertRules={() => setAlertRulesModalOpen(true)}
+            onOpenHelp={() => setHelpModalOpen(true)}
+            onOpenTerms={() => handleOpenTermsModal('terms')}
+          />
+        )}
+        {helpModalOpen && (
+          <HelpModal 
+            isOpen={helpModalOpen} 
+            onClose={() => setHelpModalOpen(false)}
+            onOpenSettings={() => onTabChange('settings')}
+          />
+        )}
+        {supportModalOpen && (
+          <SupportModal
+            isOpen={supportModalOpen}
+            onClose={() => setSupportModalOpen(false)}
+            onOpenHelp={() => {
+              setSupportModalOpen(false);
+              setHelpModalOpen(true);
+            }}
+          />
+        )}
+        {storyModalOpen && (
+          <TodayMarketStoryModal
+            isOpen={storyModalOpen}
+            onClose={() => setStoryModalOpen(false)}
+            onStoryViewed={handleStoryViewed}
+            onOpenCompanyIntel={handleOpenCompanyIntel}
+          />
+        )}
+        {specialDayConfig && (
+          <SpecialDayStoryModal
+            config={specialDayConfig}
+            isOpen={Boolean(specialDayConfig)}
+            onClose={() => setSpecialDayConfig(null)}
+            onNavigateTab={(tab) => {
+              setSpecialDayConfig(null);
+              handleTabClick(tab);
+            }}
+          />
+        )}
+        {termsModalOpen && (
+          <TermsModal 
+            isOpen={termsModalOpen} 
+            initialTab={termsModalTab}
+            onClose={() => setTermsModalOpen(false)}
+          />
+        )}
+        {securityAuditModalOpen && (
+          <SecurityAuditModal
+            isOpen={securityAuditModalOpen}
+            onClose={() => setSecurityAuditModalOpen(false)}
+          />
+        )}
+        {referralModalOpen && (
+          <ReferralDashboardModal
+            isOpen={referralModalOpen}
+            onClose={() => setReferralModalOpen(false)}
+          />
+        )}
+      </Suspense>
       <CookieConsentBanner 
         onOpenPrivacyPolicy={() => handleOpenTermsModal('privacy')}
         onOpenCookiePolicy={() => handleOpenTermsModal('cookies')}
@@ -865,24 +901,26 @@ export function Layout({
           onRefreshCount={fetchUnreadCount}
           onBeginRead={beginNotificationRead}
         />
-      {alertRulesModalOpen && (
-        <AlertRulesModal
-          isOpen={alertRulesModalOpen}
-          onClose={() => setAlertRulesModalOpen(false)}
-        />
-      )}
-      {isIntelModalOpen && (
-        <CompanyIntelligenceModal
-          isOpen={isIntelModalOpen}
-          onClose={closeIntelModal}
-          scripCode={selectedStock.scripCode}
-          symbol={selectedStock.symbol}
-          companyName={selectedStock.companyName}
-          initialView={selectedStock.initialView}
-        />
-      )}
-      {/* Global Saved-Notes editor (reel-style 2-step flow) */}
-      <NoteEditorHost />
+      <Suspense fallback={null}>
+        {alertRulesModalOpen && (
+          <AlertRulesModal
+            isOpen={alertRulesModalOpen}
+            onClose={() => setAlertRulesModalOpen(false)}
+          />
+        )}
+        {isIntelModalOpen && (
+          <CompanyIntelligenceModal
+            isOpen={isIntelModalOpen}
+            onClose={closeIntelModal}
+            scripCode={selectedStock.scripCode}
+            symbol={selectedStock.symbol}
+            companyName={selectedStock.companyName}
+            initialView={selectedStock.initialView}
+          />
+        )}
+      </Suspense>
+      {/* Global Saved-Notes editor (reel-style 2-step flow, lazy-loaded when opened) */}
+      <LayoutNoteEditorHost />
 
       {/* Reconnecting / Network Interruption Banner */}
       <AnimatePresence>
@@ -994,18 +1032,22 @@ export function Layout({
       {/* Item 12: Tactile Floating Back to Top with Scroll Progress Ring */}
       <BackToTop />
 
-      {/* Item 1: Global ⌘K Command Palette */}
-      <CommandPalette
-        isOpen={commandPaletteOpen}
-        onClose={() => setCommandPaletteOpen(false)}
-        activeTab={activeTab}
-        onTabChange={onTabChange}
-        theme={theme}
-        setTheme={setTheme}
-        isRunning={isRunning}
-        onToggleEngine={onToggleEngine}
-        isAdmin={isAdmin}
-      />
+      {/* Item 1: Global ⌘K Command Palette (lazy-loaded on open) */}
+      {commandPaletteOpen && (
+        <Suspense fallback={null}>
+          <CommandPalette
+            isOpen={commandPaletteOpen}
+            onClose={() => setCommandPaletteOpen(false)}
+            activeTab={activeTab}
+            onTabChange={onTabChange}
+            theme={theme}
+            setTheme={setTheme}
+            isRunning={isRunning}
+            onToggleEngine={onToggleEngine}
+            isAdmin={isAdmin}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { pageRenderCache, apiResponseCache } from '../utils/renderCache.js';
 import { notifySearchEnginesOfNewPages } from '../services/indexNow.js';
 import { publicFilingVersion, storedFilingIndexPages } from '../services/filingIndexNow';
 import { isBseFiling } from '../../src/shared/filingSource.js';
+import { resolveOfficialFilingTimestamps } from '../../src/shared/filingTimestampContract.js';
 import { ReadCache } from '../utils/readCache.js';
 
 const ANNOUNCEMENTS_TABLE = 'announcements';
@@ -33,15 +34,72 @@ const deepCompanyFilingReadCache = new ReadCache<any[]>({
 const operatorFilingReadCache = new ReadCache<any[]>({
   maxEntries: 2, ttlMs: () => 30_000, now: () => Date.now()
 });
+const boundedCompanyFilingCache = new ReadCache<{
+  rows: any[];
+  hasMore: boolean;
+  scanned: number;
+  usedCanonicalIndex: boolean;
+}>({
+  maxEntries: 64,
+  ttlMs: () => 15_000,
+  now: () => Date.now(),
+});
+
+const filingReadMetrics = {
+  dbReads: 0,
+  cacheHits: 0,
+  cacheMisses: 0,
+  projectedRowsScanned: 0,
+  canonicalIndexQueries: 0,
+  legacyFallbackQueries: 0,
+};
+
+export function getFilingReadMetrics() {
+  return { ...filingReadMetrics };
+}
+
+export function resetFilingReadMetrics() {
+  filingReadMetrics.dbReads = 0;
+  filingReadMetrics.cacheHits = 0;
+  filingReadMetrics.cacheMisses = 0;
+  filingReadMetrics.projectedRowsScanned = 0;
+  filingReadMetrics.canonicalIndexQueries = 0;
+  filingReadMetrics.legacyFallbackQueries = 0;
+}
+
+type ConfirmedWriteListener = (rows: Array<{ id: string; data: any; previous?: any }>) => void | Promise<void>;
+const confirmedWriteListeners = new Set<ConfirmedWriteListener>();
+export function onConfirmedAnnouncementWrites(listener: ConfirmedWriteListener): () => void {
+  confirmedWriteListeners.add(listener);
+  return () => { confirmedWriteListeners.delete(listener); };
+}
+function notifyConfirmedAnnouncementWrites(rows: Array<{ id: string; data: any; previous?: any }>) {
+  if (!rows.length || confirmedWriteListeners.size === 0) return;
+  for (const listener of confirmedWriteListeners) {
+    try {
+      const maybePromise = listener(rows);
+      if (maybePromise && typeof (maybePromise as Promise<void>).catch === 'function') {
+        (maybePromise as Promise<void>).catch((err) => {
+          console.warn('[Announcements] Confirmed-write listener error:', err?.message || err);
+        });
+      }
+    } catch (err: any) {
+      console.warn('[Announcements] Confirmed-write listener sync error:', err?.message || err);
+    }
+  }
+}
+
 function invalidateCompanyFilingReads(code?: unknown) {
   const target = String(code || '');
   if (/^\d{6}$/.test(target)) {
     companyFilingReadCache.invalidate(target);
     deepCompanyFilingReadCache.invalidate(target);
     compactCompanyCache.invalidate(target);
+    boundedCompanyFilingCache.invalidatePrefix(`${target}:`);
   } else {
     companyFilingReadCache.clear(); // Partial writes/deletes may lack identity.
     deepCompanyFilingReadCache.clear(); compactCompanyCache.clear();
+    boundedCompanyFilingCache.clear();
     operatorFilingReadCache.clear(); // Operator filings carry no scrip code.
   }
 }
@@ -115,6 +173,7 @@ for (const item of announcementsMemoryCache) {
 export async function initAnnouncementCache() {
   companyFilingReadCache.clear();
   deepCompanyFilingReadCache.clear(); compactCompanyCache.clear();
+  boundedCompanyFilingCache.clear();
   operatorFilingReadCache.clear();
   if (!isSupabaseConfigured()) {
     console.warn("[Announcements] Using local file store (Supabase not configured). Items loaded:", announcementsMemoryCache.length);
@@ -416,14 +475,20 @@ async function processSupabaseQueue() {
           invalidateCompanyFilingReads(row.scrip_cd);
         }
 
+        const confirmedBatch: Array<{ id: string; data: any; previous?: any }> = [];
         for (const row of rowsToUpsert) {
-          if (!existingById.has(row.id) || publicFilingVersion(existingById.get(row.id)) !== publicFilingVersion(row.data)) changedPublicFilings.set(String(row.id), row.data);
+          const prev = existingById.get(row.id);
+          confirmedBatch.push({ id: String(row.id), data: row.data, previous: prev });
+          if (!existingById.has(row.id) || publicFilingVersion(prev) !== publicFilingVersion(row.data)) changedPublicFilings.set(String(row.id), row.data);
         }
 
         // Remove from queue ONLY after the upsert confirms success
         for (const t of tasksToProcess) {
           supabaseWriteQueue.delete(t.docId);
         }
+
+        // Emit confirmed durable writes asynchronously outside ingestion lock.
+        notifyConfirmedAnnouncementWrites(confirmedBatch);
 
         consecutiveBatchErrors = 0;
         nextBatchRetryTime = 0;
@@ -542,6 +607,7 @@ export async function deleteAnnouncementsFromStorageAndCloud(idsToDelete: string
   const idSet = new Set(idsToDelete);
   companyFilingReadCache.clear();
   deepCompanyFilingReadCache.clear(); compactCompanyCache.clear();
+  boundedCompanyFilingCache.clear();
   operatorFilingReadCache.clear();
   apiResponseCache.invalidate('/api/announcements');
 
@@ -572,6 +638,7 @@ export async function deleteAnnouncementsFromStorageAndCloud(idsToDelete: string
         for (const id of chunk) announcementLookupCache.invalidate(id);
         companyFilingReadCache.clear();
         deepCompanyFilingReadCache.clear(); compactCompanyCache.clear();
+        boundedCompanyFilingCache.clear();
         operatorFilingReadCache.clear();
       }
     } catch (err: any) {
@@ -623,11 +690,18 @@ export interface AnnouncementInput {
   newsId: string;
   symbol?: string;
   source?: string;
+  exchange?: 'BSE' | 'NSE' | 'MIXED' | 'UNKNOWN';
   companyName: string;
   subject: string;
   details: string;
   pdfLink: string;
   bseTime?: string;
+  exchangePublishedAt?: string | null;
+  exchangePublishedAtRaw?: string | null;
+  exchangePublishedAtSource?: string;
+  exchangePublishedAtPrecision?: string;
+  sourceObservedAt?: string | null;
+  ingestedAt?: string | null;
   meetingDate?: string;
   category?: string;
   priority?: string;
@@ -680,6 +754,16 @@ export async function saveAnnouncementsBatch(items: AnnouncementInput[]): Promis
     const isFutureTime = bseTs > now + 120000;
     if (!bseTs || isFutureTime) bseTs = now;
 
+    // Resolve additive official publication contract strictly without promoting fetched_at or future meeting dates.
+    const officialMeta = resolveOfficialFilingTimestamps(
+      {
+        ...data,
+        id: data.newsId,
+        fetched_at: now,
+      },
+      { nowMs: now }
+    );
+
     const safeData = {
       ...data,
       subject: String(data.subject || "").substring(0, 990),
@@ -692,7 +776,14 @@ export async function saveAnnouncementsBatch(items: AnnouncementInput[]): Promis
       isWatchlist: data.isWatchlist ?? false,
       fetched_at: now,
       bseTimestamp: bseTs,
-      is_sent: data.is_sent ?? 0
+      is_sent: data.is_sent ?? 0,
+      exchange: officialMeta.exchange,
+      exchangePublishedAt: officialMeta.exchangePublishedAt,
+      exchangePublishedAtRaw: officialMeta.exchangePublishedAtRaw,
+      exchangePublishedAtSource: officialMeta.exchangePublishedAtSource,
+      exchangePublishedAtPrecision: officialMeta.exchangePublishedAtPrecision,
+      sourceObservedAt: officialMeta.sourceObservedAt,
+      ingestedAt: officialMeta.ingestedAt,
     };
 
     if (!safeData.priority || !safeData.category) {
@@ -741,10 +832,18 @@ export async function saveAnnouncementsBatch(items: AnnouncementInput[]): Promis
     }
     // New/changed filings must not wait for an older API feed cache to expire.
     apiResponseCache.invalidate('/api/announcements');
+    for (const t of tasksToQueue) {
+      invalidateCompanyFilingReads(t.data?.scrip_cd || t.data?.scripCode);
+    }
     scheduleLocalDiskSave();
-    queueAnnouncementsBatchWrite(tasksToQueue);
-
-
+    if (isSupabaseConfigured()) {
+      queueAnnouncementsBatchWrite(tasksToQueue);
+    } else if (tasksToQueue.length > 0) {
+      // Local dev mode without Supabase: disk save is the confirmation boundary.
+      notifyConfirmedAnnouncementWrites(
+        tasksToQueue.map(t => ({ id: t.docId, data: t.data }))
+      );
+    }
   }
 
   return { total: items.length, inserted, updated, skipped };
@@ -903,6 +1002,214 @@ export async function compactCompanyFilings(code:string):Promise<any[]> {
     }
     return [...map.values()];
   });
+}
+
+/**
+ * Indexed, projected, bounded company keyset read for MCP delta and history queries.
+ * - Never uses `select('*')`, never downloads PDFs or unbounded 400-row JSON blobs per delta.
+ * - Public cache keyed strictly on public (scripCode, limit, afterMs, beforeMs, beforeId, detail).
+ * - Invalidated on confirmed/queued writes to that scripCode.
+ * - Uses canonical `exchange_published_at` index when present in Postgres; cleanly falls back to
+ *   projected keyset read when migration is not yet applied (and records metric).
+ * - Strict mode propagates DB errors instead of returning an empty "no filings" result.
+ */
+export interface BoundedCompanyFilingsQuery {
+  scripCode: string;
+  limit?: number;
+  afterMs?: number | null;
+  beforeMs?: number | null;
+  beforeId?: string | null;
+  detail?: 'brief' | 'full';
+  strict?: boolean;
+}
+
+export interface BoundedCompanyFilingsResult {
+  rows: any[];
+  hasMore: boolean;
+  scanned: number;
+  usedCanonicalIndex: boolean;
+  fromCache: boolean;
+}
+
+function rowSortPublishedMs(row: any): number {
+  const official = resolveOfficialFilingTimestamps(row);
+  if (official.exchangePublishedAtMs !== null) return official.exchangePublishedAtMs;
+  const legacy = parseBseDate(row.bseTime) || Number(row.bseTimestamp || 0);
+  return Number.isFinite(legacy) && legacy > 0 ? legacy : 0;
+}
+
+export async function queryCompanyFilingsBounded(
+  options: BoundedCompanyFilingsQuery
+): Promise<BoundedCompanyFilingsResult> {
+  const target = String(options.scripCode || '').trim();
+  if (!/^\d{6}$/.test(target)) throw new Error('Invalid filing security code');
+
+  const limit = Math.max(1, Math.min(50, Math.floor(options.limit ?? 10)));
+  const afterMs = typeof options.afterMs === 'number' && Number.isFinite(options.afterMs) ? options.afterMs : null;
+  const beforeMs = typeof options.beforeMs === 'number' && Number.isFinite(options.beforeMs) ? options.beforeMs : null;
+  const beforeId = options.beforeId ? String(options.beforeId).trim() : null;
+  const detail = options.detail === 'full' ? 'full' : 'brief';
+  const strict = options.strict !== false;
+
+  const cacheKey = `${target}:${limit}:${afterMs ?? ''}:${beforeMs ?? ''}:${beforeId ?? ''}:${detail}`;
+  let computed = false;
+
+  const result = await boundedCompanyFilingCache.get(cacheKey, async () => {
+    computed = true;
+    filingReadMetrics.cacheMisses++;
+
+    const baseFields = [
+      'newsId', 'scrip_cd', 'scripCode', 'symbol', 'companyName', 'subject',
+      'category', 'priority', 'bseTime', 'bseTimestamp', 'fetched_at',
+      'exchange', 'exchangePublishedAt', 'exchangePublishedAtRaw',
+      'exchangePublishedAtSource', 'exchangePublishedAtPrecision',
+      'sourceObservedAt', 'ingestedAt', 'source', '_source',
+      'pdfLink', 'attachmentUrl', 'ATTACHMENTNAME',
+      'aiSummaryEn', 'aiSummary', 'resultDocumentCheck',
+    ];
+    if (detail === 'full') baseFields.push('details', 'more');
+
+    const projectedColumns = 'id,scrip_cd,' + baseFields.map(f => `${f}:data->${f}`).join(',');
+    const byId = new Map<string, any>();
+
+    const acceptRow = (raw: any) => {
+      const id = String(raw?.id || raw?.newsId || '').trim();
+      if (!id || /^(bm_|hist_)/.test(id) || /batch_test_/i.test(id) || LEGACY_DEMO_IDS.has(id)) return;
+      if (!hasExactScripCode(raw, target) || !isBseFiling(raw)) return;
+      const item: any = { id, scrip_cd: target };
+      for (const f of baseFields) {
+        if (raw[f] !== undefined && raw[f] !== null) item[f] = raw[f];
+      }
+      byId.set(id, item);
+    };
+
+    // Include recent in-memory rows for this scrip (already bounded in memory)
+    for (const ann of announcementsMemoryCache) {
+      if (hasExactScripCode(ann, target)) acceptRow(ann);
+    }
+
+    let scanned = 0;
+    let usedCanonicalIndex = false;
+
+    if (!isSupabaseConfigured()) {
+      if (strict && process.env.NODE_ENV === 'production') {
+        throw new Error('Stored filing history unavailable');
+      }
+    } else {
+      const deadline = AbortSignal.timeout(10_000);
+      const dbPageLimit = Math.min(100, limit * 3 + 10);
+
+      // Fast path: use indexed canonical `exchange_published_at` column when present (post-migration).
+      try {
+        filingReadMetrics.dbReads++;
+        let q = getSupabase()
+          .from(ANNOUNCEMENTS_TABLE)
+          .select(projectedColumns + ',exchange_published_at')
+          .eq('scrip_cd', target)
+          .order('exchange_published_at', { ascending: false, nullsFirst: false })
+          .order('id', { ascending: true })
+          .limit(dbPageLimit);
+
+        if (afterMs !== null) {
+          q = q.gte('exchange_published_at', new Date(afterMs).toISOString());
+        }
+        if (beforeMs !== null) {
+          const beforeIso = new Date(beforeMs).toISOString();
+          if (beforeId) {
+            q = q.or(`exchange_published_at.lt.${beforeIso},and(exchange_published_at.eq.${beforeIso},id.gt.${beforeId})`);
+          } else {
+            q = q.lt('exchange_published_at', beforeIso);
+          }
+        }
+
+        const { data, error } = await q.abortSignal(deadline);
+        if (error) {
+          const code = String((error as any).code || '');
+          const msg = String((error as any).message || '');
+          if (code === '42703' || /exchange_published_at/i.test(msg)) {
+            throw Object.assign(new Error('CANONICAL_COLUMN_ABSENT'), { isFallback: true });
+          }
+          throw error;
+        }
+        usedCanonicalIndex = true;
+        filingReadMetrics.canonicalIndexQueries++;
+        scanned = Array.isArray(data) ? data.length : 0;
+        filingReadMetrics.projectedRowsScanned += scanned;
+        for (const row of (data as unknown as any[]) || []) acceptRow(row);
+      } catch (err: any) {
+        if (!err?.isFallback) {
+          if (strict) throw new Error('Stored filing history unavailable');
+        } else {
+          // Safe legacy fallback (pre-migration): projected columns only (NO select *, NO full 400-row JSON blobs)
+          filingReadMetrics.legacyFallbackQueries++;
+          let cursorId = '';
+          const maxFallbackRows = Math.max(limit * 4, 80);
+          while (scanned < maxFallbackRows) {
+            filingReadMetrics.dbReads++;
+            const batchSize = Math.min(80, maxFallbackRows - scanned);
+            let q = getSupabase()
+              .from(ANNOUNCEMENTS_TABLE)
+              .select(projectedColumns)
+              .eq('scrip_cd', target)
+              .order('fetched_at', { ascending: false })
+              .order('id', { ascending: true })
+              .limit(batchSize);
+            if (cursorId) q = q.gt('id', cursorId);
+            const { data, error } = await q.abortSignal(deadline);
+            if (error) {
+              if (strict) throw new Error('Stored filing history unavailable');
+              break;
+            }
+            const chunk = (data as unknown as any[]) || [];
+            scanned += chunk.length;
+            filingReadMetrics.projectedRowsScanned += chunk.length;
+            for (const row of chunk) acceptRow(row);
+            if (chunk.length < batchSize) break;
+            const nextId = String(chunk[chunk.length - 1]?.id || '');
+            if (!nextId || nextId === cursorId) break;
+            cursorId = nextId;
+          }
+        }
+      }
+    }
+
+    // Apply strict keyset filters + stable descending ordering (publishedMs DESC, id ASC)
+    const filtered = [...byId.values()]
+      .filter(row => {
+        const ts = rowSortPublishedMs(row);
+        const id = String(row.id || '');
+        if (afterMs !== null && ts < afterMs) return false;
+        if (beforeMs !== null) {
+          if (ts > beforeMs) return false;
+          if (ts === beforeMs) {
+            if (!beforeId) return false;
+            if (id.localeCompare(beforeId) <= 0) return false;
+          }
+        }
+        return true;
+      })
+      .sort((a, b) => rowSortPublishedMs(b) - rowSortPublishedMs(a) || String(a.id).localeCompare(String(b.id)));
+
+    const hasMore = filtered.length > limit;
+    return {
+      rows: filtered.slice(0, limit),
+      hasMore,
+      scanned,
+      usedCanonicalIndex,
+    };
+  });
+
+  if (!computed) {
+    filingReadMetrics.cacheHits++;
+  }
+
+  return {
+    rows: structuredClone(result.rows),
+    hasMore: result.hasMore,
+    scanned: result.scanned,
+    usedCanonicalIndex: result.usedCanonicalIndex,
+    fromCache: !computed,
+  };
 }
 
 /** A bounded public company window for connector reads, not the archive API. */

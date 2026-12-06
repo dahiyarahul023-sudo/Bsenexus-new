@@ -12,6 +12,7 @@ import {
 } from "../database/usersDao.js";
 import { getPaymentEntitlement } from "../database/paymentEntitlementsDao.js";
 import { getAllNotifications } from "../database/notificationDao.js";
+import { getFilingPushStore, type FilingPushStore } from "../database/filingSubscriptionsDao.js";
 import { getAnnouncementById, cacheAiConnectionSummary } from "../database/announcementDao.js";
 import {
   checkAndConsumeServerAiQuota,
@@ -70,6 +71,7 @@ export function createAiToolRunner(
     results?: typeof resultsData;
     meetings?: typeof meetingsData;
     notifications?: typeof getAllNotifications;
+    filingPushStore?: FilingPushStore;
     filing?: typeof getAnnouncementById;
     summarize?: typeof summarizeFilingPdf;
     cacheSummary?: typeof cacheAiConnectionSummary;
@@ -285,6 +287,57 @@ export function createAiToolRunner(
               (profile.notificationPreferences as any)?.[k] ?? null,
             ]),
           ),
+        };
+      }
+      if (name === "filing_alert_events_read") {
+        const pushStore = overrides.filingPushStore || getFilingPushStore();
+        const [subscriptions, page] = await Promise.all([
+          args.includeSubscriptions
+            ? pushStore.listSubscriptionsForUser(uid)
+            : Promise.resolve(undefined),
+          pushStore.listUserDeliveryEvents(uid, {
+            limit: args.limit,
+            cursor: args.cursor || null,
+          }),
+        ]);
+        return {
+          ...(subscriptions !== undefined
+            ? {
+                subscriptions: subscriptions.map((s) => ({
+                  id: s.id,
+                  eventMode: s.eventMode,
+                  scopeType: s.scopeType,
+                  scripCode: s.scripCode,
+                  companyName: s.companyName,
+                  watchlistId: s.watchlistId,
+                  delayMinutes: s.delayMinutes,
+                  channels: s.channels,
+                  active: s.active,
+                  subscribedAt: s.subscribedAt,
+                })),
+              }
+            : {}),
+          events: page.items.map((o) => ({
+            deliveryId: o.id,
+            eventId: o.eventId,
+            eventName: o.event?.eventName ?? null,
+            scripCode: o.event?.scripCode ?? null,
+            filingId: o.event?.filingId ?? null,
+            headline: o.event?.headline ?? null,
+            sourceUrl: o.event?.sourceUrl ?? null,
+            channel: o.channel,
+            status: o.status,
+            delayMinutes: o.delayMinutes,
+            dueAt: o.dueAt,
+            isLate: o.isLate,
+            lateReason: o.lateReason,
+            exchangePublishedAt: o.event?.exchangePublishedAt ?? null,
+            sourceObservedAt: o.event?.sourceObservedAt ?? null,
+            verifiedAt: o.event?.verifiedAt ?? null,
+            queuedAt: o.queuedAt,
+            providerAcceptedAt: o.providerAcceptedAt,
+          })),
+          nextCursor: page.nextCursor,
         };
       }
       if (name === "filing_summary") {

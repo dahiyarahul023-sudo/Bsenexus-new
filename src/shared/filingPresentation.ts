@@ -1,4 +1,5 @@
 import { formatFullDateTime, parseFilingTimestamp } from '../utils/timeFormat';
+import { formatOfficialFilingTime } from './filingTimestampContract';
 
 // SAST 29(2) covers shareholding changes. LODR 29 covers prior board notices.
 export function isShareholdingDisclosure(text: string) {
@@ -13,15 +14,27 @@ export function publicFilingPresentation(filing: {
   details?: string;
   bseTimestamp?: number | string;
   bseTime?: string;
+  exchangePublishedAt?: string | null;
+  source?: string;
+  _source?: string;
+  scrip_cd?: string;
+  scripCode?: string;
+  pdfLink?: string;
+  fetched_at?: number;
 }) {
   const label = String(filing.category || 'Corporate announcement').replace(/[_-]+/g, ' ').toLowerCase();
-  const timestamp = parseFilingTimestamp(filing.bseTimestamp) || parseFilingTimestamp(filing.bseTime);
-  const iso = timestamp > 0 ? new Date(timestamp).toISOString() : '';
+  const official = formatOfficialFilingTime(filing);
+  const legacyTimestamp = official.iso
+    ? Date.parse(official.iso)
+    : (!filing.fetched_at ? (parseFilingTimestamp(filing.bseTimestamp) || parseFilingTimestamp(filing.bseTime)) : 0);
+  const iso = official.iso || (legacyTimestamp > 0 ? new Date(legacyTimestamp).toISOString() : '');
   return {
     category: label === 'board meeting' && isShareholdingDisclosure([filing.subject, filing.details].join(' '))
       ? 'Shareholding disclosure'
       : label.charAt(0).toUpperCase() + label.slice(1),
     iso,
-    date: iso ? formatFullDateTime(iso) : '',
+    date: official.isAvailable ? official.displayText : (iso ? formatFullDateTime(iso) : ''),
+    publishedLabel: official.label,
+    fullDateWithLabel: official.isAvailable ? official.fullWithLabel : official.displayText,
   };
 }

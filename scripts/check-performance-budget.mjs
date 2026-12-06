@@ -32,7 +32,13 @@ export function checkPerformanceBudget(directory, limits = STARTUP_BUDGET, defer
   if (!entries.length) throw Error('No entry found in the Vite manifest');
   entries.forEach(visit);
   for (const feature of deferred) {
-    if (!manifest[feature]?.isDynamicEntry || initial.has(feature)) {
+    const baseName = path.basename(feature, path.extname(feature));
+    const key = manifest[feature]
+      ? feature
+      : Object.keys(manifest).find(
+          candidate => manifest[candidate].src === feature || (manifest[candidate].isDynamicEntry && manifest[candidate].name === baseName),
+        );
+    if (!key || !manifest[key]?.isDynamicEntry || initial.has(key)) {
       throw Error(`${feature} must remain outside the initial static dependency graph`);
     }
   }

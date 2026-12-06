@@ -25,6 +25,7 @@ import {
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { formatFullDateTime, formatShortDateTime, formatTimeOnly, formatDateOnly, formatCleanDateTime, formatCleanTime, formatFilingRelativeTime, parseFilingTimestamp } from '../utils/timeFormat';
+import { formatOfficialFilingTime } from '../shared/filingTimestampContract';
 import { cleanBseSubject } from '../utils/cleanBseSubject';
 import { getSafePdfUrl } from '../utils/pdfHelper';
 import { safeGetItem } from '../utils/safeStorage';
@@ -2934,9 +2935,9 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
 
                               {/* Metadata row */}
                               <div className="watchlist-filing-actions flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 flex-wrap">
-                                <span className="watchlist-filing-time flex items-center gap-1">
+                                <span className="watchlist-filing-time flex items-center gap-1" title={formatOfficialFilingTime(item).fullWithLabel}>
                                   <Clock size={11} />
-                                  {formatFilingRelativeTime(item.bseTime || item.fetched_at)}
+                                  {formatOfficialFilingTime(item).relativeText}
                                 </span>
 
                                 {item.pdfLink && (
@@ -3033,8 +3034,8 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
                                       >
                                         <div className="flex-1 min-w-0 space-y-0.5">
                                           <div className="flex items-center gap-1.5 flex-wrap">
-                                            <span className="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400">
-                                              {formatCleanTime(subItem.bseTime || subItem.fetched_at)}
+                                            <span className="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400" title={formatOfficialFilingTime(subItem).fullWithLabel}>
+                                              {formatOfficialFilingTime(subItem).displayText}
                                             </span>
                                             <span className="text-[9px] font-bold px-1 py-0.2 rounded bg-slate-100 dark:bg-[#252233] text-slate-700 dark:text-slate-300">
                                               #{sIdx + 1}
@@ -3163,9 +3164,9 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
                           </div>
 
                           <div className="watchlist-filing-actions flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 flex-wrap">
-                            <span className="watchlist-filing-time flex items-center gap-1">
+                            <span className="watchlist-filing-time flex items-center gap-1" title={formatOfficialFilingTime(item).fullWithLabel}>
                               <Clock size={11} />
-                              {formatFilingRelativeTime(item.bseTime || item.fetched_at)}
+                              {formatOfficialFilingTime(item).relativeText}
                             </span>
 
                             {item.pdfLink && (
@@ -3274,7 +3275,7 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
                   )}
                 </div>
                 <div className="text-xs text-slate-500 font-mono mt-0.5">
-                  BSE Filing Time: {formatFullDateTime(selectedAnnouncement.bseTime || selectedAnnouncement.fetched_at)}
+                  {formatOfficialFilingTime(selectedAnnouncement).fullWithLabel}
                 </div>
               </div>
 

@@ -67,11 +67,35 @@ export function AlertRulesModal({ isOpen, onClose }: AlertRulesModalProps) {
   const [loaded,setLoaded] = useState(false);
 
 
-  const [activeTab, setActiveTab] = useState<'presets' | 'custom'>('presets');
+  const [activeTab, setActiveTab] = useState<'presets' | 'custom' | 'filing_alerts'>('presets');
   const [rules, setRules] = useState<AlertRule[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [isCreating, setIsCreating] = useState<boolean>(false);
   const [saving, setSaving] = useState<boolean>(false);
+
+  // Opt-in per-company Filing Alerts state
+  interface FilingSubItem {
+    id: string;
+    eventMode: 'all_filings' | 'verified_results';
+    scopeType: 'company' | 'watchlist';
+    scripCode: string | null;
+    companyName: string | null;
+    watchlistId: string | null;
+    delayMinutes: 0 | 5;
+    channels: { inbox: boolean; telegram: boolean; webPush: boolean };
+    active: boolean;
+    subscribedAt: string;
+  }
+  const [filingSubs, setFilingSubs] = useState<FilingSubItem[]>([]);
+  const [filingSubsLoading, setFilingSubsLoading] = useState<boolean>(false);
+  const [filingSubsError, setFilingSubsError] = useState<string | null>(null);
+  const [filingSubCompany, setFilingSubCompany] = useState<string>('');
+  const [filingSubMode, setFilingSubMode] = useState<'verified_results' | 'all_filings'>('verified_results');
+  const [filingSubDelay, setFilingSubDelay] = useState<0 | 5>(0);
+  const [filingSubInbox, setFilingSubInbox] = useState<boolean>(true);
+  const [filingSubTelegram, setFilingSubTelegram] = useState<boolean>(false);
+  const [filingSubSaving, setFilingSubSaving] = useState<boolean>(false);
+  const [filingSubFeedback, setFilingSubFeedback] = useState<string | null>(null);
 
   // Preset quick states
   const [presetResults, setPresetResults] = useState<boolean>(true);
@@ -127,9 +151,26 @@ export function AlertRulesModal({ isOpen, onClose }: AlertRulesModalProps) {
       if(version===session.current&&owner===identity.current)setError(e.name==='AbortError'?'Loading timed out. Please retry.':e.message);
     } finally {if(version===session.current&&owner===identity.current)setLoading(false);}
   };
+  const loadFilingSubs = async () => {
+    const version = session.current, owner = uid;
+    if (!owner) { setFilingSubs([]); return; }
+    setFilingSubsLoading(true);
+    setFilingSubsError(null);
+    try {
+      const data = await request('/api/filing-subscriptions');
+      if (version !== session.current || owner !== identity.current) return;
+      setFilingSubs(Array.isArray(data.subscriptions) ? data.subscriptions : []);
+    } catch (e: any) {
+      if (version === session.current && owner === identity.current) {
+        setFilingSubsError(e.message || 'Unable to load company filing subscriptions.');
+      }
+    } finally {
+      if (version === session.current && owner === identity.current) setFilingSubsLoading(false);
+    }
+  };
   useEffect(() => {
-    session.current++;busy.current=false;setSaving(false);setLoaded(false);setRules([]);setIsCreating(false);setPresetSavedFeedback(null);resetForm();
-    if(isOpen)void loadRules();
+    session.current++;busy.current=false;setSaving(false);setLoaded(false);setRules([]);setIsCreating(false);setPresetSavedFeedback(null);setFilingSubs([]);setFilingSubsError(null);setFilingSubFeedback(null);resetForm();
+    if(isOpen){ void loadRules(); void loadFilingSubs(); }
     return ()=>{session.current++;pending.current?.abort();};
   },[isOpen,uid]);
   const mutate = async (run:()=>Promise<any>, onSuccess:(data:any)=>void) => {
@@ -171,6 +212,64 @@ export function AlertRulesModal({ isOpen, onClose }: AlertRulesModalProps) {
     setEditingId(rule.id);draftId.current=rule.id;setName(rule.name);setDescription(rule.description||'');setCategory(rule.category);setPriority(rule.priority);setScope(rule.scope);setSymbolsInput(rule.symbols.join(', '));setKeywordsInput(rule.keywords.join(', '));setExcludeKeywordsInput(rule.excludeKeywords.join(', '));setInApp(rule.channels.inApp);setTelegram(rule.channels.telegram);setIsCreating(true);
   };
   const customRules = rules.filter(r=>!presetKeyOf(r));
+
+  const handleCreateFilingSub = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!filingSubCompany.trim() || filingSubSaving) return;
+    setFilingSubSaving(true);
+    setFilingSubsError(null);
+    setFilingSubFeedback(null);
+    try {
+      const data = await request('/api/filing-subscriptions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          scopeType: 'company',
+          company: filingSubCompany.trim(),
+          eventMode: filingSubMode,
+          delayMinutes: filingSubDelay,
+          channels: { inbox: filingSubInbox, telegram: filingSubTelegram },
+        }),
+      });
+      if (data.subscription) {
+        setFilingSubs((prev) => [data.subscription, ...prev.filter((s) => s.id !== data.subscription.id)]);
+        setFilingSubCompany('');
+        setFilingSubFeedback('Opt-in filing alert activated for future BSE filings.');
+      }
+    } catch (err: any) {
+      setFilingSubsError(err.message || 'Could not create filing alert.');
+    } finally {
+      setFilingSubSaving(false);
+    }
+  };
+
+  const handleToggleFilingSub = async (sub: FilingSubItem) => {
+    setFilingSubsError(null);
+    setFilingSubFeedback(null);
+    try {
+      const data = await request(`/api/filing-subscriptions/${encodeURIComponent(sub.id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active: !sub.active }),
+      });
+      if (data.subscription) {
+        setFilingSubs((prev) => prev.map((s) => (s.id === sub.id ? data.subscription : s)));
+      }
+    } catch (err: any) {
+      setFilingSubsError(err.message || 'Could not update filing alert.');
+    }
+  };
+
+  const handleDeleteFilingSub = async (id: string) => {
+    setFilingSubsError(null);
+    setFilingSubFeedback(null);
+    try {
+      await request(`/api/filing-subscriptions/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      setFilingSubs((prev) => prev.filter((s) => s.id !== id));
+    } catch (err: any) {
+      setFilingSubsError(err.message || 'Could not remove filing alert.');
+    }
+  };
 
   const resetForm = () => {
     draftId.current=null;setEditingId(null);
@@ -264,6 +363,30 @@ export function AlertRulesModal({ isOpen, onClose }: AlertRulesModalProps) {
               </span>
             )}
             {activeTab === 'custom' && (
+              <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-slate-900 dark:bg-white rounded-full" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('filing_alerts');
+              setIsCreating(false);
+            }}
+            className={cn(
+              "pb-2.5 transition-all cursor-pointer relative flex items-center gap-1.5",
+              activeTab === 'filing_alerts'
+                ? "text-slate-900 dark:text-white font-black"
+                : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+            )}
+          >
+            <span>Filing Alerts</span>
+            {filingSubs.filter((s) => s.active).length > 0 && (
+              <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+                {filingSubs.filter((s) => s.active).length}
+              </span>
+            )}
+            {activeTab === 'filing_alerts' && (
               <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-slate-900 dark:bg-white rounded-full" />
             )}
           </button>
@@ -694,6 +817,182 @@ export function AlertRulesModal({ isOpen, onClose }: AlertRulesModalProps) {
             </div>
           )}
           </fieldset>
+
+          {/* TAB 3: OPT-IN PER-COMPANY FILING ALERTS */}
+          {activeTab === 'filing_alerts' && (
+            <div className="space-y-4 animate-in fade-in duration-150">
+              <div className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Subscribe once to a verified BSE company (exact symbol or 6-digit scrip code). Alerts only trigger for future filings after opt-in and never replay older archives.
+              </div>
+
+              {filingSubsError && (
+                <div role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
+                  {filingSubsError}
+                </div>
+              )}
+              {filingSubFeedback && (
+                <div role="status" className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                  <CheckCircle2 size={13} />
+                  {filingSubFeedback}
+                </div>
+              )}
+
+              <form onSubmit={handleCreateFilingSub} className="p-3.5 rounded-xl border border-slate-200/90 dark:border-[#2D283E] bg-slate-50/70 dark:bg-[#161522] space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label htmlFor="filing-sub-company" className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                      Exact Symbol or 6-Digit BSE Code
+                    </label>
+                    <input
+                      id="filing-sub-company"
+                      type="text"
+                      required
+                      disabled={!uid || filingSubSaving}
+                      placeholder="e.g. RELIANCE or 500325"
+                      value={filingSubCompany}
+                      onChange={(e) => setFilingSubCompany(e.target.value)}
+                      className="w-full bg-white dark:bg-[#1E1C2B] border border-slate-200 dark:border-[#2D283E] rounded-lg px-3 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white outline-hidden focus:ring-1 focus:ring-slate-400"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label htmlFor="filing-sub-mode" className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                      Alert Trigger
+                    </label>
+                    <select
+                      id="filing-sub-mode"
+                      disabled={!uid || filingSubSaving}
+                      value={filingSubMode}
+                      onChange={(e) => setFilingSubMode(e.target.value as 'verified_results' | 'all_filings')}
+                      className="w-full bg-white dark:bg-[#1E1C2B] border border-slate-200 dark:border-[#2D283E] rounded-lg px-3 py-2 text-xs font-bold text-slate-900 dark:text-white outline-hidden"
+                    >
+                      <option value="verified_results">Verified results only</option>
+                      <option value="all_filings">Every new filing</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      disabled={!uid || filingSubSaving}
+                      checked={filingSubDelay === 5}
+                      onChange={(e) => setFilingSubDelay(e.target.checked ? 5 : 0)}
+                      className="rounded text-slate-900 dark:text-white"
+                    />
+                    <span>+5 min after BSE publication reminder</span>
+                  </label>
+
+                  <div className="flex items-center gap-3 text-xs font-bold">
+                    <label className="flex items-center gap-1.5 cursor-pointer text-slate-800 dark:text-slate-200">
+                      <input
+                        type="checkbox"
+                        disabled={!uid || filingSubSaving}
+                        checked={filingSubInbox}
+                        onChange={(e) => setFilingSubInbox(e.target.checked)}
+                        className="rounded text-slate-900 dark:text-white"
+                      />
+                      <span>Inbox</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer text-slate-800 dark:text-slate-200">
+                      <input
+                        type="checkbox"
+                        disabled={!uid || filingSubSaving}
+                        checked={filingSubTelegram}
+                        onChange={(e) => setFilingSubTelegram(e.target.checked)}
+                        className="rounded text-slate-900 dark:text-white"
+                      />
+                      <span>Telegram (Pro)</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <span className="text-[11px] text-slate-500">
+                    Reminder uses official BSE timestamp; delayed arrivals are labeled late.
+                  </span>
+                  <ActionButton
+                    type="submit"
+                    isLoading={filingSubSaving}
+                    loadingText="Subscribing..."
+                    variant="primary"
+                    size="sm"
+                    disabled={!uid || !filingSubCompany.trim() || (!filingSubInbox && !filingSubTelegram)}
+                  >
+                    Subscribe
+                  </ActionButton>
+                </div>
+              </form>
+
+              {filingSubsLoading ? (
+                <AlertRuleSkeleton />
+              ) : filingSubs.length === 0 ? (
+                <div className="py-8 text-center text-xs text-slate-400 bg-slate-50 dark:bg-[#15141F] rounded-xl border border-slate-200 dark:border-[#2D283E]">
+                  No company filing subscriptions yet. Subscribe above to start receiving opt-in alerts.
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {filingSubs.map((sub) => (
+                    <div
+                      key={sub.id}
+                      className={cn(
+                        "p-3 rounded-xl border flex items-center justify-between gap-3 transition-all",
+                        sub.active
+                          ? "bg-white dark:bg-[#1E1C2B] border-slate-200/90 dark:border-[#2D283E]"
+                          : "bg-slate-50 dark:bg-[#15141F] border-slate-200/60 dark:border-[#2D283E]/60 opacity-65"
+                      )}
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
+                            {sub.companyName || sub.scripCode || 'Watchlist'}
+                          </span>
+                          {sub.scripCode && (
+                            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-100 dark:bg-[#252233] text-slate-600 dark:text-slate-300">
+                              BSE {sub.scripCode}
+                            </span>
+                          )}
+                          <span className={cn(
+                            "text-[10px] font-bold px-1.5 py-0.2 rounded",
+                            sub.eventMode === 'verified_results'
+                              ? "bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300"
+                              : "bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300"
+                          )}>
+                            {sub.eventMode === 'verified_results' ? 'Verified results only' : 'Every new filing'}
+                          </span>
+                          {sub.delayMinutes === 5 && (
+                            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300">
+                              +5m reminder
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[11px] text-slate-500 flex items-center gap-2">
+                          <span>Channels:</span>
+                          {sub.channels.inbox && <span className="font-semibold text-emerald-600 dark:text-emerald-400">Inbox</span>}
+                          {sub.channels.telegram && <span className="font-semibold text-blue-600 dark:text-blue-400">Telegram</span>}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <Switch
+                          checked={sub.active}
+                          onChange={() => void handleToggleFilingSub(sub)}
+                          label={`Toggle ${sub.companyName || sub.scripCode || 'subscription'}`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteFilingSub(sub.id)}
+                          aria-label={`Remove ${sub.companyName || sub.scripCode || 'subscription'}`}
+                          className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg transition-colors cursor-pointer"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Footer */}

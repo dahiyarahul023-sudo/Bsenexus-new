@@ -319,6 +319,20 @@ export const TOOL_SPECS = {
     description: 'Returns the connected account’s alert category switches, without delivery destinations.',
     schema: z.object({}).strict(),
   },
+  filing_alert_events_read: {
+    title: 'Read filing alert subscriptions and event receipts',
+    scope: "alerts:read",
+    pro: false,
+    write: false,
+    description: 'Returns the connected account’s opt-in BSE filing alert subscriptions and paginated delivery receipts with official BSE timestamps and stage timings. Read-only; does not push messages or change permissions.',
+    schema: z
+      .object({
+        limit: z.number().int().min(1).max(25).default(10),
+        cursor: z.string().min(1).max(120).optional(),
+        includeSubscriptions: z.boolean().default(true),
+      })
+      .strict(),
+  },
   alert_preferences_update: {
     title: 'Update alert preferences',
     scope: "alerts:write",

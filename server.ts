@@ -3,6 +3,7 @@ import { matchesCompanyFiling } from './src/shared/scripMatching.js';
 import { getKeywordGuide, KEYWORD_GUIDE_CSS } from './src/content/keywordGuides.js';
 import 'dotenv/config';
 import { processAdrAlerts } from './server/services/adrRuntime.js';
+import { initFilingPushRuntime, drainFilingPushOutbox } from './server/services/filingPushRuntime.js';
 import { initServerSentry, Sentry } from "./server/sentry.js";
 initServerSentry();
 
@@ -130,6 +131,7 @@ app.get('/api/cron/poll-announcements', createAnnouncementCronHandler({
     await Promise.allSettled([
       (async () => { await refreshRadarIntake(); await refreshRadarPriceSnapshots(); })(),
       drainTelegramSummaries(),
+      drainFilingPushOutbox().catch(() => console.warn("[FilingPush] Outbox drain pass unavailable")),
       processAdrAlerts().catch(() => console.warn("[ADR] Morning alert pass unavailable")),
     ]);
   },
@@ -7108,6 +7110,7 @@ async function startServer() {
     throw error;
   }
   console.log(`Server running on port ${PORT}`);
+  initFilingPushRuntime();
   startBackgroundWorkers();
   // Restore the admin's durable storage mode and auto-recover from quota
   // fallback without waiting for a manual switch or Pacific midnight.

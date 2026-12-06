@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { 
   Clock, Calendar, AlertTriangle, ChevronDown, 
@@ -21,7 +21,12 @@ import {
   MarketHoliday 
 } from '../../utils/marketHolidays';
 
-import { MarketHolidaysModal } from './MarketHolidaysModal';
+import {
+  evaluateIndianMarketSession,
+  getMarketScheduleSummary,
+} from '../../shared/marketTimings';
+
+const MarketHolidaysModal = lazy(() => import('./MarketHolidaysModal').then(m => ({ default: m.MarketHolidaysModal })));
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -85,68 +90,68 @@ export function MarketClock({ className }: { className?: string }) {
   const todayHoliday = isDateMarketHoliday(dateStr);
   const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
 
-  const isWeekday = dayOfWeek >= 1 && dayOfWeek <= 5;
-  const isPreMarket = isWeekday && !todayHoliday && totalMinutes >= 540 && totalMinutes < 555; // 09:00 - 09:15 IST
-  const isMarketOpen = isWeekday && !todayHoliday && totalMinutes >= 555 && totalMinutes < 930; // 09:15 - 15:30 IST
-  const isPostMarket = isWeekday && !todayHoliday && totalMinutes >= 930 && totalMinutes < 960; // 15:30 - 16:00 IST
-
   // Advance Holiday Alert (2-3 days prior)
   const holidayNotice = getAdvanceHolidayNotice(istDate);
   const upcomingHolidays = getUpcomingMarketHolidays(istDate, 45);
   const optionExpiries = getActiveOptionExpiriesForDate(istDate);
+  const isIndexExpiryDay = /nifty|sensex|bankex|finnifty|midcpnifty/i.test(optionExpiries.todayExpiriesFormatted || '');
+  const marketStatus = evaluateIndianMarketSession(now, {
+    holidayName: todayHoliday?.name || null,
+    isMuhuratTrading: todayHoliday?.isMuhuratTrading,
+    muhuratTiming: todayHoliday?.muhuratTiming,
+    isIndexExpiryDay,
+  });
+  const marketSchedule = getMarketScheduleSummary(now);
+  const isMarketOpen = marketStatus.isMarketOpen;
 
   let sessionState: { label: string; dotColor: string; badgeBg: string; badgeText: string; desc: string };
-  if (todayHoliday) {
-    if (todayHoliday.isMuhuratTrading) {
-      sessionState = {
-        label: 'Muhurat Session Today',
-        dotColor: 'bg-amber-500 animate-bounce',
-        badgeBg: 'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-700/80',
-        badgeText: 'text-amber-800 dark:text-amber-300',
-        desc: `Diwali Muhurat Trading Session (${todayHoliday.muhuratTiming || '06:15 PM - 07:15 PM IST'})`
-      };
-    } else {
-      sessionState = {
-        label: 'Holiday (Closed)',
-        dotColor: 'bg-rose-500',
-        badgeBg: 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800/80',
-        badgeText: 'text-rose-700 dark:text-rose-300',
-        desc: `Indian Stock Markets closed today for ${todayHoliday.name}`
-      };
-    }
-  } else if (isMarketOpen) {
+  if (marketStatus.phase === 'MUHURAT') {
     sessionState = {
-      label: 'Market Open',
+      label: marketStatus.clockLabel,
+      dotColor: 'bg-amber-500 animate-bounce',
+      badgeBg: 'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-700/80',
+      badgeText: 'text-amber-800 dark:text-amber-300',
+      desc: marketStatus.clockDesc
+    };
+  } else if (marketStatus.phase === 'HOLIDAY') {
+    sessionState = {
+      label: marketStatus.clockLabel,
+      dotColor: 'bg-rose-500',
+      badgeBg: 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800/80',
+      badgeText: 'text-rose-700 dark:text-rose-300',
+      desc: marketStatus.clockDesc
+    };
+  } else if (marketStatus.session === 'REGULAR') {
+    sessionState = {
+      label: marketStatus.clockLabel,
       dotColor: 'bg-emerald-500',
       badgeBg: 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800/80',
       badgeText: 'text-emerald-700 dark:text-emerald-300',
-      desc: 'Live BSE / NSE Regular Trading Session (09:15 AM - 03:30 PM IST)'
+      desc: marketStatus.clockDesc
     };
-  } else if (isPreMarket) {
+  } else if (marketStatus.session === 'PRE_MARKET') {
     sessionState = {
-      label: 'Pre-Open Call',
+      label: marketStatus.clockLabel,
       dotColor: 'bg-amber-500',
       badgeBg: 'bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800/80',
       badgeText: 'text-amber-700 dark:text-amber-300',
-      desc: 'Pre-Market Price Discovery Order Placement (09:00 AM - 09:15 AM IST)'
+      desc: marketStatus.clockDesc
     };
-  } else if (isPostMarket) {
+  } else if (marketStatus.session === 'CLOSING_WINDOW_10MIN' || marketStatus.session === 'POST_MARKET') {
     sessionState = {
-      label: 'Post-Closing',
-      dotColor: 'bg-blue-500',
+      label: marketStatus.clockLabel,
+      dotColor: marketStatus.isDerivativesOpen ? 'bg-sky-500' : 'bg-blue-500',
       badgeBg: 'bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800/80',
       badgeText: 'text-blue-700 dark:text-blue-300',
-      desc: 'Post-Market Settlement Session (03:30 PM - 04:00 PM IST)'
+      desc: marketStatus.clockDesc
     };
   } else {
     sessionState = {
-      label: isWeekend ? 'Weekend (Closed)' : 'Market Closed',
+      label: marketStatus.clockLabel,
       dotColor: 'bg-slate-400',
       badgeBg: 'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700/80',
       badgeText: 'text-slate-600 dark:text-slate-400',
-      desc: isWeekend 
-        ? 'Weekend - BSE/NSE will reopen on Monday at 09:15 AM IST' 
-        : 'Regular session closed. Next session opens at 09:15 AM IST'
+      desc: marketStatus.clockDesc
     };
   }
 
@@ -371,13 +376,21 @@ Upgrade to Pro to broadcast official exchange circulars and trading schedules to
                 <span className="text-slate-400 font-medium">Date (IST):</span>
                 <span className="font-bold text-slate-800 dark:text-slate-200">{dateFormatted}</span>
               </div>
-              <div className="flex justify-between items-center">
-                <span className="text-slate-400 font-medium">Regular Trading:</span>
-                <span className="font-mono font-semibold">09:15 AM - 03:30 PM</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-slate-400 font-medium">Pre-Open Session:</span>
-                <span className="font-mono font-semibold">09:00 AM - 09:15 AM</span>
+              {marketSchedule.rows.map((row) => (
+                <div key={row.label} className="space-y-0.5">
+                  <div className="flex justify-between items-center gap-2">
+                    <span className="text-slate-400 font-medium">{row.label}:</span>
+                    <span className="font-mono font-semibold text-right">{row.window}</span>
+                  </div>
+                  {row.note && (
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400 leading-snug">
+                      {row.note}
+                    </div>
+                  )}
+                </div>
+              ))}
+              <div className="pt-1 border-t border-slate-200/60 dark:border-slate-800/60 text-[10px] text-slate-500 dark:text-slate-400">
+                {marketSchedule.expiryNote}
               </div>
             </div>
 
@@ -501,11 +514,15 @@ Upgrade to Pro to broadcast official exchange circulars and trading schedules to
         )}
       </div>
 
-      {/* Full Exchange Holiday Calendar Modal */}
-      <MarketHolidaysModal
-        isOpen={showFullCalendarModal}
-        onClose={() => setShowFullCalendarModal(false)}
-      />
+      {/* Full Exchange Holiday Calendar Modal (lazy-loaded on open) */}
+      {showFullCalendarModal && (
+        <Suspense fallback={null}>
+          <MarketHolidaysModal
+            isOpen={showFullCalendarModal}
+            onClose={() => setShowFullCalendarModal(false)}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

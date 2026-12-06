@@ -19,6 +19,7 @@ import { CustomDropdown } from './ui/CustomDropdown';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { formatFullDateTime, formatShortDateTime, formatTimeOnly, formatDateOnly, formatCleanDateTime, formatCleanTime, formatFilingRelativeTime, parseFilingTimestamp } from '../utils/timeFormat';
+import { formatOfficialFilingTime } from '../shared/filingTimestampContract';
 import { cleanBseSubject } from '../utils/cleanBseSubject';
 import { getSafePdfUrl } from '../utils/pdfHelper';
 import { navigateToFiling } from '../utils/shareUrls';
@@ -367,7 +368,7 @@ export function Announcements({
   useBodyScrollLock(Boolean(isMobileDetailOpen || isFilterSheetOpen));
 
   const fetchUserWatchlists = async () => {
-    if (!user && !profile) {
+    if (!user || user.isAnonymous === true || user.uid === 'guest') {
       setUserWatchlists([]);
       setUserWatchlistSymbols(new Set());
       return;
@@ -979,21 +980,18 @@ export function Announcements({
   const todayConcalls = announcements.filter(a => a.category === 'CONFERENCE_CALL');
   const todayPriorities = announcements.filter(a => a.category === 'HIGH_PRIORITY' || a.priority === 'HIGH');
 
-  // Helper to ensure future meeting dates are never displayed as filing timestamps
+  // Helper to ensure future meeting dates and fetch/observation times are never displayed as BSE publication timestamps
   const getFilingTimeInfo = (item: any) => {
     const rawTs = parseFilingTimestamp(item?.bseTime);
     const now = Date.now();
     const isFuture = rawTs > now + 120_000;
     const meetingDate = item?.meetingDate || (isFuture ? item?.bseTime : null);
-    // The DAO can copy fetched_at into bseTimestamp when exchange time is missing.
-    const published = rawTs;
-    const validPublication = published > 0 && published <= now + 120_000;
-    const filingTs = validPublication ? published : parseFilingTimestamp(item?.fetched_at);
+    const official = formatOfficialFilingTime(item, { nowMs: now });
 
     return {
-      relativeTime: filingTs ? formatFilingRelativeTime(filingTs) : 'Time unavailable',
-      fullDateTime: filingTs ? (validPublication ? '' : 'Fetched ') + formatFullDateTime(filingTs) : 'Time unavailable',
-      dateOnly: formatDateOnly(filingTs),
+      relativeTime: official.relativeText,
+      fullDateTime: official.fullWithLabel,
+      dateOnly: official.iso ? formatDateOnly(official.iso) : official.displayText,
       meetingDateText: meetingDate ? formatDateOnly(meetingDate) : null,
       isMeetingNotice: Boolean(meetingDate) || item?.category === 'BOARD_MEETING'
     };

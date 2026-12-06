@@ -20,6 +20,15 @@ export class ReadCache<T> {
     this.pending.delete(key);
   }
 
+  invalidatePrefix(prefix: string) {
+    for (const key of this.values.keys()) {
+      if (key.startsWith(prefix)) this.values.delete(key);
+    }
+    for (const key of this.pending.keys()) {
+      if (key.startsWith(prefix)) this.pending.delete(key);
+    }
+  }
+
   async get(key: string, load: () => Promise<T>): Promise<T> {
     const now = this.options.now || Date.now;
     const cached = this.values.get(key);

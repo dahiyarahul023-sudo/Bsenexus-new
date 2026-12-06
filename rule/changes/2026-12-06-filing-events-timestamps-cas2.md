@@ -1,0 +1,56 @@
+# Official Filing Timestamps, Durable Filing Alert Delivery & 7 Dec 2026 CAS 2.0 Market Timings
+
+Starting point: workspace snapshot (no `.git` directory present in workspace). This change implements three tightly scoped tracks without modifying ADR, Impact Radar, authentication flows, billing/pricing, Calendar result recognition/precedence, or live filing polling cadence.
+
+## Section 0: Code Trace Summary
+
+1. **Filing ingestion & persistence**: `server/services/bse.ts` and `server/services/monitor.ts` normalize exchange timestamps via `parseOfficialExchangeTimestamp` (`src/shared/filingTimestampContract.ts`) and persist confirmed batches via `AnnouncementDao.upsertAnnouncements` (`server/database/announcementDao.ts`). Official exchange publication time (`exchangePublishedAt`, `exchangePublishedRaw`, `exchangeTimeZone`, `exchangeTimeSource`) is strictly separated from ingestion/observation timestamps (`ingestedAt`, `sourceObservedAt`, `createdAt`).
+2. **Verified result proof**: `isVerifiedResultFiling` (`src/shared/resultFiling.ts`) + `currentResultEvidence.ts` remain the sole authority for result verification. `bse.result.verified` is emitted only when a filing satisfies verified result proof (or explicit verified `resultEvidence`), never on generic board outcomes or scheduled meeting notices.
+3. **MCP tools & quota**: `server/ai/policy.ts`, `server/ai/tools.ts`, `server/ai/market.ts`, and `server/ai/docs.ts` retain existing OAuth scope enforcement (`alerts:read`, `market:read`), durable entitlement checks, and `reserve_ai_connection` quota consumption/IST-midnight reset. Public company filing reads use projected columns, indexed `exchange_published_at` keyset pagination (with `42703` fallback before SQL migration), and bounded 30-second process cache invalidated on confirmed writes.
+4. **Market timings**: `src/shared/marketTimings.ts` encodes primary-source verified Indian market timings effective Monday **7 Dec 2026** (CAS 2.0). Live filing polling cadence (`getISTMarketStatus` / `getPollingIntervalMs` in `server/utils/helpers.ts`) is untouched.
+
+## Actions and Consumers
+
+### Track A — 7 Dec 2026 CAS 2.0 Market Timings
+- **`src/shared/marketTimings.ts`** (created, changed): Pure schedule and status model covering Pre-Open (`09:00–09:15 IST`), Continuous Trading Session (`09:15–15:30 IST`, including non-F&O cash stocks), Closing Auction Session (`15:30–15:40 IST`), CAS Matching & Equity Derivatives (`15:40–15:45 IST`, with expiring index F&O closing at `15:30 IST` on expiry day and stock F&O active till `15:45 IST`), Expiry Settlement VWAP (`15:00–15:30 IST`), and Post-Close Cash (`15:50–16:00 IST`). Explicitly notes that broker intraday square-off times vary by broker rather than claiming a universal 3:20 PM exchange rule.
+- **`server/services/marketIndicesService.ts`** (changed): `/api/market/status` surfaces the CAS 2.0 session metadata and schedule notes while keeping existing top-level compatibility fields.
+- **`src/components/ui/MarketClock.tsx`** (changed): Renders accurate CAS 2.0 session badge and full session breakdown popover.
+- **`server/utils/helpers.ts`** (reviewed-and-compatible): `getISTMarketStatus` and `getPollingIntervalMs` intentionally left unchanged so live filing polling cadence is unaffected.
+
+### Track B — PR 1: Official Exchange Timestamp Contract & Bounded MCP Reads
+- **`src/shared/filingTimestampContract.ts`** (created, changed): Strict official timestamp parser (explicit offset or BSE IST parsing, rejects future >120s and implausible timestamps, returns `null` when missing—never falls back to `ingestedAt`, `createdAt`, `Date.now()`, or scheduled meeting dates) and unified IST display formatter (`Published on BSE: DD MMM YYYY, HH:mm IST` / `BSE time unavailable`).
+- **`server/utils/readCache.ts`** (changed): Added `invalidatePrefix(prefix)` for bounded cache invalidation around confirmed announcement writes.
+- **`server/database/announcementDao.ts`** (changed): Additive official timestamp fields on reads/writes, post-commit `onConfirmedAnnouncementWrites` hook, `boundedCompanyFilingCache` with invalidation before and after writes, `queryCompanyFilingsBounded` with projected columns + indexed `exchange_published_at` keyset path + safe `42703` pre-migration fallback + strict DB error propagation (never returns cached empty on failure), and read instrumentation (`getFilingReadMetrics`).
+- **`server/services/monitor.ts`** (changed): Populates official exchange timestamp fields separately from `sourceObservedAt` and `ingestedAt`.
+- **`server/ai/market.ts`** (changed): Routes company filing reads through `queryCompanyFilingsBounded` and returns official `exchangePublishedAt` separately from ingestion timestamps.
+- **`src/shared/filingPresentation.ts`**, **`src/components/filing/FilingPage.tsx`**, **`src/components/Announcements.tsx`**, **`src/components/WatchlistManager.tsx`**, **`src/components/HomeForYou.tsx`**, **`src/components/ResultsCalendar.tsx`** (changed): Display official BSE IST publication time (or explicit `BSE time unavailable` when absent) without altering Calendar result recognition/precedence or layout design.
+
+### Track C — PR 2: Durable Filing Subscriptions, Outbox Delivery, MCP Read Tool & Opt-In UI
+- **`supabase/migrations/20261206000001_filing_timestamp_and_push_outbox.sql`** (created, **not run on production**): Additive columns/indexes on `announcements` (`exchange_published_at`, `exchange_published_raw`, `exchange_time_zone`, `exchange_time_source`), durable `filing_event_subscriptions`, `filing_canonical_events`, `filing_delivery_outbox`, `filing_event_reconcile_cursor`, strict `service_role` RLS, bounded backfill RPC (`backfill_announcements_exchange_published_at`), pruning RPC (`prune_filing_push_history`), and full rollback SQL.
+- **`server/services/filingEventContract.ts`** (created, changed): Canonical deterministic `eventId` (full parity with `test_filing_event.py`), `bse.filing.published` and `bse.result.verified` payload builders, HMAC-SHA256 webhook signature signing/verification (`webhook-id`, `webhook-timestamp`, `webhook-signature: v1,<base64>`, `X-MCP-Subscription-Id`), anti-SSRF URL validator, and disabled-by-default `MCP_FILING_EVENTS_PUSH_ENABLED` gate.
+- **`server/database/filingSubscriptionsDao.ts`** (created, changed): `InMemoryFilingPushStore` and `SupabaseFilingPushStore` (failing closed with 503 when schema/storage is unavailable).
+- **`server/services/filingPushDispatcher.ts`** (created, changed): Canonical event publisher, deduped per-recipient outbox with merged audit `matchedSubscriptionIds`, opt-in `+5 min` reminder scheduling with honest `late` labeling when delayed, bounded batch/concurrency worker, capped exponential backoff on `429`, `unknown` outcome on uncertain timeout (never blind-resends), durable cursor crash recovery, and disabled-by-default staging MCP webhook delivery.
+- **`server/services/filingPushRuntime.ts`** & **`server.ts`** (changed): Subscribes to `onConfirmedAnnouncementWrites` via `setImmediate` outside the ingestion lock; exposes `initFilingPushRuntime` and `drainFilingPushOutbox` wired into `/api/cron/poll-announcements` `afterPoll`. Explicitly refuses to route private per-user subscriptions to broadcast-only `sendOneSignalPush` (`per_user_web_push_not_configured`).
+- **`server/api/routes.ts`** (changed): Added `requireAuth`-protected owner-scoped `GET/POST/PATCH/DELETE /api/filing-subscriptions` with exact company verification, owned watchlist validation, `webPush: false` safety guard, and `Cache-Control: private, no-store`.
+- **`server/ai/policy.ts`**, **`server/ai/tools.ts`**, **`server/ai/docs.ts`** (changed / reviewed-and-compatible): Added `filing_alert_events_read` under `alerts:read` (paginated, user-scoped, respects existing `reserve_ai_connection` quota and isolation). `server/ai/docs.ts` automatically surfaces it from `TOOL_SPECS`.
+- **`src/components/AlertRulesModal.tsx`** (changed): Added opt-in **Filing Alerts** tab preserving existing Presets and Custom Alerts tabs.
+- **`.env.example`** (changed): Added `MCP_FILING_EVENTS_PUSH_ENABLED=false` and `MCP_FILING_EVENTS_ALLOWED_HOSTS=`.
+- **Untouched / Reviewed-and-compatible**: ADR (`server/api/adr.ts`, `server/services/adrService.ts`), Impact Radar (`server/api/impactRadar.ts`), auth flows (`server/security/auth.ts`), payments/pricing (`server/api/payments.ts`), Calendar precedence (`server/services/resultsCalendarService.ts`).
+
+## SQL Migration, Backfill & Rollback Order (Pending Production Release)
+
+1. Apply `supabase/migrations/20261206000001_filing_timestamp_and_push_outbox.sql` to staging/production Postgres **before** deploying code that depends on the new tables (`filing_event_subscriptions`, `filing_canonical_events`, `filing_delivery_outbox`, `filing_event_reconcile_cursor`). Pre-migration code degrades safely: announcement reads fall back on `42703`, and subscription APIs fail closed with 503.
+2. Run bounded backfill in small batches: `SELECT public.backfill_announcements_exchange_published_at(1000);` until it returns `0`.
+3. Schedule periodic pruning via existing maintenance jobs: `SELECT public.prune_filing_push_history();`.
+4. **Cloud Run cold-start caveat**: `due_at` for opt-in `+5 min` reminders is stored durably in Postgres, and `drainFilingPushOutbox()` runs in `/api/cron/poll-announcements` `afterPoll`. On scale-to-zero Cloud Run, external Cloud Scheduler ticks are required for timely delayed wakeups; if delayed past tolerance, reminders are honestly labeled `late` rather than claiming exact delivery.
+5. Rollback SQL is embedded at the bottom of `20261206000001_filing_timestamp_and_push_outbox.sql` (drops new tables/RPCs/indexes/columns cleanly without touching existing announcement rows).
+
+## Verification Status (Kept Strictly Separate)
+
+- **Implemented**: All PR 1, PR 2, and CAS 2.0 code changes, migration SQL, tests, domains, and change record completed locally.
+- **Tested (Local Automated Suites)**:
+  - Node/TS tests: **90/90 passed (0 failed)** across `mcpToolMatrix.test.ts`, `mcpDirectoryQuality.test.ts`, `resultFreshness.test.ts`, `resultDocumentEvidence.test.ts`, `alertRulesApi.test.ts`, `sevenFixes.test.ts`, `marketTimingsCas2.test.ts`, `filingTimestampContract.test.ts`, `mcpQuotaIsolation.test.ts`, and `filingPushDelivery.test.ts` (including 50-user fanout, crash recovery, 429 retry, uncertain-timeout `unknown` guard, SSRF blocking, and multi-user quota isolation).
+  - Python contract fixture (`public/assets/aistudio/test_filing_event.py_4ab9a1e3.txt`): **9/9 passed (0 failed)**.
+  - Spider map (`npm run map:generate && npm run map:check && npm run test:map`), `compile_applet`, and `lint_applet`: verified on this change.
+- **Browser-Verified**: Verified locally against `http://localhost:3000` in headless Chromium (`playwright-cli`) at desktop `1440×900` on `/announcements` (official BSE IST timestamp presentation + `MarketClock` 7 Dec 2026 CAS 2.0 popover + `/api/market/status` JSON, zero console/network errors).
+- **Not Committed / Not Deployed**: Workspace has no `.git` repository; no production DB migration was executed, no staging/prod release was deployed, `MCP_FILING_EVENTS_PUSH_ENABLED` remains `false`, and no real Telegram/push/webhook messages were sent.

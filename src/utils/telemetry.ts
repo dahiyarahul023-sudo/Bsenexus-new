@@ -206,6 +206,26 @@ export function initClientTelemetry() {
   }
 }
 
+function getTelemetryAuthToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const rawSession = window.localStorage.getItem('bse_nexus_auth_session');
+    if (rawSession) {
+      const parsed = JSON.parse(rawSession);
+      const uid = parsed?.user?.uid || parsed?.profile?.uid;
+      if (!uid || uid === 'guest' || parsed?.user?.isAnonymous === true) {
+        return null;
+      }
+    } else {
+      return null;
+    }
+    const token = window.localStorage.getItem('bse_nexus_fb_id_token');
+    return token && token.trim() ? token.trim() : '';
+  } catch {
+    return null;
+  }
+}
+
 export function sendTelemetryEvent(payload: {
   type: 'PERFORMANCE' | 'ERROR' | 'WEB_VITAL' | 'API_METRIC' | 'DEVICE_INFO';
   performance?: any;
@@ -213,6 +233,12 @@ export function sendTelemetryEvent(payload: {
   api?: any;
 }) {
   try {
+    // /api/telemetry/event requires a non-guest authenticated session and is
+    // protected by aiRateLimiter (20/min). Skip unauthenticated/guest visitors
+    // to avoid guaranteed 401 console errors and unnecessary rate-limit burn.
+    const authToken = getTelemetryAuthToken();
+    if (authToken === null) return;
+
     const device = detectDeviceInfo();
     const body = JSON.stringify({
       ...payload,
@@ -220,13 +246,25 @@ export function sendTelemetryEvent(payload: {
       device
     });
 
-    if (navigator.sendBeacon) {
+    if (authToken) {
+      fetch('/api/telemetry/event', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${authToken}`,
+        },
+        credentials: 'same-origin',
+        body,
+        keepalive: true
+      }).catch(() => {});
+    } else if (navigator.sendBeacon) {
       const blob = new Blob([body], { type: 'application/json' });
       navigator.sendBeacon('/api/telemetry/event', blob);
     } else {
       fetch('/api/telemetry/event', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
         body,
         keepalive: true
       }).catch(() => {});

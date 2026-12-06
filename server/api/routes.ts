@@ -79,6 +79,8 @@ import {
   isAdminEmail
 } from "../database/usersDao.js";
 import { getAllAlertRules, saveAlertRule, saveAlertPresets, toggleAlertRule, deleteAlertRule, AlertRuleError } from "../database/alertRulesDao.js";
+import { getFilingPushStore, FilingSubscriptionError } from "../database/filingSubscriptionsDao.js";
+import { exactCompany } from "../ai/market.js";
 import { checkServerAiQuota, consumeServerAiQuota, checkAndConsumeServerAiQuota, refundServerAiQuota, completeServerAiQuotaReservation, getServerAiQuotaStatus, resetServerAiQuota, resetAllServerAiQuotas, resetUserAiQuota } from "../services/aiQuotaService.js";
 import { getTodayUsage, quotaConsumedPct } from "../services/ai/providerQuotaLedger.js";
 import { MODEL_REGISTRY, TASK_CHAINS, providerKeyPresent } from "../services/ai/modelRegistry.js";
@@ -2579,6 +2581,138 @@ apiRouter.delete("/alert-rules/:id", requireAuth, async (req, res) => {
 apiRouter.put("/alert-rules/presets", requireAuth, async (req,res) => {
   try {const rules=await saveAlertPresets(req.body,getReqUserId(req));res.json({success:true,rules});}
   catch(err:any){res.status(err instanceof AlertRuleError?err.status:500).json({success:false,error:err instanceof AlertRuleError?err.message:'Unable to save alert presets.'});}
+});
+
+// ==========================================
+// FEATURE 3 (CONT.): OPT-IN COMPANY & WATCHLIST FILING ALERTS (DURABLE OUTBOX)
+// ==========================================
+
+apiRouter.get("/filing-subscriptions", requireAuth, async (req, res) => {
+  try {
+    const uid = getReqUserId(req);
+    const limit = Math.max(1, Math.min(25, Number(req.query.limit || 10)));
+    const cursor = typeof req.query.cursor === 'string' && req.query.cursor.trim() ? req.query.cursor.trim() : null;
+    const store = getFilingPushStore();
+    const [subscriptions, eventsPage] = await Promise.all([
+      store.listSubscriptionsForUser(uid),
+      store.listUserDeliveryEvents(uid, { limit, cursor }),
+    ]);
+    res.setHeader("Cache-Control", "private, no-store");
+    res.json({
+      subscriptions,
+      events: eventsPage.items,
+      nextCursor: eventsPage.nextCursor,
+    });
+  } catch (err: any) {
+    res.status(err instanceof FilingSubscriptionError ? err.status : 500).json({
+      success: false,
+      error: err instanceof FilingSubscriptionError ? err.message : 'Unable to load filing alerts.',
+    });
+  }
+});
+
+apiRouter.post("/filing-subscriptions", requireAuth, async (req, res) => {
+  try {
+    const uid = getReqUserId(req);
+    const body = req.body || {};
+    const eventMode = body.eventMode === 'verified_results' ? 'verified_results' : body.eventMode === 'all_filings' ? 'all_filings' : null;
+    const scopeType = body.scopeType === 'watchlist' ? 'watchlist' : body.scopeType === 'company' ? 'company' : null;
+    if (!eventMode) {
+      return res.status(400).json({ success: false, error: 'Choose all_filings or verified_results.' });
+    }
+    if (!scopeType) {
+      return res.status(400).json({ success: false, error: 'Choose company or watchlist scope.' });
+    }
+
+    let scripCode: string | null = null;
+    let companyName: string | null = null;
+    let watchlistId: string | null = null;
+
+    if (scopeType === 'company') {
+      const query = String(body.company || body.scripCode || '').trim();
+      if (!query) {
+        return res.status(400).json({ success: false, error: 'Enter an exact symbol or 6-digit BSE scrip code.' });
+      }
+      try {
+        const resolved = exactCompany(query);
+        scripCode = resolved.scripCode;
+        companyName = resolved.name;
+      } catch (resolveErr: any) {
+        return res.status(400).json({
+          success: false,
+          error: resolveErr?.message || 'Company could not be uniquely verified. Enter an exact symbol or 6-digit BSE code.',
+        });
+      }
+    } else {
+      const targetWlId = String(body.watchlistId || '').trim();
+      if (!targetWlId) {
+        return res.status(400).json({ success: false, error: 'Select one of your watchlists.' });
+      }
+      const lists = await getAllWatchlists(uid, { noCreate: true });
+      const owned = (Array.isArray(lists) ? lists : []).find((l: any) => String(l.id) === targetWlId);
+      if (!owned) {
+        return res.status(404).json({ success: false, error: 'Watchlist not found for your account.' });
+      }
+      watchlistId = targetWlId;
+      companyName = String(owned.name || 'Watchlist').slice(0, 140);
+    }
+
+    const delayMinutes = body.delayMinutes === 5 || body.delayMinutes === '5' ? 5 : 0;
+    const channels = {
+      inbox: body.channels?.inbox !== false,
+      telegram: Boolean(body.channels?.telegram),
+      webPush: false, // Per-user targeted web push is not active; never route private alerts to broadcast push
+    };
+
+    const subscription = await getFilingPushStore().createSubscription({
+      uid,
+      eventMode,
+      scopeType,
+      scripCode,
+      companyName,
+      watchlistId,
+      delayMinutes,
+      channels,
+    });
+    res.setHeader("Cache-Control", "private, no-store");
+    res.status(201).json({ success: true, subscription });
+  } catch (err: any) {
+    res.status(err instanceof FilingSubscriptionError ? err.status : 500).json({
+      success: false,
+      error: err instanceof FilingSubscriptionError ? err.message : 'Unable to save filing subscription.',
+    });
+  }
+});
+
+apiRouter.patch("/filing-subscriptions/:id", requireAuth, async (req, res) => {
+  try {
+    const uid = getReqUserId(req);
+    const active = Boolean(req.body?.active);
+    const updated = await getFilingPushStore().setSubscriptionActive(uid, String(req.params.id), active);
+    if (!updated) {
+      return res.status(404).json({ success: false, error: 'Filing subscription not found.' });
+    }
+    res.setHeader("Cache-Control", "private, no-store");
+    res.json({ success: true, subscription: updated });
+  } catch (err: any) {
+    res.status(err instanceof FilingSubscriptionError ? err.status : 500).json({
+      success: false,
+      error: err instanceof FilingSubscriptionError ? err.message : 'Unable to update filing subscription.',
+    });
+  }
+});
+
+apiRouter.delete("/filing-subscriptions/:id", requireAuth, async (req, res) => {
+  try {
+    const uid = getReqUserId(req);
+    const removed = await getFilingPushStore().deleteSubscription(uid, String(req.params.id));
+    res.status(removed ? 200 : 404).json({ success: removed });
+  } catch (err: any) {
+    res.status(err instanceof FilingSubscriptionError ? err.status : 500).json({
+      success: false,
+      error: err instanceof FilingSubscriptionError ? err.message : 'Unable to delete filing subscription.',
+    });
+  }
 });
 
 // ==========================================

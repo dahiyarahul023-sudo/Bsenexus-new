@@ -1,4 +1,11 @@
 import YahooFinance from 'yahoo-finance2';
+import {
+  evaluateIndianMarketSession,
+  getIstClockParts,
+  getMarketScheduleSummary,
+  type MarketScheduleSummary,
+  type MarketSessionPhase,
+} from '../../src/shared/marketTimings.js';
 
 let yfClient: any = null;
 function getYF() {
@@ -172,99 +179,28 @@ let nseCookieExpiry = 0;
 const LIVE_MARKET_TTL_MS = 15000; // 15 seconds (4 requests/minute)
 const CLOSED_MARKET_TTL_MS = 60000; // 60 seconds (1 request/minute)
 
-export function getMarketSessionStatus(): {
+export function getMarketSessionStatus(now: Date = new Date()): {
   isMarketOpen: boolean;
+  isDerivativesOpen: boolean;
+  isCas2Active: boolean;
   session: 'REGULAR' | 'CLOSED' | 'PRE_MARKET' | 'CLOSING_WINDOW_10MIN' | 'POST_MARKET';
+  phase: MarketSessionPhase;
   statusText: string;
   sessionBadge: string;
+  schedule: MarketScheduleSummary;
 } {
-  const now = new Date();
-  const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-  const istTime = new Date(utc + (3600000 * 5.5));
-  
-  const day = istTime.getDay(); // 0 = Sun, 6 = Sat
-  const month = String(istTime.getMonth() + 1).padStart(2, '0');
-  const date = String(istTime.getDate()).padStart(2, '0');
-  const monthDateKey = `${month}-${date}`;
-  const hours = istTime.getHours();
-  const minutes = istTime.getMinutes();
-  const totalMinutes = hours * 60 + minutes;
-
-  // 1. Weekend Check
-  if (day === 0 || day === 6) {
-    return {
-      isMarketOpen: false,
-      session: 'CLOSED',
-      statusText: 'Market Closed (Weekend)',
-      sessionBadge: 'WEEKEND'
-    };
-  }
-
-  // 2. Official Indian Exchange Holiday Check
-  if (NSE_BSE_HOLIDAYS_MAP[monthDateKey]) {
-    const holidayName = NSE_BSE_HOLIDAYS_MAP[monthDateKey];
-    return {
-      isMarketOpen: false,
-      session: 'CLOSED',
-      statusText: `Market Closed (${holidayName})`,
-      sessionBadge: 'HOLIDAY'
-    };
-  }
-
-  // 3. Pre-Market (09:00 - 09:15 IST)
-  if (totalMinutes >= 540 && totalMinutes < 555) {
-    if (totalMinutes < 548) {
-      return {
-        isMarketOpen: false,
-        session: 'PRE_MARKET',
-        statusText: 'Pre-Market Order Placement (09:00 - 09:08 IST)',
-        sessionBadge: 'PRE-OPEN'
-      };
-    }
-    return {
-      isMarketOpen: false,
-      session: 'PRE_MARKET',
-      statusText: 'Pre-Market Price Discovery (09:08 - 09:15 IST)',
-      sessionBadge: 'PRICE DISCOVERY'
-    };
-  }
-
-  // 4. Regular Live Trading: 09:15 AM - 03:30 PM (555 to 930 mins)
-  if (totalMinutes >= 555 && totalMinutes < 930) {
-    return {
-      isMarketOpen: true,
-      session: 'REGULAR',
-      statusText: 'Live Market Open (09:15 - 15:30 IST)',
-      sessionBadge: 'MARKET LIVE'
-    };
-  }
-
-  // 5. 10-Min Closing Window: 03:30 PM - 03:40 PM (930 to 940 mins)
-  if (totalMinutes >= 930 && totalMinutes < 940) {
-    return {
-      isMarketOpen: false,
-      session: 'CLOSING_WINDOW_10MIN',
-      statusText: '10-Min Closing Price Window (15:30 - 15:40 IST)',
-      sessionBadge: '10-MIN POST-CLOSE'
-    };
-  }
-
-  // 6. Post-Market Trading Session: 03:40 PM - 04:00 PM (940 to 960 mins)
-  if (totalMinutes >= 940 && totalMinutes < 960) {
-    return {
-      isMarketOpen: false,
-      session: 'POST_MARKET',
-      statusText: 'Post-Market Trading (15:40 - 16:00 IST)',
-      sessionBadge: 'POST-CLOSE'
-    };
-  }
-
-  // 7. Night / After-Hours Closed
+  const parts = getIstClockParts(now);
+  const holidayName = NSE_BSE_HOLIDAYS_MAP[parts.monthDateKey] || null;
+  const evaluated = evaluateIndianMarketSession(now, { holidayName });
   return {
-    isMarketOpen: false,
-    session: 'CLOSED',
-    statusText: 'Market Closed (Re-opens 09:00 AM IST)',
-    sessionBadge: 'CLOSED'
+    isMarketOpen: evaluated.isMarketOpen,
+    isDerivativesOpen: evaluated.isDerivativesOpen,
+    isCas2Active: evaluated.isCas2Active,
+    session: evaluated.session,
+    phase: evaluated.phase,
+    statusText: evaluated.statusText,
+    sessionBadge: evaluated.sessionBadge,
+    schedule: getMarketScheduleSummary(now),
   };
 }
 

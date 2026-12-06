@@ -34,6 +34,7 @@ import { latestWatchlistUpdates } from '../utils/watchlistPreview';
 import { useAuth } from '../context/AuthContext';
 import { useIntelModal } from '../context/IntelModalContext';
 import { formatFilingRelativeTime, formatCleanTime, formatDateOnly } from '../utils/timeFormat';
+import { formatOfficialFilingTime } from '../shared/filingTimestampContract';
 import { cleanBseSubject } from '../utils/cleanBseSubject';
 import { getSafePdfUrl } from '../utils/pdfHelper';
 import { parseMeetingDateTile } from '../utils/calendarDateTile';
@@ -305,7 +306,7 @@ export function HomeForYou({ accountLists, onNavigate, isActive = true }: HomeFo
             <div className={cn("grid grid-cols-1 sm:grid-cols-2", homeGridGap)}>
               {watchlistFilings.map((filing, idx) => {
                 const cleanSubj = cleanBseSubject(filing.subject || filing.details || '');
-                const relTime = formatFilingRelativeTime(filing.bseTimestamp || filing.fetched_at || Date.now());
+                const relTime = formatOfficialFilingTime(filing).relativeText;
 
                 return (
                   <button
@@ -604,7 +605,7 @@ export function HomeForYou({ accountLists, onNavigate, isActive = true }: HomeFo
                     {selectedFiling.companyName}
                   </h3>
                   <p className="text-xs text-slate-400 font-mono">
-                    BSE Scrip {selectedFiling.scrip_cd} &bull; {formatFilingRelativeTime(selectedFiling.bseTimestamp || selectedFiling.fetched_at || Date.now())}
+                    BSE Scrip {selectedFiling.scrip_cd} &bull; {formatOfficialFilingTime(selectedFiling).fullWithLabel}
                   </p>
                 </div>
                 <button

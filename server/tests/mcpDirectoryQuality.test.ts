@@ -40,7 +40,7 @@ test('missing identity never creates an empty filing URL, and bounded text expos
   assert.equal(formatFiling({newsId:'long-prefix',scrip_cd:'532540',subject:'Tata Consultancy Services Ltd., - 532540 - Dividend announced'}).headline,'Dividend announced');
 });
 test('tool contracts are factual, named, bounded and reflect available result records',()=>{
-  assert.equal(Object.keys(TOOL_SPECS).length,22);
+  assert.equal(Object.keys(TOOL_SPECS).length,23);
   for(const [name,spec] of Object.entries(TOOL_SPECS)){assert.ok(spec.title.length>3);assert.ok(name.length<=64);assert.doesNotMatch(spec.description,/\bask the user|Preserve requestId|Resolve ambiguous|No need to fetch|Include source links/);}
   assert.match(TOOL_SPECS.results_read.description,/not extracted/);assert.match(TOOL_SPECS.filing_summary.description,/official exchange PDF/);
 });

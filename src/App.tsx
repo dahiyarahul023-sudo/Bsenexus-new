@@ -23,7 +23,7 @@ const LandingPage = lazyWithRetry(() => import('./components/LandingPage').then(
 function lazyWithRetry<T extends React.ComponentType<any>>(
   factory: () => Promise<{ default: T }>,
   retries = 3,
-  interval = 800
+  interval = 1000
 ): React.LazyExoticComponent<T> {
   return lazy(() =>
     new Promise<{ default: T }>((resolve, reject) => {
@@ -39,9 +39,11 @@ function lazyWithRetry<T extends React.ComponentType<any>>(
               error?.message?.includes('Importing a module script failed');
 
             if (remaining > 0 && isFetchError) {
+              const attemptIndex = retries - remaining;
+              const delayMs = interval * Math.pow(2, attemptIndex);
               setTimeout(() => {
                 attempt(remaining - 1);
-              }, interval);
+              }, delayMs);
             } else {
               if (!import.meta.env.DEV && typeof window !== 'undefined' && isFetchError) {
                 try {
@@ -441,7 +443,7 @@ function AppContent() {
     }
   }, []);
 
-  const [visitedTabs, setVisitedTabs] = useState<Set<string>>(() => new Set(['home', activeTab]));
+  const [visitedTabs, setVisitedTabs] = useState<Set<string>>(() => new Set([activeTab]));
   const [theme, setTheme] = useState(() => {
     try {
       if (typeof window !== 'undefined') {
@@ -948,14 +950,15 @@ function AppContent() {
     }
   }, [ Boolean(user), activeTab === 'home' ]);
 
-  // Pre-warm the Sign In modal and terminal shell chunks during browser idle
-  // time so clicking "Sign in" or entering the app opens immediately without
-  // flashing "Opening sign in…".
+  // Pre-warm only the small Sign In modal chunk in production after startup
+  // settles. Never pre-warm Layout or run eager dynamic imports in Vite dev
+  // mode, where unbundled ESM fan-out creates 130+ simultaneous module requests
+  // and trips cloud preview proxy burst rate limits (HTTP 429).
   useEffect(() => {
+    if (import.meta.env.DEV) return;
     const timer = window.setTimeout(() => {
       void import('./components/AuthModal').catch(() => {});
-      void import('./components/Layout').catch(() => {});
-    }, 250);
+    }, 1500);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -1157,6 +1160,7 @@ function AppContent() {
   if (!user && activeTab === 'home' && !authLoading) {
     return (
       <>
+        <TabErrorBoundary label="home">
         <Suspense fallback={<PageSkeleton page="home" />}>
           <LandingPage
             onEnterTerminal={(tab) => {
@@ -1186,6 +1190,7 @@ function AppContent() {
             telegramHealth={health.telegram}
           />
         </Suspense>
+        </TabErrorBoundary>
         {isAuthModalOpen && (
           <AuthModal
             onSuccess={() => {

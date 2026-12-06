@@ -6,6 +6,7 @@ import { getSettings } from '../database/settingsDao.js';
 import { addLog } from '../database/logDao.js';
 import { fetchBSEAnnouncements, getLastBseError } from './bse.js';
 import { isBseFiling } from '../../src/shared/filingSource.js';
+import { resolveOfficialFilingTimestamps } from '../../src/shared/filingTimestampContract.js';
 import { sendToTelegram } from './telegram.js';
 import { generateAndSendSummary } from './gemini.js';
 import { getActiveWatchlistSymbols, getActiveWatchlistSymbolMap } from '../database/watchlistDao.js';
@@ -359,11 +360,30 @@ export async function processAnnouncements(): Promise<AnnouncementPollResult> {
         }
 
         // ALWAYS save to DB and in-memory cache so website UI shows it in real-time
+        const officialTimestamp = resolveOfficialFilingTimestamps(
+          {
+            ...item,
+            id: newsId,
+            scrip_cd,
+            pdfLink,
+            source: sourceName,
+            _sourceObservedAt: item._sourceObservedAt,
+            fetched_at: now,
+          },
+          { nowMs: now }
+        );
         try {
           await cycle.step('filing-save', () => saveAnnouncement({
             newsId, companyName, subject, details, pdfLink, scrip_cd,
             symbol: item.symbol, source: sourceName,
+            exchange: officialTimestamp.exchange,
             bseTime: item.News_submission_dt || item.DT_TM || item.NEWS_DT,
+            exchangePublishedAt: officialTimestamp.exchangePublishedAt,
+            exchangePublishedAtRaw: officialTimestamp.exchangePublishedAtRaw,
+            exchangePublishedAtSource: officialTimestamp.exchangePublishedAtSource,
+            exchangePublishedAtPrecision: officialTimestamp.exchangePublishedAtPrecision,
+            sourceObservedAt: officialTimestamp.sourceObservedAt,
+            ingestedAt: officialTimestamp.ingestedAt,
             priority: priority.level,
             category: priority.category,
             isWatchlist: isWatchlistMatch
