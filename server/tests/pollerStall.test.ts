@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
 import { isBseFiling } from '../../src/shared/filingSource.js';
+import { resolveOfficialFilingTimestamps } from '../../src/shared/filingTimestampContract.js';
 import { getScripCodeForSymbolOrName } from '../utils/helpers.js';
 
 function harness(hanging?: string, failing?: string) {
@@ -45,6 +46,7 @@ function harness(hanging?: string, failing?: string) {
   const settings = { isRunning: true, telegramAlertsEnabled: false };
   const monitor = load('../services/monitor.ts', {
     '../../src/shared/filingSource.js': { isBseFiling },
+    '../../src/shared/filingTimestampContract.js': { resolveOfficialFilingTimestamps },
     './indexNow': { indexNowQueue: { beginBatch() { indexBatchBalance++; return () => { indexBatchBalance--; }; } } },
     '../utils/pollCycle.js': cycle,
     '../database/logDao.js': { addLog: async (_level: string, _module: string, message: string) => { logs.push(message); logLevels.push({ level: _level, message }); } },

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
 import { ReadCache } from '../utils/readCache.js';
+import { resolveOfficialFilingTimestamps } from '../../src/shared/filingTimestampContract.js';
 
 function harness() {
   let now=1_000_000,reads=0,companyReads=0,failCompany=false;
@@ -27,7 +28,8 @@ function harness() {
     '../services/filingIndexNow':{publicFilingVersion:()=>'',storedFilingIndexPages:()=>[]},
     '../../src/shared/filingSource.js':{isBseFiling:()=>true},
     '../../src/shared/scripMatching.js':{projectFilingIdentity:(row:any)=>row,hasExactScripCode:(row:any,code:string)=>row.scrip_cd===code},
-    '../utils/readCache.js':{ReadCache}
+    '../utils/readCache.js':{ReadCache},
+    '../../src/shared/filingTimestampContract.js':{resolveOfficialFilingTimestamps}
   };
   class Clock extends Date{static now(){return now}}
   const exports:any={};const source=readFileSync(new URL('../database/announcementDao.ts',import.meta.url),'utf8');
