@@ -51,7 +51,11 @@
 - Graph/domain/documentation refreshed: `map:generate` + `map:check` run; no domains.json change (no SEO domain exists).
 
 - Delivery status: commit / merge / CI / deployment, reported separately:
+  - Committed to GitHub main 7 Dec 2026 21:21–21:27 IST via web upload, 7 commits, tip `0c4fbbc` (10 files; verified byte-identical via `git fetch` + `git diff origin/main` — 9 tracked files zero diff, change record identical).
+  - AI Studio sync 7 Dec 21:29–21:37 IST: Gemini synced the 5 runtime files verbatim from commit `0c4fbbc` (blob SHAs matched); build + lint 0 errors. Republish completed 21:44:23 IST ("Bse is published!", Status Ready); first attempt of each publish failed transiently ("Failed to generate API key, service account creation failed") and succeeded on Retry. No quota/permission error.
+  - Live-verified 7 Dec 21:49–21:50 IST by fresh fetch: RELIANCE, MARUTI, TCS, IDEA company pages all show the new "Results Date" title + approved meta; results-calendar guide shows the new title + meta; homepage, `/adr`, `/impact-radar` all 200 and rendering.
+  - Open: AI Studio Publish panel still shows "There are unpublished changes" after two successful publishes — looks stale; check before the next publish. GIPCL 5xx "Validate fix" still separate. GSC re-check at 14/28 days.
 
 ## Frontend action and consistency record (when applicable)
 
-- Not a user-action change: no buttons/forms/entries. Evidence status per page: specified (approved sheet) / source-traced (render functions above) / implemented (this commit) / automated-tested (seoPrehydration test updated) / browser-verified (live fetch after Republish — pending at commit time).
+- Not a user-action change: no buttons/forms/entries. Evidence status per page: specified (approved sheet) / source-traced (render functions above) / implemented (this commit) / automated-tested (seoPrehydration test updated) / browser-verified (live fetch 7 Dec 21:49–21:50 IST — RELIANCE, MARUTI, TCS, IDEA + results-calendar guide all show new title/meta; homepage, /adr, /impact-radar 200).
