@@ -92,9 +92,11 @@ describe('Server-Side SEO Pre-Hydration & Validation Architecture', () => {
     const mockTemplate = `<!DOCTYPE html><html><head><title>Bsenexus</title></head><body><div id="root"></div></body></html>`;
     const html = prerenderCompanyHtml(mockIntel, 'TCS', '532540', mockTemplate);
 
-    // Title & Canonical
-    assert.ok(html.includes('<title>Tata Consultancy Services (TCS) Announcements &amp; Filings | BSE Nexus</title>'));
+    // Title & Canonical (results-date template, approved Dec 2026)
+    assert.ok(html.includes('<title>TCS Results Date: Next Quarterly Results, Board Meeting &amp; Live Filings</title>'));
     assert.ok(html.includes('<link rel="canonical" href="https://bsenexus.in/company/TCS"'));
+    // Results-date meta: static per-symbol copy, no longer the latest headline
+    assert.ok(html.includes('TCS next results date, board meeting schedule and latest quarterly results'));
 
     // Semantic content inside #root
     assert.ok(html.includes('<div id="root">'));

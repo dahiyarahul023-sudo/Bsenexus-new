@@ -1,3 +1,4 @@
+import { companyResultsTitle, companyResultsMeta } from '../services/seoPrerender.js';
 import { filingCard,companyCard } from '../services/publicCards.js';
 import { publicFilingPresentation } from '../../src/shared/filingPresentation.js';
 import { formatFullDateTime, parseFilingTimestamp } from '../../src/utils/timeFormat.js';
@@ -36,7 +37,7 @@ function declarations(names: string[]) {
 
 test('public company financial rows keep long filing evidence collapsed, with the period, date and PDF accessible', () => {
   const ctx = load(declarations(['renderCompanyPage', 'escapeHtmlText', 'escapeHtmlAttr']), {
-    hasExactScripCode, AI_STUDIO_REDIRECT_SCRIPT: '', getAllStockEntries: () => [],
+    hasExactScripCode, AI_STUDIO_REDIRECT_SCRIPT: '', getAllStockEntries: () => [], companyResultsTitle, companyResultsMeta,
   });
   const sourceText = 'Original quarterly filing details & board approval. '.repeat(25);
   const output = ctx.renderCompanyPage({ companyName: 'Wipro Limited', quarterlyResults: [{
@@ -104,7 +105,7 @@ for (const [symbol, scrip] of targets) {
 
   test(`${symbol}: rendered page, metadata and FAQ never use a mismatched latest disclosure`, () => {
     const ctx = load(declarations(['renderCompanyPage', 'escapeHtmlText', 'escapeHtmlAttr']), {
-      hasExactScripCode, AI_STUDIO_REDIRECT_SCRIPT: '', getAllStockEntries: () => [],
+      hasExactScripCode, AI_STUDIO_REDIRECT_SCRIPT: '', getAllStockEntries: () => [], companyResultsTitle, companyResultsMeta,
     });
     const output = ctx.renderCompanyPage({ companyName: symbol,
       recentFilings: [{ scripCode: '500001', subject: 'WRONG DISCLOSURE', timestamp: 999 }, { scripCode: scrip, subject: 'EXACT DISCLOSURE', timestamp: 100 }],
@@ -194,11 +195,11 @@ test('BSE and NSE render stored official disclosures through the regular company
   assert.equal(intel.scripCode,'');
   assert.deepEqual(Array.from(intel.recentFilings,(f:any)=>f.id),['bse-official']);
   assert.equal(intel.upcomingEvent,undefined);
-  const renderer=load(declarations(['renderCompanyPage','escapeHtmlText','escapeHtmlAttr']),{AI_STUDIO_REDIRECT_SCRIPT:'',getAllStockEntries:()=>[]});
+  const renderer=load(declarations(['renderCompanyPage','escapeHtmlText','escapeHtmlAttr']),{AI_STUDIO_REDIRECT_SCRIPT:'',getAllStockEntries:()=>[],companyResultsTitle,companyResultsMeta});
   const bseHtml=renderer.renderCompanyPage({...intel,companyName:'BSE Limited'},'BSE','');
   assert.match(bseHtml,/EXCHANGE OPERATOR DISCLOSURE/);
   assert.doesNotMatch(bseHtml,/UNRELATED ENZYME DISCLOSURE|BSE:540025/);
-  assert.match(bseHtml,/Announcements &amp; Filings \| BSE Nexus|Announcements & Filings \| BSE Nexus/);
+  assert.match(bseHtml,/BSE Results Date: Next Quarterly Results, Board Meeting &amp; Live Filings/);
   assert.match(bseHtml,/NSE:BSE/);
   assert.match(bseHtml,/Meeting dates for BSE Limited are available from NSE/);
   const nseHtml=renderer.renderCompanyPage({companyName:'National Stock Exchange of India Limited',recentFilings:[{id:'nse',scripCode:'544937',subject:'NSE STORED FILING'},wrong]},'NSE','544937');
@@ -226,7 +227,7 @@ test('actual public operator route uses ordinary intelligence/cache and accepts 
 
 test('public filing and company quote distinguish source publication time from fetch time', async () => {
   const ctx = load(declarations(['renderAnnouncementPage', 'renderCompanyPage', 'escapeHtmlText', 'escapeHtmlAttr']), {
-    AI_STUDIO_REDIRECT_SCRIPT: '', getRecentAnnouncements: async () => [], getAllStockEntries: () => [],
+    AI_STUDIO_REDIRECT_SCRIPT: '', getRecentAnnouncements: async () => [], getAllStockEntries: () => [], companyResultsTitle, companyResultsMeta,
   });
   const filing = { companyName: 'Example Ltd', subject: 'Investor conference call', category: 'CONFERENCE_CALL', scripCode: '500325' };
   const visible = await ctx.renderAnnouncementPage({ ...filing, bseTime: '2026-11-01T23:05:17' }, 'fixture');
