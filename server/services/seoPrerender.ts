@@ -221,6 +221,32 @@ export function buildPrehydratedHtml(options: PrehydrateOptions, customTemplate?
   return html;
 }
 
+// Results-date SEO copy (approved 7 Dec 2026, sheet seo-title-samples-dec-2026):
+// company titles lead with "<TICKER> Results Date" — the query pattern that
+// already ranks ~1 and earns clicks — and metas are static per symbol instead
+// of rotating with the latest filing headline.
+export const COMPANY_RESULTS_META: Record<string, string> = {
+  RELIANCE: 'Reliance Industries (RELIANCE) next results date, board meeting schedule and latest quarterly results — plus every live BSE filing and announcement, as it is filed.',
+  MARUTI: 'Maruti Suzuki (MARUTI) next results date, board meeting schedule and latest quarterly results — plus monthly production updates and every live BSE filing.',
+  LT: 'Larsen & Toubro (LT) next results date, board meeting schedule and latest quarterly results — plus order-win announcements and every live BSE filing, as it is filed.',
+  INFY: 'Infosys (INFY) next results date, board meeting schedule and latest quarterly results — plus dividend, buyback and every live BSE filing, as it is filed.',
+  TCS: 'TCS next results date, board meeting schedule and latest quarterly results — TCS usually opens IT earnings season, plus dividend news and every live BSE filing.',
+  BHEL: 'BHEL next results date, board meeting schedule and latest quarterly results — plus order announcements and every live BSE filing for Bharat Heavy Electricals, as it is filed.',
+  HDFCBANK: 'HDFC Bank (HDFCBANK) next results date, board meeting schedule and latest quarterly results — plus deposit and advances updates and every live BSE filing, as it is filed.',
+  TITAN: 'Titan Company (TITAN) next results date, board meeting schedule and latest quarterly results — plus quarterly business updates and every live BSE filing, as it is filed.',
+  IDEA: 'Vodafone Idea (IDEA) next results date, board meeting schedule and latest quarterly results — plus every live BSE filing and announcement, as it is filed.',
+  AXISBANK: 'Axis Bank (AXISBANK) next results date, board meeting schedule and latest quarterly results — plus every live BSE filing and announcement, as it is filed.',
+  NTPC: 'NTPC (NTPC) next results date, board meeting schedule and latest quarterly results — plus every live BSE filing and announcement, as it is filed.',
+};
+
+export function companyResultsTitle(symbol: string): string {
+  return `${symbol} Results Date: Next Quarterly Results, Board Meeting & Live Filings`;
+}
+
+export function companyResultsMeta(symbol: string, cleanCompanyName: string): string {
+  return COMPANY_RESULTS_META[symbol] || `${cleanCompanyName} (${symbol}) next results date, board meeting schedule and latest quarterly results — plus every live BSE filing and announcement, as it is filed.`;
+}
+
 /**
  * Generates pre-hydrated semantic HTML and metadata for individual company pages (/company/:symbol).
  */
@@ -233,18 +259,14 @@ export function prerenderCompanyHtml(
   const companyName = data?.companyName || symbol;
   const cleanCompanyName = companyName.replace(/\s+(Limited|Ltd\.?)$/i, '').trim();
   const canonicalUrl = `https://bsenexus.in/company/${encodeURIComponent(symbol)}`;
-  const pageTitle = `${cleanCompanyName} (${symbol}) Announcements & Filings | BSE Nexus`;
+  const pageTitle = companyResultsTitle(symbol);
 
   const recentFilings = Array.isArray(data?.recentFilings) ? data.recentFilings : [];
   const latestFiling = recentFilings[0];
   const latestHeadline = latestFiling?.headline || latestFiling?.subject || latestFiling?.NEWSSUB || '';
   const safeHeadline = latestHeadline.replace(/`/g, "'").replace(/\$\{/g, '$ {').replace(/\s+/g, ' ').trim();
-  const scripTag = scripCode ? ` | BSE: ${scripCode}` : '';
-  const currentYear = new Date().getFullYear();
 
-  const description = safeHeadline
-    ? `Get live BSE announcements & PDF filings for ${cleanCompanyName} (${symbol}${scripTag}). Latest disclosure: "${safeHeadline.slice(0, 48)}...". Track in real-time.`.slice(0, 155)
-    : `Get live BSE announcements, ${currentYear} results & official PDF filings for ${cleanCompanyName} (${symbol}${scripTag}). Track board meetings & corporate actions.`.slice(0, 155);
+  const description = companyResultsMeta(symbol, cleanCompanyName);
 
   const latestFilingDate = latestFiling?.bseTime || (latestFiling?.timestamp ? new Date(latestFiling.timestamp).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' }) : '');
 
