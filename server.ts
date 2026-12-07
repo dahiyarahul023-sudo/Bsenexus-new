@@ -51,7 +51,7 @@ import { autoIndexNewGuides } from "./server/services/guideIndexNow.js";
 import { verifyRecaptchaToken } from "./server/security/recaptchaService.js";
 import { getBseBlockBackoffLevel } from "./server/services/bse.js";
 import { getAllFeedback } from "./server/database/feedbackDao.js";
-import { prerenderFilingHtml, prerenderCompanyHtml, buildSitemapIndexXml, cleanCanonicalUrl, buildAnnouncementsFeedCards, buildAnnouncementsCollectionJsonLd } from "./server/services/seoPrerender.js";
+import { prerenderFilingHtml, prerenderCompanyHtml, companyResultsTitle, companyResultsMeta, buildSitemapIndexXml, cleanCanonicalUrl, buildAnnouncementsFeedCards, buildAnnouncementsCollectionJsonLd } from "./server/services/seoPrerender.js";
 import { renderAiConnectionDocs } from './server/ai/docs';
 import { AI_DATA_DISCLOSURE } from './src/shared/aiDataDisclosure';
 import { DIRECTORY_COMPANIES, directoryDescription, directoryBadge } from './src/config/companyDirectory';
@@ -848,21 +848,18 @@ function renderCompanyPage(data: any, symbol: string, scripCode?: string): strin
   const recentFilings: any[] = Array.isArray(data.recentFilings) ? data.recentFilings.filter((filing: any) => matchesCompanyFiling(filing, scripCode, symbol)) : [];
   const aiSnapshot = (data.aiSnapshot || '').trim();
 
-  // High-CTR Stock Page Title formula:
-  // <Clean Company Name> (<SYMBOL>) Announcements & Filings | BSE Nexus
-  const pageTitle = `${cleanCompanyName} (${symbol}) Announcements & Filings | BSE Nexus`;
+  // Results-date title (approved 7 Dec 2026): <TICKER> Results Date — the query
+  // pattern that already ranks ~1 and earns clicks. Meta comes from the shared
+  // per-symbol map in seoPrerender.ts (static copy, no longer the latest headline).
+  const pageTitle = companyResultsTitle(symbol);
   const canonicalUrl = `https://bsenexus.in/company/${encodeURIComponent(symbol)}`;
 
   const latestFiling = recentFilings[0];
   const latestAnnouncementText = latestFiling ? (latestFiling.headline || latestFiling.subject || latestFiling.NEWSSUB || latestFiling.MORE || '').trim() : '';
 
   const safeHeadline = latestAnnouncementText.replace(/`/g, "'").replace(/\$\{/g, '$ {').replace(/\s+/g, ' ').trim();
-  const scripTag = scripCode ? ` | ${venue}: ${scripCode}` : '';
-  const currentYear = new Date().getFullYear();
 
-  let description = safeHeadline
-    ? `Get live ${venue} announcements & PDF filings for ${cleanCompanyName} (${symbol}${scripTag}). Latest disclosure: "${safeHeadline.slice(0, 48)}...". Track in real-time.`.slice(0, 155)
-    : `Get live ${venue} announcements, ${currentYear} results & official PDF filings for ${cleanCompanyName} (${symbol}${scripTag}). Track board meetings & corporate actions.`.slice(0, 155);
+  const description = companyResultsMeta(symbol, cleanCompanyName);
 
   // FAQ — query-matched, data-driven Q&A (AI-search playbook: answer the exact
   // questions ChatGPT/Google AI Overviews search for, using the company's live
@@ -4682,8 +4679,10 @@ function renderGuidePage(guide: MarketGuide): string {
   const pageTitle = keywordGuide ? guide.title : `${guide.title} | Bsenexus`;
 
   let description = (guide.summary || guide.excerpt || '').trim().replace(/\s+/g, ' ');
-  if (description.length > 155) {
-    description = description.slice(0, 152).trim() + '...';
+  // Approved guide metas run to 167 chars (Dec 2026 results-date rewrite); keep
+  // the guardrail above that so approved copy is never cut mid-sentence.
+  if (description.length > 175) {
+    description = description.slice(0, 172).trim() + '...';
   }
 
   const canonicalUrl = `https://bsenexus.in/guides/${encodeURIComponent(slug)}`;
