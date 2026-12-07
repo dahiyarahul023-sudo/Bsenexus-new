@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceDigest": "91682d4671346c84e8bec73b174407ba92ea47470d979a65341877eeb62da833",
+  "sourceDigest": "6656509a0043e2231d3d5ab7e08a9dbf95e970373c0648023672f34b4b62120b",
   "limitations": [
     "Static call sites and reviewed domain membership, not a complete runtime graph.",
     "Mount middleware, computed references, SQL effects, external systems and production state require manual verification.",
@@ -314,7 +314,7 @@
     },
     {
       "path": "server.ts",
-      "sha256": "698c8c42065eed2b9836d8a75f5c225447be0a447861afe9d527658568b8b435",
+      "sha256": "ea58068721cf3a42fca7c9c1ec72ce3230feb239f1d93e2324be2ec57e87ab90",
       "importedBy": [
         "server/tests/routeResolution.test.ts"
       ]
@@ -1476,7 +1476,7 @@
     },
     {
       "path": "server/services/marketGuidesService.ts",
-      "sha256": "2d13afa6ee49fe52ed30a2afa6e1d5abd53ed17756a15dd7b99963100e74d691",
+      "sha256": "b39409375c8691ceafdbb41cd28fccac2a32fe79b79126d6a5cb43d4c18b8661",
       "importedBy": [
         "server.ts",
         "server/api/routes.ts",
@@ -1680,12 +1680,13 @@
     },
     {
       "path": "server/services/seoPrerender.ts",
-      "sha256": "cac6d87d217c804d35cbf01e9a0bb5ec3299481aa9d30564c0e5327abf7d82bb",
+      "sha256": "819ba29687a497866334ffb1390d15b7651c3778c32b455a669a2489cab9201b",
       "importedBy": [
         "server.ts",
         "server/tests/discoveryArchive.test.ts",
         "server/tests/routeHeading.test.ts",
-        "server/tests/seoPrehydration.test.ts"
+        "server/tests/seoPrehydration.test.ts",
+        "server/tests/sevenFixes.test.ts"
       ]
     },
     {
@@ -2584,12 +2585,12 @@
     },
     {
       "path": "server/tests/seoPrehydration.test.ts",
-      "sha256": "a8e2e11fece4bd3c9c5424bf2ba983e9f4c3031b34a13a40e27f861acac8817b",
+      "sha256": "b8613072269a4caa9413793e7f70836c480d1a02587a9dfc87b095096b6142de",
       "importedBy": []
     },
     {
       "path": "server/tests/sevenFixes.test.ts",
-      "sha256": "b675a29798b91810ca543704680f87e7983451c7bc9c26b5dcf01fba01dc73e2",
+      "sha256": "26244225906a1beabebaad5a0bbd147db48790d9dd0253eae9aaaca7782a965c",
       "importedBy": []
     },
     {
@@ -3243,7 +3244,7 @@
     },
     {
       "path": "src/components/MarketGuidesSection.tsx",
-      "sha256": "877976236a7da7dfe94e3a623cfc9c286b1d5a1cebb9ab490a74dce41fc5ca3c",
+      "sha256": "df8eadb1ce9857f81b11cb9646c43c6be28bdf79a6c33dedfdb6515daf6bcf7a",
       "importedBy": [
         "src/components/GuidesPage.tsx"
       ]
@@ -11822,75 +11823,81 @@
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "server/services/publicCards.ts",
+      "target": "server/services/seoPrerender.ts",
       "kind": "import",
       "line": 1
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "src/shared/filingPresentation.ts",
+      "target": "server/services/publicCards.ts",
       "kind": "import",
       "line": 2
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "src/utils/timeFormat.ts",
+      "target": "src/shared/filingPresentation.ts",
       "kind": "import",
       "line": 3
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "server/utils/companyPeers.ts",
+      "target": "src/utils/timeFormat.ts",
       "kind": "import",
       "line": 4
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "server/utils/routeHeading.ts",
+      "target": "server/utils/companyPeers.ts",
       "kind": "import",
       "line": 5
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "src/shared/companyFilings.ts",
+      "target": "server/utils/routeHeading.ts",
       "kind": "import",
       "line": 6
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "src/shared/scripMatching.ts",
+      "target": "src/shared/companyFilings.ts",
       "kind": "import",
-      "line": 13
+      "line": 7
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "src/config/topCompanies.ts",
+      "target": "src/shared/scripMatching.ts",
       "kind": "import",
       "line": 14
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "src/config/exchangeCompanies.ts",
+      "target": "src/config/topCompanies.ts",
       "kind": "import",
       "line": 15
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "src/config/companyDirectory.ts",
+      "target": "src/config/exchangeCompanies.ts",
       "kind": "import",
       "line": 16
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "server/utils/stockResolver.ts",
+      "target": "src/config/companyDirectory.ts",
       "kind": "import",
       "line": 17
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
-      "target": "server/utils/helpers.ts",
+      "target": "server/utils/stockResolver.ts",
       "kind": "import",
       "line": 18
+    },
+    {
+      "source": "server/tests/sevenFixes.test.ts",
+      "target": "server/utils/helpers.ts",
+      "kind": "import",
+      "line": 19
     },
     {
       "source": "server/tests/spaRouteParity.test.ts",
@@ -18525,7 +18532,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5381,
+      "line": 5380,
       "receiver": "app",
       "method": "GET",
       "path": "['/health', '/healthz']",
@@ -18535,7 +18542,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5387,
+      "line": 5386,
       "receiver": "app",
       "method": "GET",
       "path": "/robots.txt",
@@ -18545,7 +18552,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5393,
+      "line": 5392,
       "receiver": "app",
       "method": "GET",
       "path": "['/sitemap.xml', '/sitemap', '/sitemap_index.xml', '/sitemap.txt']",
@@ -18555,7 +18562,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5402,
+      "line": 5401,
       "receiver": "app",
       "method": "GET",
       "path": "/sitemap-core.xml",
@@ -18565,7 +18572,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5439,
+      "line": 5438,
       "receiver": "app",
       "method": "GET",
       "path": "/sitemap-filings-hot.xml",
@@ -18575,7 +18582,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5472,
+      "line": 5471,
       "receiver": "app",
       "method": "GET",
       "path": "['/rss.xml', '/rss', '/feed.xml', '/feed']",
@@ -18585,7 +18592,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5538,
+      "line": 5537,
       "receiver": "app",
       "method": "GET",
       "path": "[/^\\/https?:\\/?\\/?(?:www\\.)?bsenexus\\.in\\/sitemap(?:\\.xml)?$/i]",
@@ -18595,7 +18602,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5543,
+      "line": 5542,
       "receiver": "app",
       "method": "GET",
       "path": "[`/${INDEXNOW_KEY}.txt`, '/indexnow-key.txt']",
@@ -18605,7 +18612,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5551,
+      "line": 5550,
       "receiver": "app",
       "method": "GET",
       "path": "/opensearch.xml",
@@ -18615,7 +18622,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5558,
+      "line": 5557,
       "receiver": "app",
       "method": "GET",
       "path": "['/.well-known/ai-plugin.json', '/ai-plugin.json']",
@@ -18625,7 +18632,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5582,
+      "line": 5581,
       "receiver": "app",
       "method": "GET",
       "path": "[sourcePath, sourcePath + '/']",
@@ -18635,7 +18642,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5588,
+      "line": 5587,
       "receiver": "app",
       "method": "GET",
       "path": "/share-card/v1/:kind/:id/:revision",
@@ -18645,7 +18652,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5591,
+      "line": 5590,
       "receiver": "app",
       "method": "GET",
       "path": "/filing/:symbol/:newsId",
@@ -18655,7 +18662,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5650,
+      "line": 5649,
       "receiver": "app",
       "method": "GET",
       "path": "/filing/:symbol",
@@ -18665,7 +18672,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5661,
+      "line": 5660,
       "receiver": "app",
       "method": "GET",
       "path": "['/filing', '/filing/']",
@@ -18675,7 +18682,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5667,
+      "line": 5666,
       "receiver": "app",
       "method": "GET",
       "path": "/announcement/:newsId",
@@ -18685,7 +18692,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5991,
+      "line": 5990,
       "receiver": "app",
       "method": "GET",
       "path": "/results/:symbol/:quarterKey",
@@ -18695,7 +18702,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6046,
+      "line": 6045,
       "receiver": "app",
       "method": "GET",
       "path": "/ai-docs",
@@ -18705,7 +18712,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6049,
+      "line": 6048,
       "receiver": "app",
       "method": "GET",
       "path": "['/company/:symbol', '/stock/:symbol']",
@@ -18715,7 +18722,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6129,
+      "line": 6128,
       "receiver": "app",
       "method": "GET",
       "path": "/guides/:slug",
@@ -18725,7 +18732,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6175,
+      "line": 6174,
       "receiver": "app",
       "method": "GET",
       "path": "['/faq', '/faqs']",
@@ -18735,7 +18742,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6182,
+      "line": 6181,
       "receiver": "app",
       "method": "GET",
       "path": "['/pricing', '/pricing/']",
@@ -18745,7 +18752,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6189,
+      "line": 6188,
       "receiver": "app",
       "method": "GET",
       "path": "['/plans', '/plans/']",
@@ -18755,7 +18762,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6194,
+      "line": 6193,
       "receiver": "app",
       "method": "GET",
       "path": "['/guides', '/guides/']",
@@ -18765,7 +18772,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6201,
+      "line": 6200,
       "receiver": "app",
       "method": "GET",
       "path": "['/market-guides', '/market-guides/']",
@@ -18775,7 +18782,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6206,
+      "line": 6205,
       "receiver": "app",
       "method": "GET",
       "path": "['/companies', '/companies/']",
@@ -18785,7 +18792,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6213,
+      "line": 6212,
       "receiver": "app",
       "method": "GET",
       "path": "['/company-directory', '/company-directory/']",
@@ -18795,7 +18802,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6218,
+      "line": 6217,
       "receiver": "app",
       "method": "GET",
       "path": "['/about', '/about/']",
@@ -18805,7 +18812,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6225,
+      "line": 6224,
       "receiver": "app",
       "method": "GET",
       "path": "['/contact', '/contact/']",
@@ -18815,7 +18822,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6232,
+      "line": 6231,
       "receiver": "app",
       "method": "GET",
       "path": "['/disclaimer', '/disclaimer/']",
@@ -18825,7 +18832,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6239,
+      "line": 6238,
       "receiver": "app",
       "method": "GET",
       "path": "['/privacy-policy', '/privacy-policy/']",
@@ -18835,7 +18842,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6246,
+      "line": 6245,
       "receiver": "app",
       "method": "GET",
       "path": "['/privacy', '/privacy/']",
@@ -18845,7 +18852,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6252,
+      "line": 6251,
       "receiver": "app",
       "method": "GET",
       "path": "['/terms', '/terms/']",
@@ -18855,7 +18862,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6259,
+      "line": 6258,
       "receiver": "app",
       "method": "GET",
       "path": "['/terms-of-service', '/terms-of-service/']",
@@ -18865,7 +18872,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6264,
+      "line": 6263,
       "receiver": "app",
       "method": "GET",
       "path": "/embed/widget",
@@ -18875,7 +18882,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6318,
+      "line": 6317,
       "receiver": "app",
       "method": "GET",
       "path": "/sitemap-companies.xml",
@@ -18885,7 +18892,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6337,
+      "line": 6336,
       "receiver": "app",
       "method": "GET",
       "path": "/sitemap-guides.xml",
@@ -18895,7 +18902,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6355,
+      "line": 6354,
       "receiver": "app",
       "method": "GET",
       "path": "/llms.txt",
@@ -18905,7 +18912,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6360,
+      "line": 6359,
       "receiver": "app",
       "method": "GET",
       "path": "/llms-full.txt",
@@ -18915,7 +18922,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6370,
+      "line": 6369,
       "receiver": "app",
       "method": "GET",
       "path": "/^\\/google([a-zA-Z0-9_-]+)\\.html$/",
@@ -18925,7 +18932,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6380,
+      "line": 6379,
       "receiver": "app",
       "method": "GET",
       "path": "/",
@@ -18935,7 +18942,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6383,
+      "line": 6382,
       "receiver": "app",
       "method": "USE",
       "path": "express.static(path.join(process.cwd(), 'public'), { maxAge: '1d', immutable: false, setHeaders: (res, filePath) => { if (filePath.includes(`${path.sep}fonts${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=2592000'); if (fileP",
@@ -18943,7 +18950,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6393,
+      "line": 6392,
       "receiver": "app",
       "method": "USE",
       "path": "['/api', '/auth']",
@@ -18953,7 +18960,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6399,
+      "line": 6398,
       "receiver": "app",
       "method": "USE",
       "path": "/auth",
@@ -18963,7 +18970,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6402,
+      "line": 6401,
       "receiver": "app",
       "method": "POST",
       "path": "/api/security/verify-recaptcha",
@@ -18974,7 +18981,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6443,
+      "line": 6442,
       "receiver": "app",
       "method": "USE",
       "path": "/api",
@@ -18985,7 +18992,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6447,
+      "line": 6446,
       "receiver": "app",
       "method": "USE",
       "path": "['/api/*', '/auth/*']",
@@ -18995,7 +19002,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6452,
+      "line": 6451,
       "receiver": "app",
       "method": "USE",
       "path": "(err: any, req: express.Request, res: express.Response, next: express.NextFunction) => { if (req.path.startsWith('/api') || req.path.startsWith('/auth')) { console.error(\"API Error handler caught:\", err?.message || err); const isProd = proc",
@@ -19003,7 +19010,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6877,
+      "line": 6876,
       "receiver": "app",
       "method": "GET",
       "path": "SPA_PATHS",
@@ -19013,7 +19020,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6913,
+      "line": 6912,
       "receiver": "app",
       "method": "USE",
       "path": "(req, res, next) => { if (req.method !== 'GET' && req.method !== 'HEAD') return next(); const p = normalizeSpaPath(req.path); if ( p === '/' || p === '/announcements' || p === '/results-calendar' || p === '/watchlist' || p === '/watchlists'",
@@ -19021,7 +19028,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6951,
+      "line": 6950,
       "receiver": "app",
       "method": "USE",
       "path": "vite.middlewares",
@@ -19029,7 +19036,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6962,
+      "line": 6961,
       "receiver": "app",
       "method": "GET",
       "path": "/index.html",
@@ -19039,7 +19046,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6965,
+      "line": 6964,
       "receiver": "app",
       "method": "USE",
       "path": "express.static(distPath, { maxAge: '1y', immutable: true, index: false, setHeaders: (res, filePath) => { if (filePath.endsWith('.html')) { res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600'); } } }",
@@ -19047,7 +19054,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6985,
+      "line": 6984,
       "receiver": "app",
       "method": "GET",
       "path": "['/announcements', '/announcements/']",
@@ -19057,7 +19064,7 @@
     },
     {
       "file": "server.ts",
-      "line": 7032,
+      "line": 7031,
       "receiver": "app",
       "method": "GET",
       "path": "*",
@@ -22067,7 +22074,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6570,
+      "line": 6569,
       "function": "fetch",
       "target": "`http://127.0.0.1:${port}/api/health`"
     },
@@ -25519,19 +25526,19 @@
     },
     {
       "file": "server/tests/sevenFixes.test.ts",
-      "line": 100,
+      "line": 101,
       "function": "Array.from",
       "key": "result.recentFilings"
     },
     {
       "file": "server/tests/sevenFixes.test.ts",
-      "line": 101,
+      "line": 102,
       "function": "Array.from",
       "key": "result.quarterlyResults"
     },
     {
       "file": "server/tests/sevenFixes.test.ts",
-      "line": 195,
+      "line": 196,
       "function": "Array.from",
       "key": "intel.recentFilings"
     },
@@ -26904,52 +26911,52 @@
     },
     {
       "file": "server.ts",
-      "line": 6368,
+      "line": 6367,
       "name": "GOOGLE_SITE_VERIFICATION_HASH"
     },
     {
       "file": "server.ts",
-      "line": 6368,
+      "line": 6367,
       "name": "GOOGLE_SITE_VERIFICATION_HASH"
     },
     {
       "file": "server.ts",
-      "line": 6455,
+      "line": 6454,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 6866,
+      "line": 6865,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 6871,
+      "line": 6870,
       "name": "DISABLE_HMR"
     },
     {
       "file": "server.ts",
-      "line": 7095,
+      "line": 7094,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 7148,
+      "line": 7147,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 7163,
+      "line": 7162,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 7177,
+      "line": 7176,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 7177,
+      "line": 7176,
       "name": "TEST_RUNNER"
     },
     {
