@@ -41,6 +41,12 @@ export interface MarketIndexItem {
   previousClose?: number;
   currency: string;
   lastUpdated: string;
+  /** Exchange or market venue that originated the quote (e.g. 'BSE', 'NSE', 'FX'). */
+  exchange?: string;
+  /** Exchange-reported quote timestamp when available (separate from provider refresh time). */
+  quoteTimestamp?: string;
+  /** Timestamp when Bsenexus refreshed this quote from upstream provider. */
+  providerRefreshedAt?: string;
   description?: string;
   source?: string;
   stale?: boolean;
@@ -50,7 +56,9 @@ export interface MarketOverviewData {
   indices: MarketIndexItem[];
   isMarketOpen: boolean;
   marketSession: 'REGULAR' | 'CLOSED' | 'PRE_MARKET' | 'CLOSING_WINDOW_10MIN' | 'POST_MARKET';
+  marketPhase?: MarketSessionPhase;
   lastRefreshed: number;
+  providerRefreshedAt?: number;
   marketStatusText: string;
   sessionBadge: string;
   stale?: boolean;
@@ -241,6 +249,11 @@ async function fetchDirectBseSensex(): Promise<MarketIndexItem | null> {
           const low = lowRaw != null ? parseFloat(lowRaw) : NaN;
           const prevClose = parseFloat(data.prevclose || data.PrevClose || (curval - chg));
 
+          const refreshedIso = new Date().toISOString();
+          const rawBseTime = data.dttm || data.DT_TM || (Array.isArray(data) && (data[0]?.dttm || data[0]?.DT_TM)) || '';
+          const parsedBseTs = rawBseTime ? Date.parse(String(rawBseTime)) : NaN;
+          const quoteTimestamp = Number.isFinite(parsedBseTs) ? new Date(parsedBseTs).toISOString() : undefined;
+
           return {
             id: 'sensex',
             symbol: '^BSESN',
@@ -253,7 +266,10 @@ async function fetchDirectBseSensex(): Promise<MarketIndexItem | null> {
             dayLow: isNaN(low) ? undefined : low,
             previousClose: isNaN(prevClose) ? (curval - chg) : prevClose,
             currency: 'INR',
-            lastUpdated: new Date().toISOString(),
+            lastUpdated: refreshedIso,
+            exchange: 'BSE',
+            quoteTimestamp,
+            providerRefreshedAt: refreshedIso,
             description: 'BSE SENSEX 30 Blue-Chips (Official BSE Live Feed)',
             source: 'BSE_OFFICIAL_DIRECT'
           };
@@ -326,6 +342,9 @@ async function fetchDirectNseIndices(): Promise<Partial<Record<string, MarketInd
     if (res.ok) {
       const json = await res.json();
       const items = json.data || [];
+      const refreshedIso = new Date().toISOString();
+      const parsedNseTs = json.timestamp ? Date.parse(String(json.timestamp)) : NaN;
+      const nseQuoteTs = Number.isFinite(parsedNseTs) ? new Date(parsedNseTs).toISOString() : undefined;
 
       for (const item of items) {
         const indexName = (item.index || item.indexSymbol || '').toUpperCase();
@@ -352,7 +371,10 @@ async function fetchDirectNseIndices(): Promise<Partial<Record<string, MarketInd
               dayLow: isNaN(low) ? undefined : low,
               previousClose,
               currency: 'INR',
-              lastUpdated: new Date().toISOString(),
+              lastUpdated: refreshedIso,
+              exchange: 'NSE',
+              quoteTimestamp: nseQuoteTs,
+              providerRefreshedAt: refreshedIso,
               description: 'NSE Top 50 Benchmark (Official NSE Live Feed)',
               source: 'NSE_OFFICIAL_DIRECT'
             };
@@ -369,7 +391,10 @@ async function fetchDirectNseIndices(): Promise<Partial<Record<string, MarketInd
               dayLow: isNaN(low) ? undefined : low,
               previousClose,
               currency: 'INR',
-              lastUpdated: new Date().toISOString(),
+              lastUpdated: refreshedIso,
+              exchange: 'NSE',
+              quoteTimestamp: nseQuoteTs,
+              providerRefreshedAt: refreshedIso,
               description: 'Indian Banking Sector Benchmark (Official NSE Live Feed)',
               source: 'NSE_OFFICIAL_DIRECT'
             };
@@ -386,7 +411,10 @@ async function fetchDirectNseIndices(): Promise<Partial<Record<string, MarketInd
               dayLow: isNaN(low) ? undefined : low,
               previousClose,
               currency: 'INR',
-              lastUpdated: new Date().toISOString(),
+              lastUpdated: refreshedIso,
+              exchange: 'NSE',
+              quoteTimestamp: nseQuoteTs,
+              providerRefreshedAt: refreshedIso,
               description: 'Top 100 Midcap Equities (Official NSE Live Feed)',
               source: 'NSE_OFFICIAL_DIRECT'
             };
@@ -403,7 +431,10 @@ async function fetchDirectNseIndices(): Promise<Partial<Record<string, MarketInd
               dayLow: isNaN(low) ? undefined : low,
               previousClose,
               currency: 'POINTS',
-              lastUpdated: new Date().toISOString(),
+              lastUpdated: refreshedIso,
+              exchange: 'NSE',
+              quoteTimestamp: nseQuoteTs,
+              providerRefreshedAt: refreshedIso,
               description: 'NSE Volatility & Fear Index (Official NSE Live Feed)',
               source: 'NSE_OFFICIAL_DIRECT'
             };
@@ -446,6 +477,18 @@ async function fetchSingleFallbackQuote(cfg: typeof FALLBACK_CONFIG[0]): Promise
         const change = q.regularMarketChange !== undefined ? Number(q.regularMarketChange) : 0;
         const changePercent = q.regularMarketChangePercent !== undefined ? Number(q.regularMarketChangePercent) : 0;
 
+        const refreshedIso = new Date().toISOString();
+        const rawMarketTime = q.regularMarketTime;
+        let quoteTimestamp: string | undefined;
+        if (rawMarketTime instanceof Date && !isNaN(rawMarketTime.getTime())) {
+          quoteTimestamp = rawMarketTime.toISOString();
+        } else if (typeof rawMarketTime === 'number' && Number.isFinite(rawMarketTime) && rawMarketTime > 0) {
+          quoteTimestamp = new Date(rawMarketTime > 1e12 ? rawMarketTime : rawMarketTime * 1000).toISOString();
+        } else if (typeof rawMarketTime === 'string' && !isNaN(Date.parse(rawMarketTime))) {
+          quoteTimestamp = new Date(Date.parse(rawMarketTime)).toISOString();
+        }
+        const exchange = cfg.id === 'sensex' ? 'BSE' : cfg.category === 'CURRENCY' ? 'FX' : 'NSE';
+
         return {
           id: cfg.id,
           symbol: cfg.symbol,
@@ -458,7 +501,10 @@ async function fetchSingleFallbackQuote(cfg: typeof FALLBACK_CONFIG[0]): Promise
           dayLow: q.regularMarketDayLow || q.dayLow || price,
           previousClose: q.regularMarketPreviousClose || q.previousClose || (price - change),
           currency: cfg.category === 'VOLATILITY' ? 'POINTS' : (q.currency || 'INR'),
-          lastUpdated: new Date().toISOString(),
+          lastUpdated: refreshedIso,
+          exchange,
+          quoteTimestamp,
+          providerRefreshedAt: refreshedIso,
           description: cfg.description,
           source: 'PARALLEL_BACKUP'
         };
@@ -476,7 +522,7 @@ async function fetchSingleFallbackQuote(cfg: typeof FALLBACK_CONFIG[0]): Promise
 // -------------------------------------------------------------
 async function executeInternalFetch(): Promise<MarketOverviewData> {
   const now = Date.now();
-  const { isMarketOpen, session, statusText, sessionBadge } = getMarketSessionStatus();
+  const { isMarketOpen, session, phase, statusText, sessionBadge } = getMarketSessionStatus();
 
   const refreshedIds = new Set<string>();
   // Execute Direct BSE & Direct NSE in parallel
@@ -536,6 +582,8 @@ async function executeInternalFetch(): Promise<MarketOverviewData> {
     ...buildMarketFreshnessSnapshot(ROLLING_INDICES_STATE, refreshedIds, now),
     isMarketOpen,
     marketSession: session,
+    marketPhase: phase,
+    providerRefreshedAt: now,
     marketStatusText: statusText,
     sessionBadge
   };

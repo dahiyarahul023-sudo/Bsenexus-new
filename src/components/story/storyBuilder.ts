@@ -175,26 +175,91 @@ export function buildStoryChapters(payload: unknown, now = Date.now(), showMarke
         company: { symbol: item.symbol, scripCode: item.scripCode, name: item.name } })) });
   }
 
+  const formatIstClock = (value: unknown): string => {
+    const ms = timestamp(value);
+    if (!ms) return '';
+    return new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    }).format(new Date(ms)) + ' IST';
+  };
+
+  const sessionMeta = record(feed.session);
+  const officialClosePending =
+    sessionMeta.officialClosePending === true ||
+    sessionMeta.closeStatus === 'PENDING_CLOSE' ||
+    sessionMeta.closeStatus === 'INTRADAY' ||
+    (sessionMeta.closeStatus !== 'VERIFIED_CLOSE' && sessionMeta.closeStatus !== 'MARKET_CLOSED');
+  const closeStatusLabel = text(sessionMeta.closeLabel) || (officialClosePending ? 'Official close pending' : 'Verified session close');
+  const feedRefreshedLabel = formatIstClock(feed.providerRefreshedAt || checkedAt);
+
   const indices = record(feed.indices);
   const validIndices = [['SENSEX', record(indices.sensex)], ['NIFTY 50', record(indices.nifty)]].filter(([, item]: any) => finite(item.price) && item.price > 0 && finite(item.changePercent)) as [string, Record<string, any>][];
-  if (validIndices.length) market.push({
-    ...base('market-indices', 'market-pulse', 'The market at a glance', { name: 'BSE / NSE', dateLabel: 'Latest available snapshot' }),
-    layout: 'comparison', emphasis: 'at a glance',
-    blocks: validIndices.map(([label, item]) => ({ label, value: storyNumber(item.price, 2), detail: storyPercent(item.changePercent), tone: item.changePercent < 0 ? 'negative' : item.changePercent > 0 ? 'positive' : 'neutral' })),
-  });
+  if (validIndices.length) {
+    const quoteTimes = validIndices
+      .map(([label, item]) => {
+        const qt = formatIstClock(item.quoteTimestamp);
+        const ex = text(item.exchange) || (label === 'SENSEX' ? 'BSE' : 'NSE');
+        return qt ? `${ex} ${qt}` : '';
+      })
+      .filter(Boolean);
+    const idxRefreshed = formatIstClock(indices.providerRefreshedAt) || feedRefreshedLabel;
+    const idxDateLabel = [
+      closeStatusLabel,
+      quoteTimes.length ? `Quote ${quoteTimes.join(' · ')}` : 'Exchange quote time unavailable',
+      idxRefreshed ? `Refreshed ${idxRefreshed}` : '',
+    ].filter(Boolean).join(' · ');
+
+    market.push({
+      ...base('market-indices', 'market-pulse', 'The market at a glance', { name: 'BSE (Sensex) / NSE (Nifty)', dateLabel: idxDateLabel }),
+      layout: 'comparison',
+      emphasis: 'at a glance',
+      summary: officialClosePending ? 'Official close pending; last available exchange snapshot.' : undefined,
+      blocks: validIndices.map(([label, item]) => ({ label, value: storyNumber(item.price, 2), detail: storyPercent(item.changePercent), tone: item.changePercent < 0 ? 'negative' : item.changePercent > 0 ? 'positive' : 'neutral' })),
+    });
+  }
+
   if (showMarketMoves) {
     const movers = record(feed.movers);
-    for (const [key, title] of [['topGainers', 'Leading the gains'], ['topLosers', 'On the losing side'], ['heavyweights', 'The heavyweight moves']] as const) {
+    const moverExchange = text(movers.quoteExchange) || 'NSE';
+    const moverQuoteTime = formatIstClock(movers.quoteTimestamp);
+    const moverRefreshed = formatIstClock(movers.providerRefreshedAt) || feedRefreshedLabel;
+    const moverDateLabel = [
+      closeStatusLabel,
+      moverQuoteTime ? `${moverExchange} quote ${moverQuoteTime}` : `${moverExchange} quote time unavailable`,
+      moverRefreshed ? `Refreshed ${moverRefreshed}` : '',
+    ].filter(Boolean).join(' · ');
+    const moverSourceName = `${moverExchange} quotes · does not establish BSE official cash close`;
+
+    for (const [key, title, signRule] of [
+      ['topGainers', 'Leading the gains', 'positive'],
+      ['topLosers', 'On the losing side', 'negative'],
+      ['heavyweights', 'The heavyweight moves', 'any'],
+    ] as const) {
       const seen = new Set<string>();
       const items = array(movers[key]).flatMap(value => {
         const item = record(value); const company = companyOf(item);
         const label = company?.name || text(item.name || item.companyName || item.symbol);
         const identity = company?.scripCode || label.toLowerCase();
         if (!label || seen.has(identity) || !finite(item.changePercent) || !finite(item.price) || item.price <= 0) return [];
+        // Strictly filter gainers (>0) and losers (<0) by sign; omit mismatched/flat rows.
+        if (signRule === 'positive' && item.changePercent <= 0) return [];
+        if (signRule === 'negative' && item.changePercent >= 0) return [];
         seen.add(identity);
         return [{ id: identity, label, detail: `₹${storyNumber(item.price, 2)}`, value: storyPercent(item.changePercent), tone: item.changePercent < 0 ? 'negative' as const : item.changePercent > 0 ? 'positive' as const : 'neutral' as const, company }];
       });
-      groups(items).forEach((page, i) => market.push({ ...base(`market-${key}-${i}`, 'market-pulse', title, { name: 'BSE / NSE', dateLabel: 'Latest available session' }), layout: 'list', items: page }));
+      // Omit empty lists completely
+      if (!items.length) continue;
+      groups(items).forEach((page, i) => market.push({
+        ...base(`market-${key}-${i}`, 'market-pulse', title, { name: moverSourceName, dateLabel: moverDateLabel }),
+        layout: 'list',
+        summary: officialClosePending ? 'Official close pending; sampled from NSE quotes.' : undefined,
+        items: page,
+      }));
     }
   }
   add('market-pulse', 'Market pulse', market);

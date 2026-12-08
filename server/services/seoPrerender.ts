@@ -1,4 +1,5 @@
-import { filingCard } from './publicCards.js';
+import { filingCard, publicFilingDocumentTitle } from './publicCards.js';
+import { evaluateFilingIndexability, formatIngestionTimestamp, matchEditorialPilotFiling } from './filingPilotContent.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getRecentAnnouncements } from '../database/announcementDao.js';
@@ -342,14 +343,18 @@ export function prerenderCompanyHtml(
           <h2 style="font-size:1.25rem;font-weight:700;margin-bottom:16px;">Latest Regulatory Announcements &amp; BSE Disclosures</h2>
           ${recentFilings.length > 0 ? `
             <div style="display:flex;flex-direction:column;gap:12px;">
-              ${recentFilings.slice(0, 5).map((f: any) => `
+              ${recentFilings.slice(0, 5).map((f: any) => {
+                const fId = String(f.id || f.newsId || '').trim();
+                const pilot = fId ? matchEditorialPilotFiling(f, fId) : null;
+                const anchorText = pilot ? pilot.hubAnchorText : (f.headline || f.subject || f.NEWSSUB || 'Corporate Filing');
+                return `
                 <article style="border-bottom:1px solid #F1F5F9;padding-bottom:12px;">
                   <h3 style="font-size:1rem;font-weight:600;margin:0 0 4px 0;">
-                    ${f.id || f.newsId ? `<a href="/filing/${escapeHtmlAttr(symbol)}/${escapeHtmlAttr(f.id || f.newsId)}" style="color:#0F172A;text-decoration:none;">${escapeHtmlText(f.headline || f.subject || f.NEWSSUB || 'Corporate Filing')}</a>` : escapeHtmlText(f.headline || f.subject || f.NEWSSUB || 'Corporate Filing')}
+                    ${fId ? `<a href="/filing/${escapeHtmlAttr(symbol)}/${escapeHtmlAttr(fId)}" style="color:#0F172A;text-decoration:none;">${escapeHtmlText(anchorText)}</a>` : escapeHtmlText(anchorText)}
                   </h3>
                   <div style="font-size:0.8125rem;color:#64748B;">${escapeHtmlText(f.bseTime || '')}</div>
-                </article>
-              `).join('\n')}
+                </article>`;
+              }).join('\n')}
             </div>
           ` : '<p style="color:#64748B;">Official disclosures for this company are tracked live from the BSE feed.</p>'}
         </section>
@@ -390,35 +395,38 @@ export function prerenderFilingHtml(
   newsId: string,
   customTemplate?: string
 ): string {
-  const companyName = announcement?.companyName || announcement?.SLONGNAME || symbol || 'BSE Listed Company';
+  const indexDecision = evaluateFilingIndexability(announcement, newsId);
+  const pilot = indexDecision.pilot;
+  const companyName = announcement?.companyName || announcement?.SLONGNAME || pilot?.companyName || symbol || 'BSE Listed Company';
   const subject = announcement?.subject || announcement?.NEWSSUB || 'Corporate Announcement';
   const details = announcement?.details || announcement?.ATTACHMENTNAME || '';
-  const category = announcement?.category || 'CORPORATE_ACTION';
-  const scripCode = announcement?.scripCode || announcement?.scrip_cd || announcement?.SCRIP_CD || '';
+  const category = pilot?.disclosureCategory || announcement?.category || 'CORPORATE_ACTION';
+  const scripCode = announcement?.scripCode || announcement?.scrip_cd || announcement?.SCRIP_CD || pilot?.scripCode || '';
   const aiSummary = announcement?.aiSummary || '';
-  const card=filingCard(announcement,newsId);
-  const publishedIso=card.iso;
-  const displayDate=card.date || 'Exchange time unavailable';
+  const card = filingCard(announcement, newsId);
+  const publishedIso = pilot ? pilot.exchangePublishedIso : card.iso;
+  const displayDate = pilot ? pilot.exchangePublishedDisplay : (card.date || 'Exchange time unavailable');
+  const ingestedDisplay = formatIngestionTimestamp(announcement);
+  const validSymbol = /^[A-Z0-9&.-]{2,20}$/.test(symbol) && !/^\d{6}$/.test(symbol) ? symbol : '';
 
-  const canonicalUrl = /^\d{6}$/.test(symbol) && !(announcement.symbol||announcement.scrip_id)
+  const canonicalUrl = /^\d{6}$/.test(symbol) && !(announcement.symbol || announcement.scrip_id)
     ? `https://bsenexus.in/announcement/${encodeURIComponent(newsId)}`
     : `https://bsenexus.in/filing/${encodeURIComponent(symbol)}/${encodeURIComponent(newsId)}`;
-  const pageTitle = `${card.title} | Bsenexus`;
+  const effectiveShareTitle = pilot ? pilot.conciseEventTitle : card.title;
+  const pageTitle = pilot
+    ? `${pilot.conciseEventTitle} | Bsenexus`
+    : publicFilingDocumentTitle(companyName, subject, scripCode);
 
-  const description = card.description;
-
-  const isBatchTest = newsId.toLowerCase().includes('batch_test_');
-  const robots = isBatchTest
-    ? 'noindex, nofollow'
-    : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
+  const description = pilot ? pilot.approvedSummary : card.description;
+  const robots = indexDecision.robots;
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
-    headline: card.title,
-    image:card.image,
-    ...(card.pdf ? {isBasedOn:card.pdf} : {}),
-    ...(publishedIso ? {datePublished:publishedIso} : {}),
+    headline: effectiveShareTitle,
+    image: card.image,
+    ...(card.pdf ? { isBasedOn: card.pdf } : {}),
+    ...(publishedIso ? { datePublished: publishedIso } : {}),
     description,
     mainEntityOfPage: canonicalUrl,
     url: canonicalUrl,
@@ -445,12 +453,20 @@ export function prerenderFilingHtml(
             <span style="font-weight:700;font-size:0.75rem;padding:4px 10px;background:#ECFDF5;color:#047857;border-radius:6px;text-transform:uppercase;">${escapeHtmlText(category)}</span>
             ${scripCode ? `<span style="font-size:0.75rem;padding:4px 10px;background:#F1F5F9;color:#475569;border-radius:6px;">BSE: ${escapeHtmlText(String(scripCode))}</span>` : ''}
             <span style="font-size:0.75rem;padding:4px 10px;background:#F1F5F9;color:#475569;border-radius:6px;">${escapeHtmlText(symbol)}</span>
-            <time datetime="${escapeHtmlAttr(publishedIso)}" style="font-size:0.8125rem;color:#64748B;margin-left:auto;">${escapeHtmlText(displayDate)}</time>
+            <time datetime="${escapeHtmlAttr(publishedIso)}" style="font-size:0.8125rem;color:#64748B;margin-left:auto;">Exchange publication: ${escapeHtmlText(displayDate)}</time>
           </div>
-          <h1 style="font-size:1.75rem;font-weight:800;color:#0F172A;line-height:1.3;margin:0 0 8px 0;">${escapeHtmlText(companyName)}</h1>
+          <h1 style="font-size:1.75rem;font-weight:800;color:#0F172A;line-height:1.3;margin:0 0 8px 0;">${escapeHtmlText(pilot ? pilot.conciseEventTitle : companyName)}</h1>
           <h2 style="font-size:1.125rem;font-weight:600;color:#334155;margin:0;line-height:1.4;">${escapeHtmlText(subject)}</h2>
         </header>
-        ${aiSummary ? `
+        ${pilot ? `
+          <section style="background:#F0FDF4;border:1px solid #BBF7D0;border-left:4px solid #16A34A;border-radius:12px;padding:20px;margin-bottom:24px;">
+            <h3 style="font-size:0.875rem;font-weight:700;color:#15803D;text-transform:uppercase;margin:0 0 8px 0;">Verified Disclosure Summary</h3>
+            <p style="font-size:0.95rem;color:#14532D;line-height:1.6;margin:0 0 10px 0;">${escapeHtmlText(pilot.approvedSummary)}</p>
+            <p style="font-size:0.8125rem;color:#334155;line-height:1.5;margin:0 0 6px 0;"><strong>Issuer:</strong> ${escapeHtmlText(companyName)}${scripCode ? ` (BSE: ${escapeHtmlText(String(scripCode))})` : ''} · <strong>Category:</strong> ${escapeHtmlText(category)}</p>
+            <p style="font-size:0.8125rem;color:#475569;line-height:1.5;margin:0 0 6px 0;">${escapeHtmlText(pilot.timestampDistinctionNote)}${ingestedDisplay ? ` App ingestion time: ${escapeHtmlText(ingestedDisplay)}.` : ''}</p>
+            <p style="font-size:0.8125rem;color:#475569;line-height:1.5;margin:0;">${escapeHtmlText(pilot.primarySourceNote)}</p>
+          </section>
+        ` : aiSummary ? `
           <section style="background:#F0FDF4;border:1px solid #BBF7D0;border-left:4px solid #16A34A;border-radius:12px;padding:20px;margin-bottom:24px;">
             <h3 style="font-size:0.875rem;font-weight:700;color:#15803D;text-transform:uppercase;margin:0 0 8px 0;">⚡ AI Intelligence Summary</h3>
             <p style="font-size:0.9375rem;color:#166534;line-height:1.6;margin:0;">${escapeHtmlText(aiSummary)}</p>
@@ -465,7 +481,8 @@ export function prerenderFilingHtml(
           </section>
         ` : ''}
         <div style="padding-top:16px;border-top:1px solid #E2E8F0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-          ${card.pdf ? `<p><a href="${escapeHtmlAttr(card.pdf)}">Read the original exchange PDF</a></p>` : ''}
+          ${card.pdf ? `<p><a href="${escapeHtmlAttr(card.pdf)}" rel="noopener noreferrer">Read the original exchange PDF</a></p>` : ''}
+          ${validSymbol ? `<a href="/company/${escapeHtmlAttr(encodeURIComponent(validSymbol))}" style="color:#047857;font-weight:600;font-size:0.875rem;text-decoration:none;">View ${escapeHtmlText(companyName)} company hub &rarr;</a>` : ''}
           <a href="/announcements" style="color:#059669;font-weight:600;font-size:0.875rem;text-decoration:none;">&larr; Return to Live BSE Announcements</a>
           <a href="https://bsenexus.in/" style="color:#64748B;font-size:0.875rem;text-decoration:none;">Bsenexus Terminal</a>
         </div>
@@ -479,7 +496,8 @@ export function prerenderFilingHtml(
       description,
       canonical: canonicalUrl,
       ogType: 'article',
-      ogImage:card.image, social:card,
+      ogImage: card.image,
+      social: { ...card, title: effectiveShareTitle, description: pilot ? pilot.approvedSummary : card.description },
       robots,
       jsonLd,
       rootInnerHtml
@@ -545,7 +563,7 @@ export function prerenderAnnouncementsHtml(
       <header class="ssr-announcements-header" style="margin-bottom:24px;border-bottom:1px solid #E2E8F0;padding-bottom:16px;">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
           <span style="font-weight:700;font-size:0.75rem;padding:3px 8px;background:#ECFDF5;color:#065F46;border-radius:4px;text-transform:uppercase;letter-spacing:0.04em;">Live Feed</span>
-          <span style="font-size:0.75rem;color:#64748B;">Automated 15s BSE Regulatory Stream</span>
+          <span style="font-size:0.75rem;color:#64748B;">Published as soon as we receive the exchange filing</span>
         </div>
         <h1 style="font-size:1.875rem;font-weight:800;color:#0F172A;line-height:1.25;margin:0 0 8px 0;">BSE Corporate Announcements &amp; Regulatory Filings</h1>
         <p style="color:#64748B;font-size:0.95rem;line-height:1.5;margin:0;">Track real-time Bombay Stock Exchange disclosures, board meeting intimations, quarterly financial results, and SEBI LODR Regulation 30/33 announcements with instant summaries.</p>

@@ -7,15 +7,16 @@ import { usableSizeSnapshot } from '../../src/shared/radarMateriality.js';
 const checked=<T>(r:{data:T;error:unknown}):T=>{if(r.error)throw Error('Radar research storage unavailable');return r.data;};
 export interface ReactionCandidate {event:RadarEvent;update:RadarUpdate}
 export async function reactionCandidates(now:number):Promise<{items:ReactionCandidate[];cursor:string;historyCount?:number}> {
- const db=getSupabase(),signal=AbortSignal.timeout(6000),since=new Date(now-365*86400000).toISOString();
- const cursor=checked(await db.from('impact_radar_reaction_progress').select('cursor_id').eq('id','history').abortSignal(signal).maybeSingle())?.cursor_id||'';
+ const db=getSupabase(),since=new Date(now-365*86400000).toISOString();
+ const cursor=checked(await db.from('impact_radar_reaction_progress').select('cursor_id').eq('id','history').abortSignal(AbortSignal.timeout(6000)).maybeSingle())?.cursor_id||'';
  const query=()=>db.from('impact_radar_updates').select('id,data,impact_radar_events(data)').gte('published_at',since).lte('published_at',new Date(now).toISOString());
  const q=query().order('id').limit(30);if(cursor)q.gt('id',cursor);
+ const batchSignal=AbortSignal.timeout(6000);
  const [recent,history,pending]=await Promise.all([
-  query().order('published_at',{ascending:false}).limit(30).abortSignal(signal).then(checked),q.abortSignal(signal).then(checked),
-  db.from('impact_radar_reactions').select('update_id').neq('state','observed').gte('published_at',since).order('checked_at').limit(30).abortSignal(signal).then(checked),
+  query().order('published_at',{ascending:false}).limit(30).abortSignal(batchSignal).then(checked),q.abortSignal(batchSignal).then(checked),
+  db.from('impact_radar_reactions').select('update_id').neq('state','observed').gte('published_at',since).order('checked_at').limit(30).abortSignal(batchSignal).then(checked),
  ]);
- const retry=pending?.length?checked(await query().in('id',pending.map(r=>r.update_id)).abortSignal(signal)):[];
+ const retry=pending?.length?checked(await query().in('id',pending.map(r=>r.update_id)).abortSignal(AbortSignal.timeout(6000))):[];
  const historical=new Set((history||[]).map(r=>r.id));
  const items=[...new Map([...(history||[]),...(retry||[]),...(recent||[])].map((r:any)=>[r.id,r])).values()].flatMap((r:any)=>{
   const event=r.impact_radar_events?.data,update=r.data;

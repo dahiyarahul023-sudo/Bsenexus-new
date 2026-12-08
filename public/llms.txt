@@ -1,6 +1,6 @@
 # Bsenexus
 
-> Bsenexus is an independent financial technology analytics terminal and corporate disclosure tracking platform for Indian capital markets. It ingests official Bombay Stock Exchange (BSE) regulatory filings under SEBI LODR Regulations within seconds, extracts YoY/QoQ financial metrics via Gemini AI, maintains a forward-looking earnings calendar, and dispatches real-time alerts.
+> Bsenexus is an independent financial technology analytics terminal and corporate disclosure tracking platform for Indian capital markets. It publishes official Bombay Stock Exchange (BSE) regulatory filings under SEBI LODR Regulations as soon as we receive the exchange filing, extracts YoY/QoQ financial metrics via Gemini AI, maintains a forward-looking earnings calendar, and dispatches alerts.
 
 ## Primary Documentation & Entry Points
 - [Main Web Terminal](https://bsenexus.in/): Real-time equity research terminal and corporate disclosure tracking interface.
@@ -12,7 +12,7 @@
 - [Pricing & Pro Plans](https://bsenexus.in/pricing): Details on one-time Pro packs (no recurring subscriptions) and the 7-day free trial.
 
 ## Core Capabilities
-- **Sub-Second BSE Ingestion**: Direct pipeline monitoring BSE corporate filings (<15s latency).
+- **Exchange Filing Pipeline**: Direct pipeline publishing BSE corporate disclosures as soon as we receive the exchange filing.
 - **Gemini AI Financial Synthesis**: Neural extraction of YoY and QoQ revenue, EBITDA, PAT, and EPS numbers with audited vs. unaudited validation.
 - **Corporate Action Categorization**: Tagging and filtering across Dividends, Bonus Issues, Stock Splits, Rights Issues, Board Meetings, Mergers & Acquisitions, Insider Trading, and Management Changes.
 - **Personalized Watchlists & Alerting**: Custom user watchlists with browser push notifications and high-speed Telegram bot alerts.

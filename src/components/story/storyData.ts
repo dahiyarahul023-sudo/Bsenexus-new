@@ -1,4 +1,10 @@
 import { isDateMarketHoliday } from '../../utils/marketHolidays';
+import {
+  evaluateStoryMarketSession,
+  getIstClockParts,
+  type MarketCloseStatus,
+  type MarketSessionPhase,
+} from '../../shared/marketTimings';
 import { createStoryFeedClient } from './storyFeedClient';
 import type { StoryChapter, StorySlide } from './storyTypes';
 export type { StoryChapter, StorySlide } from './storyTypes';
@@ -13,6 +19,10 @@ export interface MarketSessionInfo {
   isTradingDay: boolean;
   isMarketHours: boolean;
   showMarketMoves: boolean;
+  phase: MarketSessionPhase;
+  closeStatus: MarketCloseStatus;
+  officialClosePending: boolean;
+  closeLabel: string;
   sessionEdition: 'MORNING_RADAR' | 'MARKET_WRAP' | 'WEEKEND_EDITION';
   editionLabel: string;
   editionBadge: string;
@@ -20,80 +30,34 @@ export interface MarketSessionInfo {
 }
 
 export function getISTMarketSession(now: Date = new Date()): MarketSessionInfo {
-  const istFormatter = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Kolkata',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false
-  });
-  const parts = istFormatter.formatToParts(now);
-  const partMap: Record<string, string> = {};
-  for (const p of parts) partMap[p.type] = p.value;
+  const parts = getIstClockParts(now);
+  const holiday = isDateMarketHoliday(parts.dateKey);
+  const holidayName = typeof holiday === 'string' ? holiday : holiday ? 'Exchange Holiday' : null;
+  const unified = evaluateStoryMarketSession(now, { holidayName, verifiedCashClose: false });
 
-  const year = partMap.year;
-  const month = partMap.month;
-  const day = partMap.day;
-  const hour = parseInt(partMap.hour || '0', 10) % 24;
-  const minute = parseInt(partMap.minute || '0', 10);
-  const dateStr = `${year}-${month}-${day}`;
-
-  const dayOfWeek = new Date(`${dateStr}T12:00:00Z`).getUTCDay(); // 0=Sun, 6=Sat
-
-  const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-  const isHoliday = Boolean(isDateMarketHoliday(dateStr));
-  const isTradingDay = !isWeekend && !isHoliday;
-
-  // Trading day between 09:00 AM and 15:30 (3:30 PM):
-  // Yesterday's market moves are expired and MUST be removed.
-  // At 15:30 (3:30 PM), fresh closing moves arrive.
-  const totalMinutes = hour * 60 + minute;
-  const isMorningToMarketHours = isTradingDay && totalMinutes >= 540 && totalMinutes < 930;
-  const isMarketHours = isTradingDay && totalMinutes >= 555 && totalMinutes < 930;
-
-  let showMarketMoves = false;
-  let sessionEdition: 'MORNING_RADAR' | 'MARKET_WRAP' | 'WEEKEND_EDITION' = 'MARKET_WRAP';
-  let editionLabel = "Market Wrap & Moves";
-  let editionBadge = "3:30 PM CLOSING EDITION";
-  let storySessionId = `${dateStr}_closing`;
-
-  if (isWeekend || isHoliday) {
-    sessionEdition = 'WEEKEND_EDITION';
-    editionLabel = isHoliday ? "Holiday Market Radar" : "Weekend Market Brief";
-    editionBadge = isHoliday ? "HOLIDAY EDITION" : "WEEKEND EDITION";
-    showMarketMoves = false;
-    storySessionId = `${dateStr}_weekend`;
-  } else if (isMorningToMarketHours) {
-    // 09:00 AM to 03:30 PM on trading day: previous session moves EXPIRED!
-    showMarketMoves = false;
-    sessionEdition = 'MORNING_RADAR';
-    editionLabel = "Morning Market Radar";
-    editionBadge = "09:00 AM MORNING EDITION";
-    storySessionId = `${dateStr}_morning`;
-  } else {
-    // From 15:30 (3:30 PM) until next day 09:00 AM: fresh closing wrap
-    showMarketMoves = true;
-    sessionEdition = 'MARKET_WRAP';
-    editionLabel = "Dalal Street Closing Wrap & Movers";
-    editionBadge = "3:30 PM CLOSING EDITION";
-    storySessionId = `${dateStr}_closing`;
-  }
+  const sessionEdition: MarketSessionInfo['sessionEdition'] =
+    unified.sessionType === 'WEEKEND'
+      ? 'WEEKEND_EDITION'
+      : unified.sessionType === 'MORNING' || unified.sessionType === 'INTRADAY'
+      ? 'MORNING_RADAR'
+      : 'MARKET_WRAP';
 
   return {
-    hour,
-    minute,
-    dateStr,
-    dayOfWeek,
-    isTradingDay,
-    isMarketHours,
-    showMarketMoves,
+    hour: parts.hours,
+    minute: parts.minutes,
+    dateStr: parts.dateKey,
+    dayOfWeek: parts.dayOfWeek,
+    isTradingDay: unified.isTradingDay,
+    isMarketHours: unified.isMarketOpen,
+    showMarketMoves: unified.showMarketMoves,
+    phase: unified.phase,
+    closeStatus: unified.closeStatus,
+    officialClosePending: unified.officialClosePending,
+    closeLabel: unified.closeLabel,
     sessionEdition,
-    editionLabel,
-    editionBadge,
-    storySessionId
+    editionLabel: unified.editionLabel,
+    editionBadge: unified.editionBadge,
+    storySessionId: unified.storySessionId,
   };
 }
 

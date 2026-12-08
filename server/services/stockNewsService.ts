@@ -10,7 +10,6 @@ import { getSettings } from '../database/settingsDao.js';
 import { getAllUserProfiles } from '../database/usersDao.js';
 import { readLocalJson, writeLocalJson } from '../database/localStore.js';
 import { getSupabase, isSupabaseConfigured } from '../database/supabase.js';
-import { externalFeedsCircuitBreaker } from '../utils/circuitBreaker.js';
 import { newsPublicationTime } from '../utils/newsPublicationTime.js';
 
 export interface StockNewsItem {
@@ -313,19 +312,16 @@ function parseRssFeedXml(
 }
 
 let newsFetchRunning: Promise<StockNewsItem[]> | null = null;
-// Fetch all multi-source financial RSS feeds with parallel requests & caching
+const RSS_FEED_TIMEOUT_MS = 4500;
+const PUBLISHER_COOLDOWN_MS = 15 * 60_000;
+const publisherCooldownUntil = new Map<string, number>();
+
+// Fetch all multi-source financial RSS feeds with parallel requests, per-publisher isolation & caching
 export async function fetchAllMultiSourceNewsFeeds(forceRefresh = false): Promise<StockNewsItem[]> {
   const now = Date.now();
   // 3-minute in-memory cache for high velocity and low network latency
   if (!forceRefresh && newsCache.allNews.length > 0 && (now - newsCache.lastFetchTime < 3 * 60 * 1000)) {
     return newsCache.allNews;
-  }
-
-  // Fast-fail if external feeds circuit breaker is OPEN, returning cached news
-  if (externalFeedsCircuitBreaker.getState() === 'OPEN') {
-    if (newsCache.allNews.length > 0) {
-      return newsCache.allNews;
-    }
   }
 
   if (newsFetchRunning) return newsFetchRunning;
@@ -340,25 +336,29 @@ export async function fetchAllMultiSourceNewsFeeds(forceRefresh = false): Promis
   };
 
   let successfulFeeds = 0;
-  const feedPromises = NEWS_FEEDS.map(async (feed) => {
+  const publisherStats = new Map<string, { name: string; ok: number; fail: number; reason?: string }>();
+  const activeFeeds = NEWS_FEEDS.filter(feed => {
+    const cooldownUntil = publisherCooldownUntil.get(feed.slug) || 0;
+    return cooldownUntil <= now;
+  });
+  const feedsToFetch = activeFeeds.length > 0 ? activeFeeds : NEWS_FEEDS;
+
+  const feedPromises = feedsToFetch.map(async (feed) => {
+    const stat = publisherStats.get(feed.slug) || { name: feed.name, ok: 0, fail: 0 };
+    publisherStats.set(feed.slug, stat);
     try {
-      const res = await externalFeedsCircuitBreaker.execute(
-        async (signal) => {
-          return await fetch(feed.url, {
-            headers: {
-              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
-              'Accept': 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8'
-            },
-            signal: signal || AbortSignal.timeout(6500)
-          });
+      const res = await fetch(feed.url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+          'Accept': 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8'
         },
-        undefined,
-        6500
-      );
+        signal: AbortSignal.timeout(RSS_FEED_TIMEOUT_MS)
+      });
 
       if (res && res.ok) {
         const xml = await res.text();
         successfulFeeds++;
+        stat.ok++;
         const parsed = parseRssFeedXml(xml, feed);
 
         parsed.forEach(item => {
@@ -370,20 +370,43 @@ export async function fetchAllMultiSourceNewsFeeds(forceRefresh = false): Promis
             sourceCountMap[item.source] = (sourceCountMap[item.source] || 0) + 1;
           }
         });
+      } else {
+        stat.fail++;
+        stat.reason = `HTTP ${res?.status ?? 'error'}`;
       }
     } catch (e: any) {
-      console.warn(`[StockNews] Error fetching ${feed.name} (${feed.url}):`, e.message);
+      stat.fail++;
+      stat.reason = e?.name === 'TimeoutError' || e?.name === 'AbortError'
+        ? `timed out after ${RSS_FEED_TIMEOUT_MS}ms`
+        : (e?.message || 'fetch failed');
     }
   });
 
   await Promise.allSettled(feedPromises);
+
+  // Isolate failing publishers (e.g. Akamai-blocked RSS hosts) so healthy feeds remain fast and unaffected
+  for (const [slug, stat] of publisherStats.entries()) {
+    if (stat.ok > 0) {
+      publisherCooldownUntil.delete(slug);
+    } else if (stat.fail > 0 && successfulFeeds > 0) {
+      const wasCooling = (publisherCooldownUntil.get(slug) || 0) > now;
+      publisherCooldownUntil.set(slug, now + PUBLISHER_COOLDOWN_MS);
+      if (!wasCooling) {
+        console.info(`[StockNews] Pausing ${stat.name} RSS for 15m (${stat.reason || 'unreachable'}); other sources active.`);
+      }
+    }
+  }
+
   lastNewsFetchUnavailable = successfulFeeds === 0;
 
   const sorted = Array.from(resultsMap.values()).sort(
     (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
   );
 
-  if (successfulFeeds === 0) return newsCache.allNews;
+  if (successfulFeeds === 0) {
+    console.warn('[StockNews] All configured RSS feeds failed during refresh; retaining cached stories.');
+    return newsCache.allNews;
+  }
   newsCache.allNews = sorted;
   newsCache.lastFetchTime = now;
   newsCache.sourceCounts = sourceCountMap;

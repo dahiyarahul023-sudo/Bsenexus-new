@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceDigest": "6656509a0043e2231d3d5ab7e08a9dbf95e970373c0648023672f34b4b62120b",
+  "sourceDigest": "237f2e88e10db8030ae0bfb7906e7efa37afdfba940b24745db83b0027ca26b3",
   "limitations": [
     "Static call sites and reviewed domain membership, not a complete runtime graph.",
     "Mount middleware, computed references, SQL effects, external systems and production state require manual verification.",
@@ -30,17 +30,12 @@
     },
     {
       "path": "index.html",
-      "sha256": "50cde7fcc8a70de98b05c43fad12bc9b4643bd2939adc47cedd3cf56c36a47d3",
+      "sha256": "292225ec1c5161da6d6cc55bc379dd6094fddddf21e7f7366e15e1126671eb0d",
       "importedBy": []
     },
     {
       "path": "metadata.json",
       "sha256": "ac2598b6aaa999a40b1a001a27752a4f684c896ccf7494ed934af6742c1e6303",
-      "importedBy": []
-    },
-    {
-      "path": "package-lock.json",
-      "sha256": "071dd902172e7ab8f8826f35e8f6a663cf97b114eceaf5ec43c58471b638e473",
       "importedBy": []
     },
     {
@@ -95,12 +90,12 @@
     },
     {
       "path": "public/llms-full.txt",
-      "sha256": "6a8a3706f2a25c8d558a0994b42ba4d681c3fd1be24efeba4fd0f88fce53c8f6",
+      "sha256": "680372740a7141ec9d179f09b79273392bd4de5a39d622263c488ee1f15b6534",
       "importedBy": []
     },
     {
       "path": "public/llms.txt",
-      "sha256": "28c77486eb0d2af83450308c57c1b6edb02084da86a0b4b20d2b01f57756216b",
+      "sha256": "17c77dd38020667fbda4e24210adf5a3d600a44115d12fd95467816ca6812951",
       "importedBy": []
     },
     {
@@ -314,7 +309,7 @@
     },
     {
       "path": "server.ts",
-      "sha256": "ea58068721cf3a42fca7c9c1ec72ce3230feb239f1d93e2324be2ec57e87ab90",
+      "sha256": "6e2474fab11599a90da035bfab66793d9c190a1f4b94bb5c42657f5fc740cd59",
       "importedBy": [
         "server/tests/routeResolution.test.ts"
       ]
@@ -874,7 +869,7 @@
     },
     {
       "path": "server/database/radarReactionDao.ts",
-      "sha256": "0e643e9ed29aee91e71ac44b76bee38a4b9328db16cc7e364af08a8232dc136c",
+      "sha256": "4500d5b5f430f6aa449574d6985ffc9e1d3f1f9e075fa8c27e079800ade3d8ea",
       "importedBy": [
         "server/api/impactRadar.ts",
         "server/services/radarReactionLearning.ts"
@@ -958,6 +953,7 @@
         "server/services/calendarOutcomeRead.ts",
         "server/services/historicalFilings.ts",
         "server/services/indexNow.ts",
+        "server/services/radarPriceSync.ts",
         "server/services/resultsCalendarService.ts",
         "server/services/stockNewsService.ts",
         "server/tests/adminPin.test.ts",
@@ -1293,10 +1289,11 @@
     },
     {
       "path": "server/services/cardImage.ts",
-      "sha256": "e90fa2d2ec471f798ceb544b7c470d533890aedbdc97d1f1ddf151d2fea96f5e",
+      "sha256": "e5dc1ba9801adf51aaf7acd153c8ed77e994ec5f69d4041eff724d22102a4b10",
       "importedBy": [
         "server.ts",
-        "server/tests/discoveryArchive.test.ts"
+        "server/tests/discoveryArchive.test.ts",
+        "server/tests/seoShareMarketCloseAudit.test.ts"
       ]
     },
     {
@@ -1368,6 +1365,16 @@
       ]
     },
     {
+      "path": "server/services/filingPilotContent.ts",
+      "sha256": "bb7a4e77cb5d2acedc52cc21b5362a0b9e30e83007ccbbc7d18990208af9975c",
+      "importedBy": [
+        "server.ts",
+        "server/services/seoPrerender.ts",
+        "server/services/sitemapService.ts",
+        "server/tests/seoShareMarketCloseAudit.test.ts"
+      ]
+    },
+    {
       "path": "server/services/filingPushDispatcher.ts",
       "sha256": "67467d77acc2b4a19c82dac6c663b248329ee4146b03fb5338fe587ae6952156",
       "importedBy": [
@@ -1422,6 +1429,14 @@
         "server/services/resultsCalendarService.ts",
         "server/tests/companyFilingHistory.test.ts",
         "server/tests/resultDocumentEvidence.test.ts"
+      ]
+    },
+    {
+      "path": "server/services/hostCanonical.ts",
+      "sha256": "884f7caa6c9d402b52bbe8c0f988e1632a2fd744031bad6650253fbd7371d46a",
+      "importedBy": [
+        "server.ts",
+        "server/tests/seoShareMarketCloseAudit.test.ts"
       ]
     },
     {
@@ -1487,7 +1502,7 @@
     },
     {
       "path": "server/services/marketIndicesService.ts",
-      "sha256": "07690e1035cca43426fb74f439289b05e9df3077010541c9558c9ba1397fa8e7",
+      "sha256": "8fa36bbdfb6b3be6339ada09acaf732d1abe162bd5280b8ed49cf238ce17fa6c",
       "importedBy": [
         "server/api/routes.ts",
         "server/services/storyFeedService.ts",
@@ -1535,15 +1550,17 @@
     },
     {
       "path": "server/services/publicCards.ts",
-      "sha256": "cd0221fb8a9d70fbfae3a327ad4d5879e9fb802f60fc56a428bc653d143d1ee2",
+      "sha256": "ee76ad96493284ccf9069d315e0e40d802408ef69dbcf7534d5c9ceeaea32a2f",
       "importedBy": [
         "scripts/verify-filing-social-preview.mjs",
         "server.ts",
         "server/api/filingArchive.ts",
         "server/services/cardImage.ts",
+        "server/services/filingPilotContent.ts",
         "server/services/publicCalendar.ts",
         "server/services/seoPrerender.ts",
         "server/tests/discoveryArchive.test.ts",
+        "server/tests/seoShareMarketCloseAudit.test.ts",
         "server/tests/sevenFixes.test.ts"
       ]
     },
@@ -1592,7 +1609,7 @@
     },
     {
       "path": "server/services/radarPriceSync.ts",
-      "sha256": "15bf905fb9576d4fbcaff7c84d299c08ebc5a5506b192d0f10020cbb75bf6efa",
+      "sha256": "e1864f54e954ea3cb3d4b50464bc343c37eb8ad725dd4d9fc27d599d9e0fb67d",
       "importedBy": [
         "server.ts",
         "server/tests/radarPriceContext.test.ts"
@@ -1680,12 +1697,13 @@
     },
     {
       "path": "server/services/seoPrerender.ts",
-      "sha256": "819ba29687a497866334ffb1390d15b7651c3778c32b455a669a2489cab9201b",
+      "sha256": "eca92fd73c4e8a2bccb49c4ccb75ebf3ad8cbceca926ba2060f5fa52b33d11fe",
       "importedBy": [
         "server.ts",
         "server/tests/discoveryArchive.test.ts",
         "server/tests/routeHeading.test.ts",
         "server/tests/seoPrehydration.test.ts",
+        "server/tests/seoShareMarketCloseAudit.test.ts",
         "server/tests/sevenFixes.test.ts"
       ]
     },
@@ -1697,8 +1715,16 @@
       ]
     },
     {
+      "path": "server/services/sitemapService.ts",
+      "sha256": "05ecf581e7ed25163b1edbaff7c48ab2aa6948e44467d660228c73408eae0b34",
+      "importedBy": [
+        "server.ts",
+        "server/tests/seoShareMarketCloseAudit.test.ts"
+      ]
+    },
+    {
       "path": "server/services/stockNewsService.ts",
-      "sha256": "a42dbd0d4160afa8797c66d213940c15395d85dac2d2d015b01f306851bc5a7d",
+      "sha256": "5a94621ad84d6c81709b6efd062675d21254c6b348cac502e2360f3d17a657ea",
       "importedBy": [
         "server.ts",
         "server/api/routes.ts",
@@ -1720,9 +1746,10 @@
     },
     {
       "path": "server/services/storyFeedService.ts",
-      "sha256": "99eae232fa4af4850bf9ae20bbf4594eca97ae7b023e0ede451ede7646f31f9d",
+      "sha256": "8f9ab6c9c897af8ae75fe8b6780aba43a631588a6be58f5e683cc1d1d7365725",
       "importedBy": [
-        "server/api/routes.ts"
+        "server/api/routes.ts",
+        "server/tests/seoShareMarketCloseAudit.test.ts"
       ]
     },
     {
@@ -2095,7 +2122,7 @@
     },
     {
       "path": "server/tests/discoveryArchive.test.ts",
-      "sha256": "1c7d0ff284b1f73d66019f6a2bb4c4fca23c3a16b394ea3a813a7e1956c64786",
+      "sha256": "972044c869537c70d386a0ca49eec84cabf7c393311fc22b556a2fe19c727803",
       "importedBy": []
     },
     {
@@ -2245,12 +2272,12 @@
     },
     {
       "path": "server/tests/marketStories.test.ts",
-      "sha256": "31eb60b3c6cb8dc5cca17254e6bd16cff8ece46884940242c6a5184a7cf3acde",
+      "sha256": "c6efddc3cea36bf2c957f42040e21f445f0056c132e557755ab5b7f78d08fad2",
       "importedBy": []
     },
     {
       "path": "server/tests/marketTickerTruth.test.ts",
-      "sha256": "47309af5b36c63775e2523c8bf07df1b7c7782c21cfb87c02dd734916a69a941",
+      "sha256": "ba837489c37c89eabe0e6135c429ddbd034f2668189fb0eeaa9f469898970cb2",
       "importedBy": []
     },
     {
@@ -2585,7 +2612,12 @@
     },
     {
       "path": "server/tests/seoPrehydration.test.ts",
-      "sha256": "b8613072269a4caa9413793e7f70836c480d1a02587a9dfc87b095096b6142de",
+      "sha256": "b149cbfbd590eb2344744c400d9c5e35fd3b10a1354fce53896bbfbbf8241f38",
+      "importedBy": []
+    },
+    {
+      "path": "server/tests/seoShareMarketCloseAudit.test.ts",
+      "sha256": "fc47c63fc0113fb08726740077ae25a316bfd8d1c8368157970e9ee1d6511ad5",
       "importedBy": []
     },
     {
@@ -2738,7 +2770,6 @@
         "server/services/gemini.ts",
         "server/services/indexNow.ts",
         "server/services/resultsCalendarService.ts",
-        "server/services/stockNewsService.ts",
         "server/services/telegram.ts",
         "server/tests/circuitBreaker.test.ts",
         "server/tests/productionAudit.test.ts"
@@ -3804,11 +3835,12 @@
     },
     {
       "path": "src/components/story/storyBuilder.ts",
-      "sha256": "17baa9fd82b0e9535e98ca9a83c618de3d2a26cfe96b4ac4f82f698013335d1d",
+      "sha256": "8faaf71d1634d447f03c22fcc75cf3810ed02ec9d9bf4e35cd8817b807df5951",
       "importedBy": [
         "server/tests/adr.test.ts",
         "server/tests/companyStoryBudget.test.ts",
         "server/tests/marketStories.test.ts",
+        "server/tests/seoShareMarketCloseAudit.test.ts",
         "src/components/TodayMarketStoryModal.tsx",
         "src/components/story/StoryCarouselBar.tsx",
         "src/components/story/StoryChart.tsx",
@@ -3818,7 +3850,7 @@
     },
     {
       "path": "src/components/story/storyData.ts",
-      "sha256": "9d74fdae5c73f94b1780355a8174e70d878ebfc792cd8c7ec84d8ab77e761b22",
+      "sha256": "8ea90124c7eae3e624529ae5d292d232daf3c4193e978205bf0d9a4054969bf3",
       "importedBy": [
         "server/tests/followupAudit.test.ts",
         "src/components/Layout.tsx",
@@ -4040,7 +4072,7 @@
     },
     {
       "path": "src/components/ui/MarketTickerTape.tsx",
-      "sha256": "ce21f3fbca54b63e7e44102f4e06c46777cc653aae53b071f4d19e2e012cf2f2",
+      "sha256": "303f1302e3b585e1e999afbdb1cf075c22f5b8d10286b28b26deb60eee13e955",
       "importedBy": [
         "src/components/LandingPage.tsx",
         "src/components/Layout.tsx"
@@ -4516,7 +4548,7 @@
     },
     {
       "path": "src/hooks/useMarketIndices.ts",
-      "sha256": "315b11072c581d08dceee6edd38411ac6701516e2830ba871da1a7e51368b597",
+      "sha256": "ac6adeeacd51fb4997c2702ec1b37b69faef7ad14204087da360ae1e1c3700c8",
       "importedBy": [
         "src/components/ui/MarketTickerTape.tsx"
       ]
@@ -4832,11 +4864,17 @@
     },
     {
       "path": "src/shared/marketTimings.ts",
-      "sha256": "c65ffa78eaecbe7784e234ad24011f39ad28837e50340b428e9a91a7556b3746",
+      "sha256": "5a95dfbba0c1ee5b61a4b0e49adb005222ccb4569c19f3c2ad3e58e28a4c664a",
       "importedBy": [
         "server/services/marketIndicesService.ts",
+        "server/services/storyFeedService.ts",
+        "server/tests/marketTickerTruth.test.ts",
         "server/tests/marketTimingsCas2.test.ts",
-        "src/components/ui/MarketClock.tsx"
+        "server/tests/seoShareMarketCloseAudit.test.ts",
+        "src/components/story/storyData.ts",
+        "src/components/ui/MarketClock.tsx",
+        "src/components/ui/MarketTickerTape.tsx",
+        "src/hooks/useMarketIndices.ts"
       ]
     },
     {
@@ -5570,6 +5608,7 @@
       "sha256": "793a3954228cf34b4f1c811a1e583feac6149da914401031831bba5845bdbb1d",
       "importedBy": [
         "server.ts",
+        "server/services/filingPilotContent.ts",
         "server/services/publicCards.ts",
         "server/tests/announcementFeed.test.ts",
         "server/tests/sevenFixes.test.ts",
@@ -5609,7 +5648,7 @@
     },
     {
       "path": "src/version.ts",
-      "sha256": "763b2a14e377bf8b84667a66f69f19179839f1da83655a9ae696d3b2cdba8fae",
+      "sha256": "2dd5f76b2a3c26e514913c44d69c086e890a78c4a86d13bbe3913bb4d19c0419",
       "importedBy": [
         "src/components/Layout.tsx",
         "src/components/SettingsTab.tsx",
@@ -5997,147 +6036,165 @@
     },
     {
       "source": "server.ts",
-      "target": "src/shared/filingPresentation.ts",
+      "target": "server/services/hostCanonical.ts",
       "kind": "import",
       "line": 40
     },
     {
       "source": "server.ts",
-      "target": "server/database/announcementDao.ts",
+      "target": "server/services/filingPilotContent.ts",
       "kind": "import",
       "line": 41
     },
     {
       "source": "server.ts",
-      "target": "server/utils/stockResolver.ts",
+      "target": "server/services/sitemapService.ts",
       "kind": "import",
       "line": 42
     },
     {
       "source": "server.ts",
-      "target": "server/services/companyIntelService.ts",
+      "target": "src/shared/filingPresentation.ts",
       "kind": "import",
       "line": 43
     },
     {
       "source": "server.ts",
-      "target": "server/services/marketGuidesService.ts",
+      "target": "server/database/announcementDao.ts",
       "kind": "import",
       "line": 44
     },
     {
       "source": "server.ts",
-      "target": "server/services/marketGuidesService.ts",
+      "target": "server/utils/stockResolver.ts",
       "kind": "import",
       "line": 45
     },
     {
       "source": "server.ts",
-      "target": "server/database/firebase.ts",
+      "target": "server/services/companyIntelService.ts",
       "kind": "import",
       "line": 46
     },
     {
       "source": "server.ts",
-      "target": "server/database/localStore.ts",
+      "target": "server/services/marketGuidesService.ts",
       "kind": "import",
       "line": 47
     },
     {
       "source": "server.ts",
-      "target": "server/utils/renderCache.ts",
+      "target": "server/services/marketGuidesService.ts",
       "kind": "import",
       "line": 48
     },
     {
       "source": "server.ts",
-      "target": "server/services/indexNow.ts",
+      "target": "server/database/firebase.ts",
       "kind": "import",
       "line": 49
     },
     {
       "source": "server.ts",
-      "target": "server/services/guideIndexNow.ts",
+      "target": "server/database/localStore.ts",
       "kind": "import",
       "line": 50
     },
     {
       "source": "server.ts",
-      "target": "server/security/recaptchaService.ts",
+      "target": "server/utils/renderCache.ts",
       "kind": "import",
       "line": 51
     },
     {
       "source": "server.ts",
-      "target": "server/services/bse.ts",
+      "target": "server/services/indexNow.ts",
       "kind": "import",
       "line": 52
     },
     {
       "source": "server.ts",
-      "target": "server/database/feedbackDao.ts",
+      "target": "server/services/guideIndexNow.ts",
       "kind": "import",
       "line": 53
     },
     {
       "source": "server.ts",
-      "target": "server/services/seoPrerender.ts",
+      "target": "server/security/recaptchaService.ts",
       "kind": "import",
       "line": 54
     },
     {
       "source": "server.ts",
-      "target": "server/ai/docs.ts",
+      "target": "server/services/bse.ts",
       "kind": "import",
       "line": 55
     },
     {
       "source": "server.ts",
-      "target": "src/shared/aiDataDisclosure.ts",
+      "target": "server/database/feedbackDao.ts",
       "kind": "import",
       "line": 56
     },
     {
       "source": "server.ts",
-      "target": "src/config/companyDirectory.ts",
+      "target": "server/services/seoPrerender.ts",
       "kind": "import",
       "line": 57
     },
     {
       "source": "server.ts",
-      "target": "src/config/exchangeCompanies.ts",
+      "target": "server/ai/docs.ts",
       "kind": "import",
       "line": 58
     },
     {
       "source": "server.ts",
-      "target": "server/ai/http.ts",
+      "target": "src/shared/aiDataDisclosure.ts",
       "kind": "import",
       "line": 59
     },
     {
       "source": "server.ts",
-      "target": "server/services/resultsCalendarService.ts",
+      "target": "src/config/companyDirectory.ts",
       "kind": "import",
       "line": 60
     },
     {
       "source": "server.ts",
-      "target": "server/services/publicCalendar.ts",
+      "target": "src/config/exchangeCompanies.ts",
       "kind": "import",
       "line": 61
     },
     {
       "source": "server.ts",
-      "target": "server/utils/spaRoutes.ts",
+      "target": "server/ai/http.ts",
       "kind": "import",
       "line": 62
     },
     {
       "source": "server.ts",
-      "target": "server/api/aiPlugin.ts",
+      "target": "server/services/resultsCalendarService.ts",
       "kind": "import",
       "line": 63
+    },
+    {
+      "source": "server.ts",
+      "target": "server/services/publicCalendar.ts",
+      "kind": "import",
+      "line": 64
+    },
+    {
+      "source": "server.ts",
+      "target": "server/utils/spaRoutes.ts",
+      "kind": "import",
+      "line": 65
+    },
+    {
+      "source": "server.ts",
+      "target": "server/api/aiPlugin.ts",
+      "kind": "import",
+      "line": 66
     },
     {
       "source": "server/ai/calendarRead.ts",
@@ -8372,6 +8429,18 @@
       "line": 4
     },
     {
+      "source": "server/services/filingPilotContent.ts",
+      "target": "server/services/publicCards.ts",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "source": "server/services/filingPilotContent.ts",
+      "target": "src/utils/timeFormat.ts",
+      "kind": "import",
+      "line": 2
+    },
+    {
       "source": "server/services/filingPushDispatcher.ts",
       "target": "server/services/filingEventContract.ts",
       "kind": "import",
@@ -9015,27 +9084,33 @@
     },
     {
       "source": "server/services/radarPriceSync.ts",
-      "target": "server/services/radarReactionLearning.ts",
+      "target": "server/database/supabase.ts",
       "kind": "import",
       "line": 2
     },
     {
       "source": "server/services/radarPriceSync.ts",
-      "target": "src/shared/impactRadar.ts",
+      "target": "server/services/radarReactionLearning.ts",
       "kind": "import",
       "line": 3
     },
     {
       "source": "server/services/radarPriceSync.ts",
-      "target": "src/shared/radarMovement.ts",
+      "target": "src/shared/impactRadar.ts",
       "kind": "import",
       "line": 4
     },
     {
       "source": "server/services/radarPriceSync.ts",
-      "target": "server/services/radarMovementService.ts",
+      "target": "src/shared/radarMovement.ts",
       "kind": "import",
       "line": 5
+    },
+    {
+      "source": "server/services/radarPriceSync.ts",
+      "target": "server/services/radarMovementService.ts",
+      "kind": "import",
+      "line": 6
     },
     {
       "source": "server/services/radarReactionCalendar.ts",
@@ -9231,15 +9306,21 @@
     },
     {
       "source": "server/services/seoPrerender.ts",
+      "target": "server/services/filingPilotContent.ts",
+      "kind": "import",
+      "line": 2
+    },
+    {
+      "source": "server/services/seoPrerender.ts",
       "target": "server/database/announcementDao.ts",
       "kind": "import",
-      "line": 4
+      "line": 5
     },
     {
       "source": "server/services/seoPrerender.ts",
       "target": "server/utils/helpers.ts",
       "kind": "import",
-      "line": 5
+      "line": 6
     },
     {
       "source": "server/services/seoService.ts",
@@ -9264,6 +9345,12 @@
       "target": "server/services/ai/modelRegistry.ts",
       "kind": "import",
       "line": 4
+    },
+    {
+      "source": "server/services/sitemapService.ts",
+      "target": "server/services/filingPilotContent.ts",
+      "kind": "import",
+      "line": 1
     },
     {
       "source": "server/services/stockNewsService.ts",
@@ -9333,21 +9420,15 @@
     },
     {
       "source": "server/services/stockNewsService.ts",
-      "target": "server/utils/circuitBreaker.ts",
+      "target": "server/utils/newsPublicationTime.ts",
       "kind": "import",
       "line": 13
     },
     {
       "source": "server/services/stockNewsService.ts",
-      "target": "server/utils/newsPublicationTime.ts",
-      "kind": "import",
-      "line": 14
-    },
-    {
-      "source": "server/services/stockNewsService.ts",
       "target": "src/shared/newsRelevance.ts",
       "kind": "reexport",
-      "line": 409
+      "line": 432
     },
     {
       "source": "server/services/storageMonitor.ts",
@@ -9432,6 +9513,12 @@
       "target": "server/utils/stockResolver.ts",
       "kind": "import",
       "line": 9
+    },
+    {
+      "source": "server/services/storyFeedService.ts",
+      "target": "src/shared/marketTimings.ts",
+      "kind": "import",
+      "line": 10
     },
     {
       "source": "server/services/subscriptionAccess.ts",
@@ -10862,6 +10949,12 @@
       "line": 9
     },
     {
+      "source": "server/tests/marketTickerTruth.test.ts",
+      "target": "src/shared/marketTimings.ts",
+      "kind": "import",
+      "line": 9
+    },
+    {
       "source": "server/tests/marketTimingsCas2.test.ts",
       "target": "src/shared/marketTimings.ts",
       "kind": "import",
@@ -11820,6 +11913,60 @@
       "target": "server/services/seoPrerender.ts",
       "kind": "import",
       "line": 5
+    },
+    {
+      "source": "server/tests/seoShareMarketCloseAudit.test.ts",
+      "target": "server/services/hostCanonical.ts",
+      "kind": "import",
+      "line": 8
+    },
+    {
+      "source": "server/tests/seoShareMarketCloseAudit.test.ts",
+      "target": "server/services/filingPilotContent.ts",
+      "kind": "import",
+      "line": 12
+    },
+    {
+      "source": "server/tests/seoShareMarketCloseAudit.test.ts",
+      "target": "server/services/sitemapService.ts",
+      "kind": "import",
+      "line": 17
+    },
+    {
+      "source": "server/tests/seoShareMarketCloseAudit.test.ts",
+      "target": "server/services/publicCards.ts",
+      "kind": "import",
+      "line": 25
+    },
+    {
+      "source": "server/tests/seoShareMarketCloseAudit.test.ts",
+      "target": "server/services/cardImage.ts",
+      "kind": "import",
+      "line": 31
+    },
+    {
+      "source": "server/tests/seoShareMarketCloseAudit.test.ts",
+      "target": "server/services/seoPrerender.ts",
+      "kind": "import",
+      "line": 32
+    },
+    {
+      "source": "server/tests/seoShareMarketCloseAudit.test.ts",
+      "target": "server/services/storyFeedService.ts",
+      "kind": "import",
+      "line": 36
+    },
+    {
+      "source": "server/tests/seoShareMarketCloseAudit.test.ts",
+      "target": "src/shared/marketTimings.ts",
+      "kind": "import",
+      "line": 41
+    },
+    {
+      "source": "server/tests/seoShareMarketCloseAudit.test.ts",
+      "target": "src/components/story/storyBuilder.ts",
+      "kind": "import",
+      "line": 45
     },
     {
       "source": "server/tests/sevenFixes.test.ts",
@@ -16059,33 +16206,39 @@
     },
     {
       "source": "src/components/story/storyData.ts",
-      "target": "src/components/story/storyFeedClient.ts",
+      "target": "src/shared/marketTimings.ts",
       "kind": "import",
       "line": 2
     },
     {
       "source": "src/components/story/storyData.ts",
+      "target": "src/components/story/storyFeedClient.ts",
+      "kind": "import",
+      "line": 8
+    },
+    {
+      "source": "src/components/story/storyData.ts",
       "target": "src/components/story/storyTypes.ts",
       "kind": "import",
-      "line": 3
+      "line": 9
     },
     {
       "source": "src/components/story/storyData.ts",
       "target": "src/components/story/storyTypes.ts",
       "kind": "reexport",
-      "line": 4
+      "line": 10
     },
     {
       "source": "src/components/story/storyData.ts",
       "target": "src/components/story/storyBuilder.ts",
       "kind": "reexport",
-      "line": 5
+      "line": 11
     },
     {
       "source": "src/components/story/storyData.ts",
       "target": "src/api.ts",
       "kind": "dynamic",
-      "line": 166
+      "line": 130
     },
     {
       "source": "src/components/story/storyFeedClient.ts",
@@ -16242,6 +16395,12 @@
       "target": "src/hooks/useMarketIndices.ts",
       "kind": "import",
       "line": 3
+    },
+    {
+      "source": "src/components/ui/MarketTickerTape.tsx",
+      "target": "src/shared/marketTimings.ts",
+      "kind": "import",
+      "line": 4
     },
     {
       "source": "src/components/ui/ModernAuthCard.tsx",
@@ -16536,6 +16695,12 @@
       "target": "src/hooks/useVisibilityInterval.ts",
       "kind": "import",
       "line": 3
+    },
+    {
+      "source": "src/hooks/useMarketIndices.ts",
+      "target": "src/shared/marketTimings.ts",
+      "kind": "import",
+      "line": 4
     },
     {
       "source": "src/hooks/usePaymentDialog.ts",
@@ -18414,7 +18579,15 @@
     },
     {
       "file": "server.ts",
-      "line": 86,
+      "line": 89,
+      "receiver": "app",
+      "method": "USE",
+      "path": "canonicalHostRedirectMiddleware",
+      "middleware": []
+    },
+    {
+      "file": "server.ts",
+      "line": 92,
       "receiver": "app",
       "method": "USE",
       "path": "compression({ threshold: 1024, // Don't compress payloads under 1KB level: 6, // Optimal balance between CPU usage and compression ratio filter: (req, res) => { // 1. Honor client bypass header if requested if (req.headers['x-no-compression",
@@ -18422,7 +18595,7 @@
     },
     {
       "file": "server.ts",
-      "line": 118,
+      "line": 124,
       "receiver": "app",
       "method": "USE",
       "path": "responseHeaders(undefined, cspTrialEnabled)",
@@ -18430,7 +18603,7 @@
     },
     {
       "file": "server.ts",
-      "line": 119,
+      "line": 125,
       "receiver": "app",
       "method": "USE",
       "path": "cspReportRouter()",
@@ -18438,7 +18611,7 @@
     },
     {
       "file": "server.ts",
-      "line": 120,
+      "line": 126,
       "receiver": "app",
       "method": "USE",
       "path": "/api/payments/webhook",
@@ -18448,7 +18621,7 @@
     },
     {
       "file": "server.ts",
-      "line": 121,
+      "line": 127,
       "receiver": "app",
       "method": "USE",
       "path": "['/mcp','/register']",
@@ -18458,7 +18631,7 @@
     },
     {
       "file": "server.ts",
-      "line": 122,
+      "line": 128,
       "receiver": "app",
       "method": "USE",
       "path": "['/token','/revoke']",
@@ -18468,7 +18641,7 @@
     },
     {
       "file": "server.ts",
-      "line": 123,
+      "line": 129,
       "receiver": "app",
       "method": "USE",
       "path": "express.json({ limit: '1mb' })",
@@ -18476,7 +18649,7 @@
     },
     {
       "file": "server.ts",
-      "line": 124,
+      "line": 130,
       "receiver": "app",
       "method": "USE",
       "path": "cookieParser()",
@@ -18484,7 +18657,7 @@
     },
     {
       "file": "server.ts",
-      "line": 126,
+      "line": 132,
       "receiver": "app",
       "method": "GET",
       "path": "/api/cron/poll-announcements",
@@ -18494,7 +18667,7 @@
     },
     {
       "file": "server.ts",
-      "line": 145,
+      "line": 151,
       "receiver": "app",
       "method": "USE",
       "path": "/activate-gift",
@@ -18504,7 +18677,7 @@
     },
     {
       "file": "server.ts",
-      "line": 148,
+      "line": 154,
       "receiver": "app",
       "method": "USE",
       "path": "authMiddleware",
@@ -18512,7 +18685,7 @@
     },
     {
       "file": "server.ts",
-      "line": 152,
+      "line": 158,
       "receiver": "app",
       "method": "GET",
       "path": "/sw.js",
@@ -18522,7 +18695,7 @@
     },
     {
       "file": "server.ts",
-      "line": 173,
+      "line": 179,
       "receiver": "app",
       "method": "GET",
       "path": "/OneSignalSDKWorker.js",
@@ -18532,7 +18705,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5380,
+      "line": 5424,
       "receiver": "app",
       "method": "GET",
       "path": "['/health', '/healthz']",
@@ -18542,7 +18715,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5386,
+      "line": 5430,
       "receiver": "app",
       "method": "GET",
       "path": "/robots.txt",
@@ -18552,7 +18725,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5392,
+      "line": 5436,
       "receiver": "app",
       "method": "GET",
       "path": "['/sitemap.xml', '/sitemap', '/sitemap_index.xml', '/sitemap.txt']",
@@ -18562,7 +18735,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5401,
+      "line": 5445,
       "receiver": "app",
       "method": "GET",
       "path": "/sitemap-core.xml",
@@ -18572,7 +18745,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5438,
+      "line": 5464,
       "receiver": "app",
       "method": "GET",
       "path": "/sitemap-filings-hot.xml",
@@ -18582,7 +18755,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5471,
+      "line": 5497,
       "receiver": "app",
       "method": "GET",
       "path": "['/rss.xml', '/rss', '/feed.xml', '/feed']",
@@ -18592,7 +18765,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5537,
+      "line": 5563,
       "receiver": "app",
       "method": "GET",
       "path": "[/^\\/https?:\\/?\\/?(?:www\\.)?bsenexus\\.in\\/sitemap(?:\\.xml)?$/i]",
@@ -18602,7 +18775,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5542,
+      "line": 5568,
       "receiver": "app",
       "method": "GET",
       "path": "[`/${INDEXNOW_KEY}.txt`, '/indexnow-key.txt']",
@@ -18612,7 +18785,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5550,
+      "line": 5576,
       "receiver": "app",
       "method": "GET",
       "path": "/opensearch.xml",
@@ -18622,7 +18795,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5557,
+      "line": 5583,
       "receiver": "app",
       "method": "GET",
       "path": "['/.well-known/ai-plugin.json', '/ai-plugin.json']",
@@ -18632,7 +18805,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5581,
+      "line": 5607,
       "receiver": "app",
       "method": "GET",
       "path": "[sourcePath, sourcePath + '/']",
@@ -18642,7 +18815,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5587,
+      "line": 5613,
       "receiver": "app",
       "method": "GET",
       "path": "/share-card/v1/:kind/:id/:revision",
@@ -18652,7 +18825,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5590,
+      "line": 5616,
       "receiver": "app",
       "method": "GET",
       "path": "/filing/:symbol/:newsId",
@@ -18662,7 +18835,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5649,
+      "line": 5675,
       "receiver": "app",
       "method": "GET",
       "path": "/filing/:symbol",
@@ -18672,7 +18845,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5660,
+      "line": 5686,
       "receiver": "app",
       "method": "GET",
       "path": "['/filing', '/filing/']",
@@ -18682,7 +18855,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5666,
+      "line": 5692,
       "receiver": "app",
       "method": "GET",
       "path": "/announcement/:newsId",
@@ -18692,7 +18865,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5990,
+      "line": 6016,
       "receiver": "app",
       "method": "GET",
       "path": "/results/:symbol/:quarterKey",
@@ -18702,7 +18875,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6045,
+      "line": 6071,
       "receiver": "app",
       "method": "GET",
       "path": "/ai-docs",
@@ -18712,7 +18885,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6048,
+      "line": 6074,
       "receiver": "app",
       "method": "GET",
       "path": "['/company/:symbol', '/stock/:symbol']",
@@ -18722,7 +18895,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6128,
+      "line": 6154,
       "receiver": "app",
       "method": "GET",
       "path": "/guides/:slug",
@@ -18732,7 +18905,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6174,
+      "line": 6200,
       "receiver": "app",
       "method": "GET",
       "path": "['/faq', '/faqs']",
@@ -18742,7 +18915,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6181,
+      "line": 6207,
       "receiver": "app",
       "method": "GET",
       "path": "['/pricing', '/pricing/']",
@@ -18752,7 +18925,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6188,
+      "line": 6214,
       "receiver": "app",
       "method": "GET",
       "path": "['/plans', '/plans/']",
@@ -18762,7 +18935,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6193,
+      "line": 6219,
       "receiver": "app",
       "method": "GET",
       "path": "['/guides', '/guides/']",
@@ -18772,7 +18945,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6200,
+      "line": 6226,
       "receiver": "app",
       "method": "GET",
       "path": "['/market-guides', '/market-guides/']",
@@ -18782,7 +18955,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6205,
+      "line": 6231,
       "receiver": "app",
       "method": "GET",
       "path": "['/companies', '/companies/']",
@@ -18792,7 +18965,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6212,
+      "line": 6238,
       "receiver": "app",
       "method": "GET",
       "path": "['/company-directory', '/company-directory/']",
@@ -18802,7 +18975,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6217,
+      "line": 6243,
       "receiver": "app",
       "method": "GET",
       "path": "['/about', '/about/']",
@@ -18812,7 +18985,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6224,
+      "line": 6250,
       "receiver": "app",
       "method": "GET",
       "path": "['/contact', '/contact/']",
@@ -18822,7 +18995,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6231,
+      "line": 6257,
       "receiver": "app",
       "method": "GET",
       "path": "['/disclaimer', '/disclaimer/']",
@@ -18832,7 +19005,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6238,
+      "line": 6264,
       "receiver": "app",
       "method": "GET",
       "path": "['/privacy-policy', '/privacy-policy/']",
@@ -18842,7 +19015,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6245,
+      "line": 6271,
       "receiver": "app",
       "method": "GET",
       "path": "['/privacy', '/privacy/']",
@@ -18852,7 +19025,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6251,
+      "line": 6277,
       "receiver": "app",
       "method": "GET",
       "path": "['/terms', '/terms/']",
@@ -18862,7 +19035,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6258,
+      "line": 6284,
       "receiver": "app",
       "method": "GET",
       "path": "['/terms-of-service', '/terms-of-service/']",
@@ -18872,7 +19045,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6263,
+      "line": 6289,
       "receiver": "app",
       "method": "GET",
       "path": "/embed/widget",
@@ -18882,7 +19055,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6317,
+      "line": 6343,
       "receiver": "app",
       "method": "GET",
       "path": "/sitemap-companies.xml",
@@ -18892,7 +19065,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6336,
+      "line": 6355,
       "receiver": "app",
       "method": "GET",
       "path": "/sitemap-guides.xml",
@@ -18902,7 +19075,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6354,
+      "line": 6365,
       "receiver": "app",
       "method": "GET",
       "path": "/llms.txt",
@@ -18912,7 +19085,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6359,
+      "line": 6370,
       "receiver": "app",
       "method": "GET",
       "path": "/llms-full.txt",
@@ -18922,7 +19095,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6369,
+      "line": 6380,
       "receiver": "app",
       "method": "GET",
       "path": "/^\\/google([a-zA-Z0-9_-]+)\\.html$/",
@@ -18932,7 +19105,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6379,
+      "line": 6390,
       "receiver": "app",
       "method": "GET",
       "path": "/",
@@ -18942,7 +19115,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6382,
+      "line": 6393,
       "receiver": "app",
       "method": "USE",
       "path": "express.static(path.join(process.cwd(), 'public'), { maxAge: '1d', immutable: false, setHeaders: (res, filePath) => { if (filePath.includes(`${path.sep}fonts${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=2592000'); if (fileP",
@@ -18950,7 +19123,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6392,
+      "line": 6403,
       "receiver": "app",
       "method": "USE",
       "path": "['/api', '/auth']",
@@ -18960,7 +19133,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6398,
+      "line": 6409,
       "receiver": "app",
       "method": "USE",
       "path": "/auth",
@@ -18970,7 +19143,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6401,
+      "line": 6412,
       "receiver": "app",
       "method": "POST",
       "path": "/api/security/verify-recaptcha",
@@ -18981,7 +19154,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6442,
+      "line": 6453,
       "receiver": "app",
       "method": "USE",
       "path": "/api",
@@ -18992,7 +19165,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6446,
+      "line": 6457,
       "receiver": "app",
       "method": "USE",
       "path": "['/api/*', '/auth/*']",
@@ -19002,7 +19175,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6451,
+      "line": 6462,
       "receiver": "app",
       "method": "USE",
       "path": "(err: any, req: express.Request, res: express.Response, next: express.NextFunction) => { if (req.path.startsWith('/api') || req.path.startsWith('/auth')) { console.error(\"API Error handler caught:\", err?.message || err); const isProd = proc",
@@ -19010,7 +19183,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6876,
+      "line": 6887,
       "receiver": "app",
       "method": "GET",
       "path": "SPA_PATHS",
@@ -19020,7 +19193,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6912,
+      "line": 6923,
       "receiver": "app",
       "method": "USE",
       "path": "(req, res, next) => { if (req.method !== 'GET' && req.method !== 'HEAD') return next(); const p = normalizeSpaPath(req.path); if ( p === '/' || p === '/announcements' || p === '/results-calendar' || p === '/watchlist' || p === '/watchlists'",
@@ -19028,7 +19201,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6950,
+      "line": 6961,
       "receiver": "app",
       "method": "USE",
       "path": "vite.middlewares",
@@ -19036,7 +19209,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6961,
+      "line": 6972,
       "receiver": "app",
       "method": "GET",
       "path": "/index.html",
@@ -19046,7 +19219,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6964,
+      "line": 6975,
       "receiver": "app",
       "method": "USE",
       "path": "express.static(distPath, { maxAge: '1y', immutable: true, index: false, setHeaders: (res, filePath) => { if (filePath.endsWith('.html')) { res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600'); } } }",
@@ -19054,7 +19227,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6984,
+      "line": 6995,
       "receiver": "app",
       "method": "GET",
       "path": "['/announcements', '/announcements/']",
@@ -19064,7 +19237,7 @@
     },
     {
       "file": "server.ts",
-      "line": 7031,
+      "line": 7042,
       "receiver": "app",
       "method": "GET",
       "path": "*",
@@ -22009,6 +22182,54 @@
       "middleware": [
         "<handler>"
       ]
+    },
+    {
+      "file": "server/tests/seoShareMarketCloseAudit.test.ts",
+      "line": 53,
+      "receiver": "app",
+      "method": "USE",
+      "path": "canonicalHostRedirectMiddleware",
+      "middleware": []
+    },
+    {
+      "file": "server/tests/seoShareMarketCloseAudit.test.ts",
+      "line": 54,
+      "receiver": "app",
+      "method": "GET",
+      "path": "/company/:symbol",
+      "middleware": [
+        "<handler>"
+      ]
+    },
+    {
+      "file": "server/tests/seoShareMarketCloseAudit.test.ts",
+      "line": 55,
+      "receiver": "app",
+      "method": "GET",
+      "path": "/nonexistent-404",
+      "middleware": [
+        "<handler>"
+      ]
+    },
+    {
+      "file": "server/tests/seoShareMarketCloseAudit.test.ts",
+      "line": 56,
+      "receiver": "app",
+      "method": "ALL",
+      "path": "/api/announcements",
+      "middleware": [
+        "<handler>"
+      ]
+    },
+    {
+      "file": "server/tests/seoShareMarketCloseAudit.test.ts",
+      "line": 57,
+      "receiver": "app",
+      "method": "ALL",
+      "path": "/mcp",
+      "middleware": [
+        "<handler>"
+      ]
     }
   ],
   "network": [
@@ -22074,7 +22295,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6569,
+      "line": 6580,
       "function": "fetch",
       "target": "`http://127.0.0.1:${port}/api/health`"
     },
@@ -22140,19 +22361,19 @@
     },
     {
       "file": "server/services/marketIndicesService.ts",
-      "line": 221,
+      "line": 229,
       "function": "fetch",
       "target": "url"
     },
     {
       "file": "server/services/marketIndicesService.ts",
-      "line": 283,
+      "line": 299,
       "function": "fetch",
       "target": "'https://www.nseindia.com'"
     },
     {
       "file": "server/services/marketIndicesService.ts",
-      "line": 314,
+      "line": 330,
       "function": "fetch",
       "target": "'https://www.nseindia.com/api/allIndices'"
     },
@@ -22224,7 +22445,7 @@
     },
     {
       "file": "server/services/stockNewsService.ts",
-      "line": 347,
+      "line": 350,
       "function": "fetch",
       "target": "feed.url"
     },
@@ -23598,7 +23819,7 @@
     },
     {
       "file": "src/components/story/storyData.ts",
-      "line": 170,
+      "line": 134,
       "function": "customFetch",
       "target": "`/api/story/feed${force ? '?refresh=true' : ''}`"
     },
@@ -23742,7 +23963,7 @@
     },
     {
       "file": "src/hooks/useMarketIndices.ts",
-      "line": 53,
+      "line": 56,
       "function": "customFetch",
       "target": "'/api/market/indices'"
     },
@@ -24800,37 +25021,37 @@
     },
     {
       "file": "server/database/radarReactionDao.ts",
-      "line": 16,
+      "line": 17,
       "function": "db.from",
       "key": "'impact_radar_reactions'"
     },
     {
       "file": "server/database/radarReactionDao.ts",
-      "line": 28,
+      "line": 29,
       "function": "getSupabase().from",
       "key": "'impact_price_sessions'"
     },
     {
       "file": "server/database/radarReactionDao.ts",
-      "line": 33,
+      "line": 34,
       "function": "getSupabase().rpc",
       "key": "'save_radar_reactions'"
     },
     {
       "file": "server/database/radarReactionDao.ts",
-      "line": 36,
+      "line": 37,
       "function": "getSupabase().from",
       "key": "'impact_radar_reaction_progress'"
     },
     {
       "file": "server/database/radarReactionDao.ts",
-      "line": 40,
+      "line": 41,
       "function": "getSupabase().from",
       "key": "'impact_radar_reactions'"
     },
     {
       "file": "server/database/radarReactionDao.ts",
-      "line": 45,
+      "line": 46,
       "function": "getSupabase().rpc",
       "key": "'radar_volatility_patterns'"
     },
@@ -25064,9 +25285,21 @@
     },
     {
       "file": "server/services/cardImage.ts",
-      "line": 9,
+      "line": 10,
       "function": "Buffer.from",
-      "key": "'<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1200\" height=\"630\">'+ '<defs><linearGradient id=\"bg\" x2=\"1\" y2=\"1\"><stop stop-color=\"#101c32\"/><stop offset=\"1\" stop-color=\"#071522\"/></linearGradient>'+ '<pattern id=\"grid\" width=\"50\" height="
+      "key": "'<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1200\" height=\"630\">' + '<defs><linearGradient id=\"bg\" x2=\"1\" y2=\"1\"><stop stop-color=\"#101c32\"/><stop offset=\"1\" stop-color=\"#071522\"/></linearGradient>' + '<pattern id=\"grid\" width=\"50\" heigh"
+    },
+    {
+      "file": "server/services/cardImage.ts",
+      "line": 40,
+      "function": "Array.from",
+      "key": "art.issuer || ''"
+    },
+    {
+      "file": "server/services/cardImage.ts",
+      "line": 42,
+      "function": "Array.from",
+      "key": "art.headline || ''"
     },
     {
       "file": "server/services/companyIntelService.ts",
@@ -25142,9 +25375,39 @@
     },
     {
       "file": "server/services/publicCards.ts",
-      "line": 9,
+      "line": 21,
       "function": "Array.from",
       "key": "s"
+    },
+    {
+      "file": "server/services/publicCards.ts",
+      "line": 61,
+      "function": "Array.from",
+      "key": "s"
+    },
+    {
+      "file": "server/services/publicCards.ts",
+      "line": 67,
+      "function": "Array.from",
+      "key": "s"
+    },
+    {
+      "file": "server/services/publicCards.ts",
+      "line": 142,
+      "function": "Array.from",
+      "key": "full"
+    },
+    {
+      "file": "server/services/publicCards.ts",
+      "line": 148,
+      "function": "Array.from",
+      "key": "compactCompany"
+    },
+    {
+      "file": "server/services/publicCards.ts",
+      "line": 150,
+      "function": "Array.from",
+      "key": "suffix"
     },
     {
       "file": "server/services/radarMovementService.ts",
@@ -25154,7 +25417,7 @@
     },
     {
       "file": "server/services/radarPriceSync.ts",
-      "line": 28,
+      "line": 29,
       "function": "Array.from",
       "key": "{length:Math.min(30,unique.length)}"
     },
@@ -25196,25 +25459,25 @@
     },
     {
       "file": "server/services/stockNewsService.ts",
-      "line": 102,
+      "line": 101,
       "function": "getSupabase()\n        .from",
       "key": "'sent_news_alerts'"
     },
     {
       "file": "server/services/stockNewsService.ts",
-      "line": 148,
+      "line": 147,
       "function": "getSupabase().from",
       "key": "'sent_news_alerts'"
     },
     {
       "file": "server/services/stockNewsService.ts",
-      "line": 382,
+      "line": 402,
       "function": "Array.from",
       "key": "resultsMap.values()"
     },
     {
       "file": "server/services/stockNewsService.ts",
-      "line": 475,
+      "line": 498,
       "function": "Array.from",
       "key": "symbolSet"
     },
@@ -26901,62 +27164,62 @@
     },
     {
       "file": "server.ts",
-      "line": 82,
+      "line": 85,
       "name": "TRUST_PROXY_HOPS"
     },
     {
       "file": "server.ts",
-      "line": 155,
+      "line": 161,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 6367,
+      "line": 6378,
       "name": "GOOGLE_SITE_VERIFICATION_HASH"
     },
     {
       "file": "server.ts",
-      "line": 6367,
+      "line": 6378,
       "name": "GOOGLE_SITE_VERIFICATION_HASH"
     },
     {
       "file": "server.ts",
-      "line": 6454,
+      "line": 6465,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 6865,
+      "line": 6876,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 6870,
+      "line": 6881,
       "name": "DISABLE_HMR"
     },
     {
       "file": "server.ts",
-      "line": 7094,
+      "line": 7105,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 7147,
+      "line": 7158,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 7162,
+      "line": 7173,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 7176,
+      "line": 7187,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 7176,
+      "line": 7187,
       "name": "TEST_RUNNER"
     },
     {
@@ -27820,6 +28083,21 @@
       "name": "TELEGRAM_CHAT_ID"
     },
     {
+      "file": "server/services/filingPilotContent.ts",
+      "line": 36,
+      "name": "<computed>"
+    },
+    {
+      "file": "server/services/filingPilotContent.ts",
+      "line": 61,
+      "name": "PILOT_FILING_INDEX_ENABLED"
+    },
+    {
+      "file": "server/services/filingPilotContent.ts",
+      "line": 183,
+      "name": "PILOT_FILING_INDEX_ENABLED"
+    },
+    {
       "file": "server/services/filingPushRuntime.ts",
       "line": 93,
       "name": "TELEGRAM_CHAT_ID"
@@ -27916,7 +28194,7 @@
     },
     {
       "file": "server/services/stockNewsService.ts",
-      "line": 665,
+      "line": 688,
       "name": "TELEGRAM_CHAT_ID"
     },
     {

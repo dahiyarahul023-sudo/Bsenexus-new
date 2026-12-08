@@ -1,12 +1,19 @@
 import { getAdrSnapshot } from './adrService.js';
 import type { AdrSnapshot } from '../../src/shared/adr.js';
-import { fetchLiveMarketIndices } from './marketIndicesService.js';
+import { fetchLiveMarketIndices, getMarketSessionStatus } from './marketIndicesService.js';
 import { fetchAllMultiSourceNewsFeeds, StockNewsItem } from './stockNewsService.js';
 import { getRecentAnnouncements } from '../database/announcementDao.js';
 import { getResultsCalendarData, fetchGeneralNSEEventCalendar } from './resultsCalendarService.js';
 import { getLiveFiiDiiData, FiiDiiFlowData } from './fiiDiiService.js';
 import { parseBseDate } from '../utils/helpers.js';
 import { getScripCode } from '../utils/stockResolver.js';
+import {
+  evaluateStoryMarketSession,
+  type MarketCloseStatus,
+  type MarketSessionKind,
+  type MarketSessionPhase,
+  type StorySessionType,
+} from '../../src/shared/marketTimings.js';
 import YahooFinance from 'yahoo-finance2';
 
 function cleanText(str: string): string {
@@ -87,6 +94,35 @@ export interface LiveMoverItem {
   dayHigh?: number;
   dayLow?: number;
   direction: 'up' | 'down' | 'flat';
+  /** Exchange venue for the sampled quote (e.g. 'NSE' for .NS Yahoo quotes). */
+  exchange?: string;
+  /** Exchange-reported quote timestamp when supplied by upstream provider. */
+  quoteTimestamp?: string;
+  /** Separate timestamp when Bsenexus refreshed this quote from upstream provider. */
+  providerRefreshedAt?: string;
+}
+
+/**
+ * Filters movers strictly by sign BEFORE slicing top rows so positive stocks
+ * never appear under losers and negative or flat (0%) stocks never appear in
+ * gainers or losers. Returns empty arrays when no rows match the sign.
+ */
+export function selectSignedMovers(
+  movers: LiveMoverItem[],
+  limit = 4
+): { topGainers: LiveMoverItem[]; topLosers: LiveMoverItem[] } {
+  const valid = (movers || []).filter(
+    (m) => m && Number.isFinite(m.price) && m.price > 0 && Number.isFinite(m.changePercent)
+  );
+  const topGainers = valid
+    .filter((m) => m.changePercent > 0)
+    .sort((a, b) => b.changePercent - a.changePercent)
+    .slice(0, limit);
+  const topLosers = valid
+    .filter((m) => m.changePercent < 0)
+    .sort((a, b) => a.changePercent - b.changePercent)
+    .slice(0, limit);
+  return { topGainers, topLosers };
 }
 
 interface MoversCache {
@@ -119,6 +155,15 @@ export async function getLiveBluechipMovers(forceRefresh = false): Promise<LiveM
           const price = Number(q.regularMarketPrice);
           const change = q.regularMarketChange !== undefined ? Number(q.regularMarketChange) : 0;
           const changePercent = q.regularMarketChangePercent !== undefined ? Number(q.regularMarketChangePercent) : 0;
+          const rawMarketTime = q.regularMarketTime;
+          let quoteTimestamp: string | undefined;
+          if (rawMarketTime instanceof Date && !isNaN(rawMarketTime.getTime())) {
+            quoteTimestamp = rawMarketTime.toISOString();
+          } else if (typeof rawMarketTime === 'number' && Number.isFinite(rawMarketTime) && rawMarketTime > 0) {
+            quoteTimestamp = new Date(rawMarketTime > 1e12 ? rawMarketTime : rawMarketTime * 1000).toISOString();
+          } else if (typeof rawMarketTime === 'string' && !isNaN(Date.parse(rawMarketTime))) {
+            quoteTimestamp = new Date(Date.parse(rawMarketTime)).toISOString();
+          }
           return {
             symbol: item.symbol,
             name: item.name,
@@ -128,7 +173,10 @@ export async function getLiveBluechipMovers(forceRefresh = false): Promise<LiveM
             changePercent: Number(changePercent.toFixed(2)),
             dayHigh: q.regularMarketDayHigh ? Number(q.regularMarketDayHigh.toFixed(2)) : undefined,
             dayLow: q.regularMarketDayLow ? Number(q.regularMarketDayLow.toFixed(2)) : undefined,
-            direction: (change > 0 ? 'up' : change < 0 ? 'down' : 'flat') as 'up' | 'down' | 'flat'
+            direction: (changePercent > 0 ? 'up' : changePercent < 0 ? 'down' : 'flat') as 'up' | 'down' | 'flat',
+            exchange: 'NSE',
+            quoteTimestamp,
+            providerRefreshedAt: new Date(now).toISOString(),
           };
         }
       } catch {
@@ -166,25 +214,39 @@ export const MAX_MAJOR_STORY_AGE_MS = 18 * 60 * 60 * 1000;
 export interface LiveStoryFeedResponse {
   adr?: AdrSnapshot;
   timestamp: number;
+  providerRefreshedAt: string;
   session: {
     isMarketOpen: boolean;
-    sessionType: 'MORNING' | 'CLOSING' | 'WEEKEND';
+    marketSession: MarketSessionKind;
+    phase: MarketSessionPhase;
+    sessionBadge: string;
+    statusText: string;
+    sessionType: StorySessionType;
     editionBadge: string;
     description: string;
+    closeStatus: MarketCloseStatus;
+    officialClosePending: boolean;
+    closeLabel: string;
+    exchangeCloseNote: string;
     shouldShowYesterdayMovers: boolean;
   };
   indices: {
-    sensex: { price: number; change: number; changePercent: number; dayHigh?: number; dayLow?: number };
-    nifty: { price: number; change: number; changePercent: number; dayHigh?: number; dayLow?: number };
-    indiavix: { price: number; change: number; changePercent: number } | null;
+    sensex: { price: number; change: number; changePercent: number; dayHigh?: number; dayLow?: number; exchange?: string; quoteTimestamp?: string; providerRefreshedAt?: string };
+    nifty: { price: number; change: number; changePercent: number; dayHigh?: number; dayLow?: number; exchange?: string; quoteTimestamp?: string; providerRefreshedAt?: string };
+    indiavix: { price: number; change: number; changePercent: number; exchange?: string; quoteTimestamp?: string } | null;
     advanceCount: number;
     declineCount: number;
     marketBreadth: string;
+    providerRefreshedAt?: string;
   } | null;
   movers: {
     topGainers: LiveMoverItem[];
     topLosers: LiveMoverItem[];
     heavyweights: LiveMoverItem[];
+    quoteExchange?: string;
+    quoteTimestamp?: string;
+    providerRefreshedAt?: string;
+    exchangeNote?: string;
   };
   resultsCalendar: {
     todayMeetings: any[];
@@ -216,43 +278,52 @@ export interface LiveStoryFeedResponse {
   }>;
 }
 
-// Build complete live story feed
-export async function getLiveStoryFeed(): Promise<LiveStoryFeedResponse> {
-  const now = Date.now();
-
-  // 1. Calculate IST Market Session
-  const formatter = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Kolkata',
-    hour: 'numeric',
-    minute: 'numeric',
-    hour12: false,
-    weekday: 'short'
+/**
+ * Pure session-state builder for Story API responses so 15:29 / 15:35 / 15:46 IST
+ * fixtures can be replayed deterministically against the shared session clock.
+ */
+export function buildStorySessionPayload(
+  nowDate: Date,
+  options: { holidayName?: string | null; verifiedCashClose?: boolean } = {}
+): LiveStoryFeedResponse['session'] {
+  // Use the single shared Indian market session evaluator (same as /api/market/status & ticker).
+  const apiClock = getMarketSessionStatus(nowDate);
+  const holidayName =
+    options.holidayName !== undefined
+      ? options.holidayName
+      : apiClock.phase === 'HOLIDAY'
+      ? apiClock.statusText.replace(/^Market Closed \((.*)\)$/i, '$1')
+      : null;
+  const storySession = evaluateStoryMarketSession(nowDate, {
+    holidayName,
+    verifiedCashClose: options.verifiedCashClose === true,
   });
-  const parts = formatter.formatToParts(new Date(now));
-  const hour = parseInt(parts.find(p => p.type === 'hour')?.value || '0', 10);
-  const minute = parseInt(parts.find(p => p.type === 'minute')?.value || '0', 10);
-  const weekday = parts.find(p => p.type === 'weekday')?.value || 'Mon';
 
-  const isWeekend = weekday === 'Sat' || weekday === 'Sun';
-  const totalMinutes = hour * 60 + minute;
-  const isMarketHours = !isWeekend && totalMinutes >= (9 * 60 + 15) && totalMinutes <= (15 * 60 + 30);
+  return {
+    isMarketOpen: storySession.isMarketOpen,
+    marketSession: storySession.marketSession,
+    phase: storySession.phase,
+    sessionBadge: storySession.sessionBadge,
+    statusText: storySession.statusText,
+    sessionType: storySession.sessionType,
+    editionBadge: storySession.editionBadge,
+    description: storySession.description,
+    closeStatus: storySession.closeStatus,
+    officialClosePending: storySession.officialClosePending,
+    closeLabel: storySession.closeLabel,
+    exchangeCloseNote: 'NSE quote samples do not establish BSE official cash close.',
+    shouldShowYesterdayMovers: storySession.shouldShowYesterdayMovers,
+  };
+}
 
-  let sessionType: 'MORNING' | 'CLOSING' | 'WEEKEND' = 'CLOSING';
-  let editionBadge = '3:00 PM CLOSING EDITION';
-  let sessionDesc = 'Full Day Dalal Street Wrap & Market Moves';
-  let shouldShowYesterdayMovers = true;
+// Build complete live story feed
+export async function getLiveStoryFeed(nowDate: Date = new Date()): Promise<LiveStoryFeedResponse> {
+  const now = nowDate.getTime();
+  const providerRefreshedAt = new Date(now).toISOString();
 
-  if (isWeekend) {
-    sessionType = 'WEEKEND';
-    editionBadge = 'WEEKEND EDITION';
-    sessionDesc = 'Weekly Recap & Monday Catalyst Radar';
-    shouldShowYesterdayMovers = false;
-  } else if (totalMinutes >= (9 * 60) && totalMinutes < (15 * 60)) {
-    sessionType = 'MORNING';
-    editionBadge = '09:00 AM MORNING EDITION';
-    sessionDesc = 'Market Opening Stance, Today Board Meetings & Catalysts';
-    shouldShowYesterdayMovers = false; // Strictly drop yesterday movers after 9:00 AM!
-  }
+  // 1. Compute unified IST Market Session (shared with /api/market/status & ticker)
+  // App NSE quotes sampled via Yahoo do not establish BSE official cash close.
+  const session = buildStorySessionPayload(nowDate, { verifiedCashClose: false });
 
   // 2. Fetch live parallel feeds
   const [indicesData, movers, rawNews, rawAnnouncements, calendarData, nseEvents, fiiDii, adr] = await Promise.all([
@@ -271,16 +342,20 @@ export async function getLiveStoryFeed(): Promise<LiveStoryFeedResponse> {
   const niftyItem = indicesData?.indices?.find(i => i.id === 'nifty50' || i.symbol === '^NSEI');
   const vixItem = indicesData?.indices?.find(i => i.id === 'indiavix');
 
-  // Sort movers
-  const sortedByGain = [...movers].sort((a, b) => b.changePercent - a.changePercent);
-  const topGainers = sortedByGain.slice(0, 4);
-  const sortedByLoss = [...movers].sort((a, b) => a.changePercent - b.changePercent);
-  const topLosers = sortedByLoss.slice(0, 4);
+  // Filter movers strictly by sign BEFORE slicing top rows
+  const { topGainers, topLosers } = selectSignedMovers(movers, 4);
 
   // Heavyweights
-  const heavyweights = movers.filter(m => 
+  const heavyweights = movers.filter(m =>
     ['RELIANCE', 'HDFCBANK', 'TCS', 'INFY', 'ICICIBANK', 'BHARTIARTL', 'LT', 'SBIN'].includes(m.symbol)
   ).slice(0, 4);
+
+  const moverQuoteTimes = movers
+    .map((m) => (m.quoteTimestamp ? Date.parse(m.quoteTimestamp) : NaN))
+    .filter(Number.isFinite);
+  const latestMoverQuoteTs = moverQuoteTimes.length
+    ? new Date(Math.max(...moverQuoteTimes)).toISOString()
+    : undefined;
 
   // Filter 18h News Stories
   const fresh18hNewsStories = (rawNews || [])
@@ -436,41 +511,53 @@ export async function getLiveStoryFeed(): Promise<LiveStoryFeedResponse> {
 
   return {
     timestamp: now,
-    session: {
-      isMarketOpen: isMarketHours,
-      sessionType,
-      editionBadge,
-      description: sessionDesc,
-      shouldShowYesterdayMovers
-    },
+    providerRefreshedAt,
+    session,
     indices: sensexItem && niftyItem ? {
       sensex: {
         price: sensexItem.price,
         change: sensexItem.change,
         changePercent: sensexItem.changePercent,
         dayHigh: sensexItem?.dayHigh,
-        dayLow: sensexItem?.dayLow
+        dayLow: sensexItem?.dayLow,
+        exchange: sensexItem.exchange || 'BSE',
+        quoteTimestamp: sensexItem.quoteTimestamp,
+        providerRefreshedAt: sensexItem.providerRefreshedAt || providerRefreshedAt,
       },
       nifty: {
         price: niftyItem.price,
         change: niftyItem.change,
         changePercent: niftyItem.changePercent,
         dayHigh: niftyItem?.dayHigh,
-        dayLow: niftyItem?.dayLow
+        dayLow: niftyItem?.dayLow,
+        exchange: niftyItem.exchange || 'NSE',
+        quoteTimestamp: niftyItem.quoteTimestamp,
+        providerRefreshedAt: niftyItem.providerRefreshedAt || providerRefreshedAt,
       },
       indiavix: vixItem ? {
         price: vixItem.price,
         change: vixItem.change,
-        changePercent: vixItem.changePercent
+        changePercent: vixItem.changePercent,
+        exchange: vixItem.exchange || 'NSE',
+        quoteTimestamp: vixItem.quoteTimestamp,
       } : null,
       advanceCount,
       declineCount,
-      marketBreadth
+      marketBreadth,
+      providerRefreshedAt: indicesData?.providerRefreshedAt
+        ? new Date(indicesData.providerRefreshedAt).toISOString()
+        : providerRefreshedAt,
     } : null,
     movers: {
       topGainers,
       topLosers,
-      heavyweights
+      heavyweights,
+      quoteExchange: 'NSE',
+      quoteTimestamp: latestMoverQuoteTs,
+      providerRefreshedAt: moversCache.lastFetch
+        ? new Date(moversCache.lastFetch).toISOString()
+        : providerRefreshedAt,
+      exchangeNote: 'NSE quote sample (does not establish BSE official cash close)',
     },
     resultsCalendar: {
       todayMeetings,

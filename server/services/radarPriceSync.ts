@@ -1,4 +1,5 @@
 import { listRadarEvents } from '../database/impactRadarDao.js';
+import { isSupabaseConfigured } from '../database/supabase.js';
 import { refreshRadarReactionLearning } from './radarReactionLearning.js';
 import { radarDay, type RadarEvent } from '../../src/shared/impactRadar.js';
 import type { RadarSessionMove } from '../../src/shared/radarMovement.js';
@@ -67,6 +68,7 @@ export function createRadarPriceSync(overrides: Partial<SyncDependencies> = {}) 
 }
 const captureRadarPrices=createRadarPriceSync();
 export async function refreshRadarPriceSnapshots() {
+  if (!isSupabaseConfigured()) return;
   await captureRadarPrices();
   await refreshRadarReactionLearning();
 }

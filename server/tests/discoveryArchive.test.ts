@@ -38,7 +38,7 @@ test('filing HTML has a single matching image across OG, secure URL and X, with 
   const template='<html><head><meta property="og:image:secure_url" content="old"><meta name="twitter:image:alt" content="old"></head><body><div id="root"></div></body></html>';
   const html=prerenderFilingHtml(base,'EXAMPLE',base.id,template);
   const card=filingCard(base,base.id);
-  assert.equal(card.title,'A & B Ltd: Project update');
+  assert.equal(card.title,'Project update — A & B Ltd');
   assert.equal(html.split('content="'+card.image+'"').length-1,3);
   assert.ok(!html.includes('content="old"'));assert.match(html,/02 Dec 2026/);
   assert.notEqual(card.image,filingCard({...base,subject:'Revision'},base.id).image);

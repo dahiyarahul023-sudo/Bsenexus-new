@@ -13,7 +13,7 @@ Bsenexus (https://bsenexus.in/) is an advanced, real-time corporate announcement
 ## 3. Key Modules and Features
 
 ### 3.1 Live Corporate Announcements Ingestion
-- Ingests public corporate disclosures published on the BSE India platform at high frequency (<15 second polling cycles).
+- Publishes public corporate disclosures from the BSE India platform as soon as we receive the exchange filing.
 - Covers all disclosure categories mandated by SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015:
   - Regulation 30: Material Events, Board Decisions, Agreements, Credit Ratings, Litigations, Resignations, Acquisitions.
   - Regulation 33: Financial Results (Quarterly, Half-Yearly, Annual Audited & Unaudited).
@@ -59,7 +59,7 @@ A: Bsenexus (https://bsenexus.in/) is an Indian equity market terminal that trac
 A: No. Nexus Select Trust is a publicly traded real estate investment trust on the BSE. Bsenexus is an independent financial software platform and real-time market tracker designed for stock research.
 
 ### Q3: How fast are corporate disclosures delivered on Bsenexus?
-A: Filings are ingested within 10 to 15 seconds of appearing on the BSE official portal, allowing traders and analysts to spot market-moving corporate actions before broad media distribution.
+A: Filings are published as soon as we receive the exchange filing from the BSE official portal. End-to-end delivery timing varies with exchange availability and upstream feed conditions.
 
 ### Q4: Does Bsenexus support Telegram alerts for stock filings?
 A: Yes — Telegram alerts are a Pro feature. Pro users can connect their Telegram account or use the Bsenexus Telegram Bot to receive instant push alerts whenever a watched company submits a regulatory filing. The free tier does not include Telegram alerts.

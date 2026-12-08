@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { customFetch } from '../api';
 import { useVisibilityInterval } from './useVisibilityInterval';
+import type { MarketSessionPhase } from '../shared/marketTimings';
 
 export interface MarketIndexItem {
   id: string;
@@ -25,9 +26,11 @@ export interface MarketOverviewState {
   indices: MarketIndexItem[];
   isMarketOpen: boolean;
   marketSession: 'REGULAR' | 'CLOSED' | 'PRE_MARKET' | 'CLOSING_WINDOW_10MIN' | 'POST_MARKET';
+  marketPhase?: MarketSessionPhase;
   marketStatusText: string;
   sessionBadge?: string;
   lastRefreshed: number;
+  providerRefreshedAt?: number;
   loading: boolean;
   stale?: boolean;
 }
@@ -72,9 +75,11 @@ export function useMarketIndices() {
             indices: updatedIndices,
             isMarketOpen: Boolean(json.isMarketOpen),
             marketSession: json.marketSession || 'CLOSED',
+            marketPhase: json.marketPhase,
             marketStatusText: updatedIndices.length ? (json.marketStatusText || (json.isMarketOpen ? 'Market Open' : 'Market Closed')) : 'Market data unavailable',
             sessionBadge: updatedIndices.length ? (json.stale ? 'STALE' : (json.sessionBadge || (json.isMarketOpen ? 'MARKET LIVE' : 'CLOSED'))) : 'UNAVAILABLE',
             lastRefreshed: updatedIndices.length ? (Number(json.lastRefreshed) || 0) : 0,
+            providerRefreshedAt: Number(json.providerRefreshedAt) || undefined,
             loading: false,
             stale: Boolean(json.stale) || updatedIndices.some((item: MarketIndexItem) => item.stale === true)
           });

@@ -82,12 +82,23 @@ test('news sources remain publishers and do not inherit a neighbouring filing co
   assert.equal(lead.summary, 'New rules were announced.'); assert.equal(lead.source.name, 'Original publisher');
 });
 
-test('market movers respect the existing session gate; chapter lookup does not depend on array positions', () => {
-  const payload = feed({ movers: { topGainers: [{ ...company, name: company.companyName, price: 100, changePercent: 0 }] }, fiiDii: flow });
+test('market movers respect the existing session gate and strict sign filtering; chapter lookup does not depend on array positions', () => {
+  const payload = feed({
+    movers: {
+      topGainers: [
+        { ...company, name: company.companyName, price: 100, changePercent: 1.25 },
+        { ...company, symbol: 'FLAT', name: 'Flat Corp', price: 100, changePercent: 0 },
+      ],
+    },
+    fiiDii: flow,
+  });
   assert.equal(buildStoryChapters(payload, now, false)[0].id, 'institutional-flows');
   const chapter = buildStoryChapters(payload, now, true).find(chapter => chapter.id === 'market-pulse')!;
   assert.equal(chapter.slides[0].layout, 'list');
-  if (chapter.slides[0].layout === 'list') assert.equal(chapter.slides[0].items[0].value, '0.00%');
+  if (chapter.slides[0].layout === 'list') {
+    assert.equal(chapter.slides[0].items.length, 1);
+    assert.equal(chapter.slides[0].items[0].value, '+1.25%');
+  }
 });
 
 test('source URLs reject script, insecure, credential-bearing and relative links', () => {

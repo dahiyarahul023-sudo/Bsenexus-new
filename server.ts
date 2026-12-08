@@ -35,8 +35,11 @@ import { processAutomatedNewsAlerts } from "./server/services/stockNewsService.j
 import { addLog } from "./server/database/logDao.js";
 import { getPollingIntervalMs, parseBseDate, scriptSafeJson } from "./server/utils/helpers.js";
 import { formatFullDateTime, parseFilingTimestamp } from "./src/utils/timeFormat.js";
-import { filingCard, companyCard } from "./server/services/publicCards.js";
+import { filingCard, companyCard, publicFilingDocumentTitle } from "./server/services/publicCards.js";
 import { cardImageHandler } from "./server/services/cardImage.js";
+import { canonicalHostRedirectMiddleware } from "./server/services/hostCanonical.js";
+import { EDITORIAL_PILOT_FILINGS, evaluateFilingIndexability, formatIngestionTimestamp, matchEditorialPilotFiling } from "./server/services/filingPilotContent.js";
+import { buildCoreSitemapXml, buildCompaniesSitemapXml, buildGuidesSitemapXml, buildHotFilingsSitemapXml, getCachedSitemapXml } from "./server/services/sitemapService.js";
 import { publicFilingPresentation } from "./src/shared/filingPresentation.js";
 import { getAnnouncementById, getRecentAnnouncements } from "./server/database/announcementDao.js";
 import { getScripCode, getAllStockEntries } from "./server/utils/stockResolver.js";
@@ -81,6 +84,9 @@ const app = express();
 // Never trust X-Forwarded-For entries beyond the verified proxy boundary.
 const trustProxyHops = Number.parseInt(process.env.TRUST_PROXY_HOPS || '1', 10);
 app.set('trust proxy', Number.isInteger(trustProxyHops) && trustProxyHops >= 0 && trustProxyHops <= 5 ? trustProxyHops : 1);
+
+// Consolidate public www.bsenexus.in requests to https://bsenexus.in in a single 301 hop
+app.use(canonicalHostRedirectMiddleware);
 
 // Enable Gzip compression in transit for JSON, text, HTML, and API responses (> 1KB threshold)
 app.use(compression({
@@ -347,32 +353,54 @@ const AI_STUDIO_REDIRECT_SCRIPT = `  <script nonce="${CSP_NONCE_PLACEHOLDER}">
   </script>`;
 
 async function renderAnnouncementPage(announcement: any, newsId: string, canonicalOverride?: string): Promise<string> {
-  const companyName = announcement.companyName || announcement.SLONGNAME || 'BSE Listed Company';
+  const indexDecision = typeof evaluateFilingIndexability === 'function'
+    ? evaluateFilingIndexability(announcement, newsId)
+    : {
+        indexable: !newsId.toLowerCase().includes('batch_test_'),
+        robots: newsId.toLowerCase().includes('batch_test_')
+          ? 'noindex, nofollow'
+          : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1',
+        reason: 'recent_hot_filing' as const,
+        pilot: null,
+        pubTs: 0,
+        lastmodDate: null,
+      };
+  const pilot = indexDecision.pilot;
+  const companyName = announcement.companyName || announcement.SLONGNAME || pilot?.companyName || 'BSE Listed Company';
   const subject = announcement.subject || announcement.NEWSSUB || 'Corporate Announcement';
   const details = announcement.details || announcement.ATTACHMENTNAME || '';
-  const category = announcement.category || 'CORPORATE_ACTION';
-  const card = filingCard(announcement,newsId);
+  const category = pilot?.disclosureCategory || announcement.category || 'CORPORATE_ACTION';
+  const card = filingCard(announcement, newsId);
   const pdfLink = card.pdf;
-  const scripCode = announcement.scripCode || announcement.scrip_cd || announcement.SCRIP_CD || '';
-  const symbol = announcement.symbol || announcement.scrip_id || '';
+  const scripCode = announcement.scripCode || announcement.scrip_cd || announcement.SCRIP_CD || pilot?.scripCode || '';
+  const symbol = String(announcement.symbol || announcement.scrip_id || pilot?.symbol || '').trim().toUpperCase();
+  const validSymbol = /^[A-Z0-9&.-]{2,20}$/.test(symbol) && !/^\d{6}$/.test(symbol) ? symbol : '';
   const aiSummary = announcement.aiSummary || '';
 
-  const {iso:publishedIso,date:displayDate}=card;
+  const publishedIso = card.iso || (pilot ? new Date(pilot.exchangePublishedIso).toISOString() : '');
+  const displayDate = card.date || (pilot ? pilot.exchangePublishedDisplay : '');
+  const ingestedDisplay = typeof formatIngestionTimestamp === 'function' ? formatIngestionTimestamp(announcement) : '';
   const { category: categoryLabel } = publicFilingPresentation(announcement);
 
-  const dateSuffix = displayDate ? ` (${displayDate})` : '';
-  const pageTitle = `${companyName} — ${subject}${dateSuffix} | Bsenexus`;
-  const {title:shareTitle,description:socialDescription}=card;
-  let description = `${companyName} — ${subject}${dateSuffix}. `;
-  if (aiSummary && aiSummary.trim()) {
-    description += aiSummary.trim().replace(/\s+/g, ' ');
-  } else if (details && details.trim() && details.trim() !== subject.trim()) {
-    description += details.trim().replace(/\s+/g, ' ');
-  } else {
-    description += `Official regulatory disclosure filed with BSE India. Track real-time corporate announcements on Bsenexus.`;
-  }
-  if (description.length > 158) {
-    description = description.slice(0, 155).trim() + '...';
+  const shareTitle = pilot ? pilot.conciseEventTitle : card.title;
+  const socialDescription = pilot ? pilot.approvedSummary : card.description;
+  const pageTitle = pilot
+    ? `${pilot.conciseEventTitle} | Bsenexus`
+    : (typeof publicFilingDocumentTitle === 'function'
+      ? publicFilingDocumentTitle(companyName, subject, scripCode)
+      : `${card.title} | Bsenexus`);
+  let description = pilot ? pilot.approvedSummary : `${shareTitle}${displayDate ? ` (${displayDate})` : ''}. `;
+  if (!pilot) {
+    if (aiSummary && aiSummary.trim()) {
+      description += aiSummary.trim().replace(/\s+/g, ' ');
+    } else if (details && details.trim() && details.trim() !== subject.trim()) {
+      description += details.trim().replace(/\s+/g, ' ');
+    } else {
+      description += `Official regulatory disclosure filed with BSE India. Track corporate announcements on Bsenexus.`;
+    }
+    if (description.length > 158) {
+      description = description.slice(0, 155).trim() + '...';
+    }
   }
 
   // FIX 6 (a): 5 Related announcements block (same company first, then same sector/category)
@@ -400,10 +428,7 @@ async function renderAnnouncementPage(announcement: any, newsId: string, canonic
 
   const canonicalUrl = canonicalOverride
     || `https://bsenexus.in/announcement/${encodeURIComponent(newsId)}`;
-  const isBatchTest = newsId.toLowerCase().includes('batch_test_');
-  const robotsMeta = isBatchTest
-    ? '<meta name="robots" content="noindex, nofollow">'
-    : '<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">';
+  const robotsMeta = `<meta name="robots" content="${escapeHtmlAttr(indexDecision.robots)}">`;
 
   // JSON-LD NewsArticle Structured Data
   const jsonLd = {
@@ -766,10 +791,20 @@ ${scriptSafeJson(JSON.stringify(jsonLd, null, 2))}
         ${publishedIso ? `<time class="timestamp" datetime="${escapeHtmlAttr(publishedIso)}">${escapeHtmlText(displayDate)}</time>` : '<span class="timestamp">Publication time unavailable</span>'}
       </div>
 
-      <h1>${escapeHtmlText(companyName)}</h1>
+      <h1>${escapeHtmlText(pilot ? pilot.conciseEventTitle : companyName)}</h1>
       <h2 class="subject">${escapeHtmlText(subject)}</h2>
 
-      ${aiSummary ? `
+      ${pilot ? `
+      <div class="ai-box">
+        <div class="ai-title">Verified Disclosure Summary</div>
+        <div class="ai-body">
+          <p>${escapeHtmlText(pilot.approvedSummary)}</p>
+          <p style="margin-top:10px;font-size:0.8125rem;color:#334155;"><strong>Issuer:</strong> ${escapeHtmlText(companyName)}${scripCode ? ` (BSE: ${escapeHtmlText(String(scripCode))})` : ''} · <strong>Category:</strong> ${escapeHtmlText(pilot.disclosureCategory)}</p>
+          <p style="margin-top:6px;font-size:0.8125rem;color:#475569;">${escapeHtmlText(pilot.timestampDistinctionNote)}${ingestedDisplay ? ` App ingestion time: ${escapeHtmlText(ingestedDisplay)}.` : ''}</p>
+          <p style="margin-top:6px;font-size:0.8125rem;color:#475569;">${escapeHtmlText(pilot.primarySourceNote)}</p>
+        </div>
+      </div>
+      ` : aiSummary ? `
       <div class="ai-box">
         <div class="ai-title">⚡ AI Financial Summary &amp; Key Highlights</div>
         <div class="ai-body">${escapeHtmlText(aiSummary)}</div>
@@ -812,6 +847,11 @@ ${scriptSafeJson(JSON.stringify(jsonLd, null, 2))}
         ${pdfLink ? `
         <a href="${escapeHtmlAttr(pdfLink)}" target="_blank" rel="noopener noreferrer" class="pdf-btn">
           📄 View Official BSE Filing (PDF) &nearr;
+        </a>
+        ` : ''}
+        ${validSymbol ? `
+        <a href="/company/${escapeHtmlAttr(encodeURIComponent(validSymbol))}" class="terminal-link">
+          View ${escapeHtmlText(companyName)} company hub &rarr;
         </a>
         ` : ''}
         <a href="https://bsenexus.in/?tab=announcements" class="terminal-link">
@@ -1525,11 +1565,15 @@ ${scriptSafeJson(jsonLd)}
         <h2 class="section-label">Corporate Actions &amp; Regulatory Filings</h2>
         <div class="filings-list">
           ${recentFilings.slice(0, 20).map((f: any) => {
-            const fId = f.id || f.newsId || '';
-            const fSub = f.subject || `${venue} Corporate Announcement`;
+            const fId = String(f.id || f.newsId || '').trim();
+            const pilot = typeof matchEditorialPilotFiling === 'function' && fId ? matchEditorialPilotFiling(f, fId) : null;
+            const fSub = pilot ? pilot.hubAnchorText : (f.subject || `${venue} Corporate Announcement`);
             const fPublishedAt = f.publicationTimestamp ?? parseFilingTimestamp(f.bseTime);
             const fDate = fPublishedAt ? formatFullDateTime(fPublishedAt) : 'Publication time unavailable';
-            return `<a href="/announcement/${escapeHtmlAttr(encodeURIComponent(fId))}" class="filing-item">
+            const href = pilot && /^[A-Z0-9&.-]{2,20}$/.test(symbol)
+              ? `/filing/${escapeHtmlAttr(encodeURIComponent(symbol))}/${escapeHtmlAttr(encodeURIComponent(fId))}`
+              : `/announcement/${escapeHtmlAttr(encodeURIComponent(fId))}`;
+            return `<a href="${href}" class="filing-item">
               <span class="filing-sub">${escapeHtmlText(fSub)}</span>
               <time class="filing-date">📅 ${escapeHtmlText(fDate)}</time>
             </a>`;
@@ -1791,7 +1835,7 @@ export function renderFaqPage(): string {
     },
     {
       q: "Best API or alert tracker for BSE corporate announcements?",
-      a: "Bsenexus provides an independent, low-latency financial intelligence terminal featuring real-time automated 15s BSE polling, neural Gemini AI metric extraction, custom watchlists, Telegram bot webhooks, and embeddable widgets. You can track all corporate announcements for free without requiring custom programming or expensive financial terminals."
+      a: "Bsenexus provides an independent financial intelligence terminal that publishes BSE disclosures as soon as we receive the exchange filing, with neural Gemini AI metric extraction, custom watchlists, Telegram bot webhooks, and embeddable widgets. You can track corporate announcements for free without requiring custom programming or expensive financial terminals."
     }
   ];
 
@@ -5397,72 +5441,54 @@ app.get(['/sitemap.xml', '/sitemap', '/sitemap_index.xml', '/sitemap.txt'], (_re
   res.send(xml);
 });
 
-// 1. Tiered Core Static Pages & Market Guides Sitemap (/sitemap-core.xml)
+// 1. Tiered Core Static Pages & Market Guides Sitemap (/sitemap-core.xml) — prebuilt & cached
 app.get('/sitemap-core.xml', async (_req, res) => {
-  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
-  const staticUrls = [
-    { loc: 'https://bsenexus.in/', priority: '1.0', changefreq: 'daily' },
-    { loc: 'https://bsenexus.in/announcements', priority: '0.9', changefreq: 'hourly' },
-    { loc: 'https://bsenexus.in/results-calendar', priority: '0.9', changefreq: 'daily' },
-    { loc: 'https://bsenexus.in/watchlist', priority: '0.8', changefreq: 'weekly' },
-    { loc: 'https://bsenexus.in/companies', priority: '0.8', changefreq: 'weekly' },
-    { loc: 'https://bsenexus.in/pricing', priority: '0.8', changefreq: 'weekly' },
-    { loc: 'https://bsenexus.in/guides', priority: '0.8', changefreq: 'weekly' },
-    { loc: 'https://bsenexus.in/faq', priority: '0.7', changefreq: 'monthly' },
-    { loc: 'https://bsenexus.in/about', priority: '0.8', changefreq: 'monthly' },
-    { loc: 'https://bsenexus.in/contact', priority: '0.8', changefreq: 'monthly' },
-    { loc: 'https://bsenexus.in/disclaimer', priority: '0.8', changefreq: 'monthly' },
-    { loc: 'https://bsenexus.in/privacy-policy', priority: '0.7', changefreq: 'monthly' },
-    { loc: 'https://bsenexus.in/terms', priority: '0.7', changefreq: 'monthly' },
-    { loc: 'https://bsenexus.in/plugin', priority: '0.8', changefreq: 'weekly' },
-  ];
-  for (const page of staticUrls) {
-    xml += `  <url>\n    <loc>${page.loc}</loc>\n    <changefreq>${page.changefreq}</changefreq>\n    <priority>${page.priority}</priority>\n  </url>\n`;
-  }
-  try {
-    for (const guide of getIndexableMarketGuides()) {
-      const slug = guide.slug || guide.id;
-      if (!slug) continue;
-      xml += `  <url>\n    <loc>https://bsenexus.in/guides/${escapeHtmlAttr(slug)}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
+  const { xml, hit } = await getCachedSitemapXml('core', 10 * 60 * 1000, () => {
+    let guides: Array<{ slug?: string; id?: string; updatedAt?: string }> = [];
+    try {
+      guides = getIndexableMarketGuides() as any[];
+    } catch (err) {
+      console.warn('Error adding guides to core sitemap:', err);
     }
-  } catch (err) {
-    console.warn('Error adding guides to core sitemap:', err);
-  }
-  xml += `</urlset>`;
+    return buildCoreSitemapXml(guides);
+  });
   res.type('application/xml; charset=utf-8');
+  res.setHeader('X-Sitemap-Cache', hit ? 'HIT' : 'MISS');
   res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=3600');
   res.send(xml);
 });
 
-// 3. High-impact SEBI Reg 30 Filings from the last 7 days (/sitemap-filings-hot.xml)
+// 3. High-impact SEBI Reg 30 Filings & Approved Editorial Pilots (/sitemap-filings-hot.xml)
+// Cached for 3 minutes so crawler bursts never hit the archive on every request,
+// and filtered by evaluateFilingIndexability so zero noindex/error URLs can slip in.
 app.get('/sitemap-filings-hot.xml', async (_req, res) => {
-  const now = Date.now();
-  const sevenDaysAgo = now - 7 * 24 * 60 * 60 * 1000;
-  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
-
-  try {
-    const recent = await getRecentAnnouncements(500);
-    const seenIds = new Set<string>();
-    for (const ann of recent) {
-      const newsId = ann.id || ann.newsId;
-      if (!newsId || seenIds.has(newsId)) continue;
-      if (newsId.toLowerCase().includes('batch_test_')) continue;
-      seenIds.add(newsId);
-
-      const pubTs=parseFilingTimestamp(ann.bseTime);
-      if(!pubTs||pubTs<sevenDaysAgo||pubTs>now||!String(ann.companyName||ann.SLONGNAME||'').trim()||
-        !String(ann.subject||ann.NEWSSUB||'').trim()||!String(ann.pdfLink||ann.ATTACHMENTNAME||ann.attachmentUrl||'').trim())continue;
-      const annSymbol=String(ann.symbol||ann.scrip_id||'').trim().toUpperCase();
-      const route=/^[A-Z0-9&.-]{2,20}$/.test(annSymbol)?'filing/'+encodeURIComponent(annSymbol):'announcement';
-      const filingLoc='https://bsenexus.in/'+route+'/'+encodeURIComponent(newsId);
-      xml+=`  <url><loc>${escapeHtmlAttr(filingLoc)}</loc></url>\n`;
+  const { xml, hit } = await getCachedSitemapXml('filings-hot', 3 * 60 * 1000, async () => {
+    try {
+      const recent = await getRecentAnnouncements(500);
+      const pilotRows: any[] = [];
+      for (const pilot of EDITORIAL_PILOT_FILINGS) {
+        if (!pilot.editorialApproved) continue;
+        for (const pilotId of pilot.knownNewsIds) {
+          try {
+            const row = await getAnnouncementById(pilotId);
+            if (row) {
+              pilotRows.push({
+                ...row,
+                id: row.id || row.newsId || pilotId,
+                symbol: row.symbol || row.scrip_id || pilot.symbol,
+              });
+            }
+          } catch {}
+        }
+      }
+      return buildHotFilingsSitemapXml([...pilotRows, ...recent], Date.now());
+    } catch (err) {
+      console.warn('Error generating hot filings sitemap:', err);
+      return buildHotFilingsSitemapXml([], Date.now());
     }
-  } catch (err) {
-    console.warn('Error generating hot filings sitemap:', err);
-  }
-
-  xml += `</urlset>`;
+  });
   res.type('application/xml; charset=utf-8');
+  res.setHeader('X-Sitemap-Cache', hit ? 'HIT' : 'MISS');
   res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=1800, stale-while-revalidate=1800');
   res.send(xml);
 });
@@ -6313,40 +6339,25 @@ app.get('/embed/widget', async (req, res) => {
   }
 });
 
-// Segmented XML Sitemap for Programmatic Stock/Company Pages
-app.get('/sitemap-companies.xml', (_req, res) => {
-  const stockEntries = getAllStockEntries();
-  const seenSymbols = new Set<string>();
-
-  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
-  for (const entry of [...DIRECTORY_COMPANIES, ...stockEntries]) {
-    const sym = entry.symbol?.trim().toUpperCase();
-    if (!sym || seenSymbols.has(sym)  || sym === 'BAJAJAUTO' || sym === 'JBMMA' || sym === 'ZOMATO'|| !/^[A-Z0-9&.-]{2,20}$/.test(sym)) continue;
-    seenSymbols.add(sym);
-    xml += `  <url>\n    <loc>https://bsenexus.in/company/${escapeHtmlAttr(encodeURIComponent(sym))}</loc>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
-  }
-  xml += `</urlset>`;
-
+// Segmented XML Sitemap for Programmatic Stock/Company Pages — prebuilt & cached
+app.get('/sitemap-companies.xml', async (_req, res) => {
+  const { xml, hit } = await getCachedSitemapXml('companies', 30 * 60 * 1000, () => {
+    const stockEntries = getAllStockEntries();
+    return buildCompaniesSitemapXml([...DIRECTORY_COMPANIES, ...stockEntries]);
+  });
   res.type('application/xml; charset=utf-8');
+  res.setHeader('X-Sitemap-Cache', hit ? 'HIT' : 'MISS');
   res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=3600');
   res.send(xml);
 });
 
-// Segmented XML Sitemap for Educational Market Guides
-app.get('/sitemap-guides.xml', (_req, res) => {
-  const todayStr = new Date().toISOString().split('T')[0];
-  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
-  xml += `  <url>\n    <loc>https://bsenexus.in/pricing</loc>\n    <lastmod>${todayStr}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.9</priority>\n  </url>\n`;
-  xml += `  <url>\n    <loc>https://bsenexus.in/guides</loc>\n    <lastmod>${todayStr}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.9</priority>\n  </url>\n`;
-  xml += `  <url>\n    <loc>https://bsenexus.in/faq</loc>\n    <lastmod>${todayStr}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
-  for (const guide of getIndexableMarketGuides()) {
-    const slug = guide.slug || guide.id;
-    if (!slug) continue;
-    xml += `  <url>\n    <loc>https://bsenexus.in/guides/${escapeHtmlAttr(slug)}</loc>\n    <lastmod>${todayStr}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
-  }
-  xml += `</urlset>`;
-
+// Segmented XML Sitemap for Educational Market Guides — cached, no fake wall-clock lastmod
+app.get('/sitemap-guides.xml', async (_req, res) => {
+  const { xml, hit } = await getCachedSitemapXml('guides', 30 * 60 * 1000, () => {
+    return buildGuidesSitemapXml(getIndexableMarketGuides() as any[]);
+  });
   res.type('application/xml; charset=utf-8');
+  res.setHeader('X-Sitemap-Cache', hit ? 'HIT' : 'MISS');
   res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=3600');
   res.send(xml);
 });

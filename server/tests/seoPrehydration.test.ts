@@ -46,12 +46,12 @@ describe('Server-Side SEO Pre-Hydration & Validation Architecture', () => {
     const mockTemplate = `<!DOCTYPE html><html><head><title>Bsenexus</title></head><body><div id="root"></div></body></html>`;
     const html = prerenderFilingHtml(mockAnnouncement, 'RELIANCE', 'ann_500325_20261014_01', mockTemplate);
 
-    // Title & Canonical
-    assert.ok(html.includes('<title>Reliance Industries Limited: Outcome of Board Meeting - Financial Results | Bsenexus</title>'));
+    // Title & Canonical (event-first, no duplicate issuer)
+    assert.ok(html.includes('<title>Outcome of Board Meeting - Financial Results — Reliance Industries Limited | Bsenexus</title>'));
     assert.ok(html.includes('<link rel="canonical" href="https://bsenexus.in/filing/RELIANCE/ann_500325_20261014_01"'));
 
     // OpenGraph & Twitter
-    assert.ok(html.includes('<meta property="og:title" content="Reliance Industries Limited: Outcome of Board Meeting - Financial Results"'));
+    assert.ok(html.includes('<meta property="og:title" content="Outcome of Board Meeting - Financial Results — Reliance Industries Limited"'));
     assert.ok(html.includes('<meta property="og:type" content="article"'));
     assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image"'));
 

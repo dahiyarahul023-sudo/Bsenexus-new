@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { RefreshCw, TrendingUp, TrendingDown, Pause, Play } from 'lucide-react';
 import { useMarketIndices, MarketIndexItem } from '../../hooks/useMarketIndices';
+import { resolveTickerSessionChip } from '../../shared/marketTimings';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -21,7 +22,7 @@ export function MarketTickerTape({
   compact = false,
   bseLatency = 85
 }: MarketTickerTapeProps) {
-  const { indices, isMarketOpen, marketSession, marketStatusText, sessionBadge, stale, loading, refresh } = useMarketIndices();
+  const { indices, marketSession, marketPhase, marketStatusText, sessionBadge, stale, loading, refresh } = useMarketIndices();
   const [paused, setPaused] = useState(false);
 
   const formatPrice = (idx: MarketIndexItem) => {
@@ -59,49 +60,46 @@ export function MarketTickerTape({
   };
 
   const getSessionBadgeStyle = () => {
-    if (!indices.length || stale) return { dotBg: 'bg-slate-400', ping: false, label: stale ? 'CACHED / STALE' : loading ? 'LOADING DATA' : 'BSE SYNCING', color: 'text-slate-500', badgeBg: 'bg-slate-100' };
-    switch (marketSession) {
-      case 'REGULAR':
-        return {
-          dotBg: 'bg-emerald-500',
-          ping: true,
-          label: 'BSE/NSE LIVE',
-          color: 'text-emerald-600 dark:text-emerald-400',
-          badgeBg: 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60'
-        };
-      case 'CLOSING_WINDOW_10MIN':
-        return {
-          dotBg: 'bg-amber-500',
-          ping: true,
-          label: '10-MIN POST-CLOSE',
-          color: 'text-amber-600 dark:text-amber-400',
-          badgeBg: 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60'
-        };
-      case 'POST_MARKET':
-        return {
-          dotBg: 'bg-sky-500',
-          ping: false,
-          label: 'POST-CLOSE TRADE',
-          color: 'text-sky-600 dark:text-sky-400',
-          badgeBg: 'bg-sky-50 dark:bg-sky-950/40 border-sky-200 dark:border-sky-800/60'
-        };
-      case 'PRE_MARKET':
-        return {
-          dotBg: 'bg-cyan-500',
-          ping: true,
-          label: 'PRE-MARKET',
-          color: 'text-cyan-600 dark:text-cyan-400',
-          badgeBg: 'bg-cyan-50 dark:bg-cyan-950/40 border-cyan-200 dark:border-cyan-800/60'
-        };
-      default:
-        return {
-          dotBg: 'bg-slate-400',
-          ping: false,
-          label: sessionBadge || 'MARKET CLOSED',
-          color: 'text-slate-700 dark:text-slate-300',
-          badgeBg: 'bg-slate-100 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800'
-        };
-    }
+    const chip = resolveTickerSessionChip({
+      marketSession,
+      marketPhase,
+      sessionBadge,
+      hasIndices: indices.length > 0,
+      stale,
+      loading,
+    });
+    const toneStyles = {
+      emerald: {
+        dotBg: 'bg-emerald-500',
+        color: 'text-emerald-600 dark:text-emerald-400',
+        badgeBg: 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60',
+      },
+      amber: {
+        dotBg: 'bg-amber-500',
+        color: 'text-amber-600 dark:text-amber-400',
+        badgeBg: 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60',
+      },
+      sky: {
+        dotBg: 'bg-sky-500',
+        color: 'text-sky-600 dark:text-sky-400',
+        badgeBg: 'bg-sky-50 dark:bg-sky-950/40 border-sky-200 dark:border-sky-800/60',
+      },
+      cyan: {
+        dotBg: 'bg-cyan-500',
+        color: 'text-cyan-600 dark:text-cyan-400',
+        badgeBg: 'bg-cyan-50 dark:bg-cyan-950/40 border-cyan-200 dark:border-cyan-800/60',
+      },
+      slate: {
+        dotBg: 'bg-slate-400',
+        color: 'text-slate-700 dark:text-slate-300',
+        badgeBg: 'bg-slate-100 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800',
+      },
+    } as const;
+    return {
+      ...toneStyles[chip.tone],
+      ping: chip.ping,
+      label: chip.label,
+    };
   };
 
   const sessionStyle = getSessionBadgeStyle();

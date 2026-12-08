@@ -382,3 +382,253 @@ export function evaluateIndianMarketSession(
     totalMinutes,
   };
 }
+
+export type MarketCloseStatus =
+  | 'INTRADAY'
+  | 'PENDING_CLOSE'
+  | 'VERIFIED_CLOSE'
+  | 'MARKET_CLOSED';
+
+export type StorySessionType = 'MORNING' | 'INTRADAY' | 'CLOSING_PENDING' | 'CLOSING' | 'WEEKEND';
+
+export interface StorySessionState {
+  timing: MarketTimingStatus;
+  isMarketOpen: boolean;
+  isTradingDay: boolean;
+  phase: MarketSessionPhase;
+  marketSession: MarketSessionKind;
+  sessionBadge: string;
+  statusText: string;
+  sessionType: StorySessionType;
+  editionBadge: string;
+  editionLabel: string;
+  description: string;
+  closeStatus: MarketCloseStatus;
+  officialClosePending: boolean;
+  closeLabel: string;
+  shouldShowYesterdayMovers: boolean;
+  showMarketMoves: boolean;
+  storySessionId: string;
+}
+
+/**
+ * Single shared session-state evaluator for both the Story API and visual labels.
+ *
+ * Rules:
+ * - Never advertises a closing edition or full-day wrap while CTS (till 15:30),
+ *   CAS order entry (15:30-15:40), CAS matching/derivatives (15:40-15:45), or
+ *   post-close transition (15:45-15:50) is active.
+ * - Before verified same-exchange cash close (`verifiedCashClose === true`),
+ *   explicitly marks `officialClosePending: true` and `closeLabel: 'Official close pending'`.
+ */
+export function evaluateStoryMarketSession(
+  date: Date = new Date(),
+  options: {
+    holidayName?: string | null;
+    isMuhuratTrading?: boolean;
+    muhuratTiming?: string | null;
+    isIndexExpiryDay?: boolean;
+    verifiedCashClose?: boolean;
+  } = {}
+): StorySessionState {
+  const timing = evaluateIndianMarketSession(date, options);
+  const { phase, session, istDateKey, totalMinutes } = timing;
+  const verifiedCashClose = options.verifiedCashClose === true;
+
+  if (phase === 'WEEKEND' || phase === 'HOLIDAY' || phase === 'MUHURAT') {
+    const isHoliday = phase === 'HOLIDAY';
+    return {
+      timing,
+      isMarketOpen: false,
+      isTradingDay: false,
+      phase,
+      marketSession: session,
+      sessionBadge: timing.sessionBadge,
+      statusText: timing.statusText,
+      sessionType: 'WEEKEND',
+      editionBadge: isHoliday ? 'HOLIDAY EDITION' : phase === 'MUHURAT' ? 'MUHURAT EDITION' : 'WEEKEND EDITION',
+      editionLabel: isHoliday ? 'Holiday Market Radar' : 'Weekend Market Brief',
+      description: 'Market closed · Catalyst radar & verified disclosures',
+      closeStatus: 'MARKET_CLOSED',
+      officialClosePending: false,
+      closeLabel: isHoliday ? 'Market closed (Holiday)' : 'Market closed (Weekend)',
+      shouldShowYesterdayMovers: false,
+      showMarketMoves: false,
+      storySessionId: `${istDateKey}_weekend`,
+    };
+  }
+
+  if (phase === 'PRE_OPEN_ORDER' || phase === 'PRE_OPEN_DISCOVERY') {
+    return {
+      timing,
+      isMarketOpen: false,
+      isTradingDay: true,
+      phase,
+      marketSession: session,
+      sessionBadge: timing.sessionBadge,
+      statusText: timing.statusText,
+      sessionType: 'MORNING',
+      editionBadge: '09:00 AM PRE-OPEN EDITION',
+      editionLabel: 'Morning Market Radar',
+      description: 'Pre-open session · Official close pending · Board meetings & catalysts',
+      closeStatus: 'INTRADAY',
+      officialClosePending: true,
+      closeLabel: 'Official close pending',
+      shouldShowYesterdayMovers: false,
+      showMarketMoves: false,
+      storySessionId: `${istDateKey}_morning`,
+    };
+  }
+
+  if (phase === 'CTS_LIVE') {
+    return {
+      timing,
+      isMarketOpen: true,
+      isTradingDay: true,
+      phase,
+      marketSession: session,
+      sessionBadge: timing.sessionBadge,
+      statusText: timing.statusText,
+      sessionType: 'INTRADAY',
+      editionBadge: 'LIVE MARKET EDITION',
+      editionLabel: 'Live Intraday Market Pulse',
+      description: 'Continuous trading live (09:15–15:30 IST) · Official close pending',
+      closeStatus: 'INTRADAY',
+      officialClosePending: true,
+      closeLabel: 'Official close pending',
+      shouldShowYesterdayMovers: false,
+      showMarketMoves: false,
+      storySessionId: `${istDateKey}_intraday`,
+    };
+  }
+
+  if (
+    phase === 'CAS_ORDER_ENTRY' ||
+    phase === 'CAS_MATCHING_AND_DERIVATIVES' ||
+    phase === 'POST_CLOSE_TRANSITION'
+  ) {
+    const editionBadge =
+      phase === 'CAS_ORDER_ENTRY'
+        ? 'CLOSING AUCTION · CLOSE PENDING'
+        : phase === 'CAS_MATCHING_AND_DERIVATIVES'
+        ? 'CAS MATCHING · CLOSE PENDING'
+        : 'CLOSING PREP · CLOSE PENDING';
+    return {
+      timing,
+      isMarketOpen: false,
+      isTradingDay: true,
+      phase,
+      marketSession: session,
+      sessionBadge: timing.sessionBadge,
+      statusText: timing.statusText,
+      sessionType: 'CLOSING_PENDING',
+      editionBadge,
+      editionLabel: 'Closing Auction & Transition',
+      description: `Official close pending · ${timing.statusText}`,
+      closeStatus: 'PENDING_CLOSE',
+      officialClosePending: true,
+      closeLabel: 'Official close pending',
+      shouldShowYesterdayMovers: false,
+      showMarketMoves: true,
+      storySessionId: `${istDateKey}_close_pending`,
+    };
+  }
+
+  // POST_CLOSE_CASH (15:50-16:00) or after-hours CLOSED (after 16:00 or before 09:00 on trading day)
+  if (verifiedCashClose) {
+    return {
+      timing,
+      isMarketOpen: false,
+      isTradingDay: true,
+      phase,
+      marketSession: session,
+      sessionBadge: timing.sessionBadge,
+      statusText: timing.statusText,
+      sessionType: 'CLOSING',
+      editionBadge: phase === 'POST_CLOSE_CASH' ? 'POST-CLOSE EDITION' : 'CLOSING EDITION',
+      editionLabel: 'Verified Session Close & Movers',
+      description: 'Verified cash market close & session movers',
+      closeStatus: 'VERIFIED_CLOSE',
+      officialClosePending: false,
+      closeLabel: 'Verified cash close',
+      shouldShowYesterdayMovers: totalMinutes < 540,
+      showMarketMoves: true,
+      storySessionId: `${istDateKey}_closing`,
+    };
+  }
+
+  return {
+    timing,
+    isMarketOpen: false,
+    isTradingDay: true,
+    phase,
+    marketSession: session,
+    sessionBadge: timing.sessionBadge,
+    statusText: timing.statusText,
+    sessionType: 'CLOSING_PENDING',
+    editionBadge:
+      phase === 'POST_CLOSE_CASH' ? 'POST-CLOSE · CLOSE PENDING' : 'OFFICIAL CLOSE PENDING',
+    editionLabel: 'Post-Session Snapshot (Official Close Pending)',
+    description: 'Official close pending — awaiting verified same-exchange cash close',
+    closeStatus: 'PENDING_CLOSE',
+    officialClosePending: true,
+    closeLabel: 'Official close pending',
+    shouldShowYesterdayMovers: totalMinutes < 540,
+    showMarketMoves: true,
+    storySessionId: `${istDateKey}_close_pending`,
+  };
+}
+
+export interface TickerSessionChip {
+  tone: 'emerald' | 'amber' | 'sky' | 'cyan' | 'slate';
+  ping: boolean;
+  label: string;
+}
+
+/**
+ * Resolves the MarketTickerTape primary session chip from the same session state
+ * returned by the Market Status / Indices API so the visual chip never contradicts
+ * the API during CAS 2.0 auction (15:30-15:40), matching (15:40-15:45), or
+ * post-close transition (15:45-15:50).
+ */
+export function resolveTickerSessionChip(params: {
+  marketSession: MarketSessionKind;
+  marketPhase?: MarketSessionPhase;
+  sessionBadge?: string;
+  hasIndices: boolean;
+  stale?: boolean;
+  loading?: boolean;
+}): TickerSessionChip {
+  if (!params.hasIndices || params.stale) {
+    return {
+      tone: 'slate',
+      ping: false,
+      label: params.stale ? 'CACHED / STALE' : params.loading ? 'LOADING DATA' : 'BSE SYNCING',
+    };
+  }
+
+  const badge = (params.sessionBadge || '').trim();
+  const phase = params.marketPhase;
+
+  if (phase === 'CTS_LIVE' || (!phase && params.marketSession === 'REGULAR')) {
+    return { tone: 'emerald', ping: true, label: badge || 'MARKET LIVE' };
+  }
+  if (phase === 'PRE_OPEN_ORDER' || phase === 'PRE_OPEN_DISCOVERY' || (!phase && params.marketSession === 'PRE_MARKET')) {
+    return { tone: 'cyan', ping: true, label: badge || 'PRE-OPEN' };
+  }
+  if (phase === 'CAS_ORDER_ENTRY' || (!phase && params.marketSession === 'CLOSING_WINDOW_10MIN')) {
+    return { tone: 'amber', ping: true, label: badge || 'CLOSING AUCTION' };
+  }
+  if (phase === 'CAS_MATCHING_AND_DERIVATIVES') {
+    return { tone: 'amber', ping: true, label: badge || 'CAS MATCHING' };
+  }
+  if (phase === 'POST_CLOSE_TRANSITION') {
+    return { tone: 'amber', ping: false, label: badge || 'CLOSING PREP' };
+  }
+  if (phase === 'POST_CLOSE_CASH' || (!phase && params.marketSession === 'POST_MARKET')) {
+    return { tone: 'sky', ping: false, label: badge || 'POST-CLOSE' };
+  }
+
+  return { tone: 'slate', ping: false, label: badge || 'CLOSED' };
+}
+
