@@ -178,9 +178,13 @@ try {
    assert.equal(await dock.locator('[aria-current="page"]').count(),1);
    const activeBox=await tab.boundingBox();
    assert.equal(Math.round(original.width),Math.round(activeBox.width));
-   tones.push(await tab.evaluate(e=>getComputedStyle(e).color));
+   // Compare the settled colour, never a sampled frame during a CSS transition.
+   await tab.evaluate(e=>Promise.allSettled(e.getAnimations().map(animation=>animation.finished)));
+   const tone=await tab.evaluate(e=>getComputedStyle(e).color);
+   assert.notEqual(tone,await dock.locator('button:not([aria-current="page"])').first().evaluate(e=>getComputedStyle(e).color));
+   tones.push(tone);
  }
- assert.ok(new Set(tones).size>=4,'distinct selected control accents');
+ assert.equal(new Set(tones).size,1,'one consistent selected accent on all five tabs '+tones.join(', '));
  await settings.getByRole('button',{name:'Pro subscriber, replay badge shimmer'}).click();
  assert.equal(await dock.getByRole('button',{name:/News/}).getAttribute('aria-current'),'page');
  const pro = settings.getByRole('button',{name:/Pro subscriber/});

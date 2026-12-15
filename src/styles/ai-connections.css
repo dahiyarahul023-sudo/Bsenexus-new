@@ -553,3 +553,18 @@
     padding-left: 0;
   }
 }
+
+.ai-connect-page .ai-connect-intro h1 { font-size: clamp(1.5rem, 4vw, 2.1rem); text-wrap: balance; }
+.ai-connect-page .ai-connect-intro p { max-width: 52ch; line-height: 1.5; }
+.ai-connect-summary { min-width: 0; padding: 6px 18px 16px; border-radius: 16px; border: 1px solid #94a3b852; font-size: 14px; overflow-wrap: anywhere; }
+.ai-connect-summary small { display: block; margin-top: 4px; line-height: 1.55; }
+.ai-connect-page #ai-approved-title { scroll-margin-top: 90px; }
+.ai-connect-page fieldset label { min-height: 44px; }
+.ai-connect-page input[type="checkbox"] { flex-shrink: 0; }
+@media (max-width: 560px) {
+  .ai-connect-page .ai-connect-main { gap: 16px; padding-top: 16px; }
+  .ai-connect-page .ai-connect-intro { gap: 6px; }
+  .ai-connect-page .ai-connect-card { padding: 16px; gap: 12px; }
+  .ai-connect-page .ai-connect-button { min-height: 44px; }
+  .ai-connect-page .ai-connect-setup .ai-connect-steps { gap: 16px; }
+}

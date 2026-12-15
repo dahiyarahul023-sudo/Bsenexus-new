@@ -79,16 +79,23 @@ export function OvernightAdrView({ snapshot, watched = [], onOpenCompany, onOpen
 export function OvernightAdr({ active = true, watched, onOpenCompany, density = 'compact', watchlistOnly = false }: {
   active?: boolean; watched?: string[]; onOpenCompany: (company: StoryCompany) => void; density?: FeedDensity; watchlistOnly?: boolean;
 }) {
-  const state = useAdrSnapshot(active);
+  const state = useAdrSnapshot(active && (!watchlistOnly || Boolean(watched?.length)));
   const [storyOpen, setStoryOpen] = useState(false);
   useEffect(() => { if (!active) setStoryOpen(false); }, [active]);
   if (watchlistOnly && !watched?.length) return null;
   return <div className="adr-owner">
     {state.snapshot ? <OvernightAdrView watchlistOnly={watchlistOnly} snapshot={state.snapshot} density={density} watched={watched} onOpenCompany={onOpenCompany} onOpenStory={watchlistOnly ? undefined : () => setStoryOpen(true)} />
-      : <section className={`adr-panel ${heliosCard}`} aria-label="Overnight ADR"><h2 className="adr-loading-title">Overnight ADR</h2>{state.loading ? <div className="adr-skeleton" role="status" aria-label="Loading ADR quotes"><span /><span /><span /></div> : <p className="adr-status">No verified US close is available yet.</p>}</section>}
+      : <section className={`adr-panel ${heliosCard}`} aria-label="Overnight ADR">
+          <h2 className="adr-loading-title">Overnight ADR</h2>
+          {state.loading ? <div className="adr-skeleton" role="status" aria-label="Loading ADR quotes"><span /><span /><span /></div>
+            : <div className="adr-recovery" role="status">
+                <span>{state.error ? 'Could not check the latest US close.' : 'No verified US close yet.'}</span>
+                <button type="button" onClick={() => void state.retry(true)}><RefreshCw size={16} /> Retry ADR quotes</button>
+              </div>}
+        </section>}
     {active && storyOpen && <React.Suspense fallback={<p role="status">Opening market story…</p>}><MarketStory isOpen initialChapterId="market-pulse" onClose={() => setStoryOpen(false)}
       onOpenCompanyIntel={(scripCode, symbol, name) => onOpenCompany({ scripCode, symbol: symbol || '', name: name || symbol || '' })} /></React.Suspense>}
-    {(state.error || state.degraded) && <div className="adr-recovery" role="status">{state.snapshot && state.error && <span>{state.error}</span>}<button type="button" disabled={state.loading} onClick={() => void state.retry(true)}><RefreshCw size={16} /> {state.loading ? "Checking quotes…" : "Retry ADR quotes"}</button></div>}
+    {state.snapshot && (state.error || state.degraded) && <div className="adr-recovery" role="status">{state.snapshot && state.error && <span>{state.error}</span>}<button type="button" disabled={state.loading} onClick={() => void state.retry(true)}><RefreshCw size={16} /> {state.loading ? "Checking quotes…" : "Retry ADR quotes"}</button></div>}
   </div>;
 }
 function CompanyAdrContent({ symbol }: { symbol: string }) {

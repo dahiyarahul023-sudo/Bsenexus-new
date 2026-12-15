@@ -16,9 +16,9 @@ interface ModernAuthCardProps {
 
 function AuthBrand() {
   return (
-    <div className="flex items-center gap-2.5 bg-slate-100 px-5 py-3 pr-16 sm:px-8">
+    <div className="flex items-center gap-2.5 px-5 pt-5 pb-1 pr-16 sm:px-8">
       <BseNexusLogo className="h-7 w-7 shrink-0" />
-      <span className="text-sm font-bold tracking-tight text-slate-800">BSE Nexus</span>
+      <span className="text-base font-bold tracking-tight text-slate-800 dark:text-white">BSE Nexus</span>
     </div>
   );
 }
@@ -36,17 +36,17 @@ function GoogleIcon({ className = 'w-5 h-5' }: { className?: string }) {
 
 // Shared field / button styling (wavy.ai card language)
 const inputCls =
-  'w-full h-[52px] px-4 rounded-[14px] border border-slate-200 bg-white text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition';
+  'w-full h-[52px] px-4 rounded-[14px] border border-slate-200 bg-white dark:bg-slate-800 dark:text-white dark:border-slate-600 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition';
 const submitCls =
-  'w-full h-[52px] rounded-[14px] bg-[#1c1917] hover:bg-black text-white font-semibold text-[15px] flex items-center justify-center gap-2 transition motion-safe:active:scale-[0.98] disabled:opacity-60 cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2';
+  'w-full h-[52px] rounded-[14px] bg-teal-800 hover:bg-teal-900 dark:bg-teal-300 dark:text-slate-950 dark:hover:bg-teal-200 text-white font-semibold text-[15px] flex items-center justify-center gap-2 transition motion-safe:active:scale-[0.98] disabled:opacity-60 cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2';
 const socialCls =
-  'h-[52px] rounded-[14px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm flex items-center justify-center gap-2 transition motion-safe:active:scale-[0.98] disabled:opacity-60 cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-300';
+  'h-[52px] rounded-[14px] bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-white font-semibold text-sm flex items-center justify-center gap-2 transition motion-safe:active:scale-[0.98] disabled:opacity-60 cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-300';
 
 function OrDivider() {
   return (
     <div className="relative flex items-center justify-center my-1" aria-hidden="true">
       <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-slate-900/15" />
-      <span className="relative bg-white px-3 text-xs font-medium text-slate-500">Or</span>
+      <span className="relative bg-white dark:bg-slate-900 dark:text-slate-300 px-3 text-xs font-medium text-slate-500">Or</span>
     </div>
   );
 }
@@ -83,6 +83,7 @@ export function ModernAuthCard({
   const isInIframe = typeof window !== 'undefined' && window.self !== window.top;
 
   const [isLoading, setIsLoading] = useState(false);
+  const [provider, setProvider] = useState<'google' | 'guest' | null>(null);
   const [isCheckingUsername, setIsCheckingUsername] = useState(false);
   const [usernameAvailability, setUsernameAvailability] = useState<{
     available?: boolean;
@@ -188,6 +189,7 @@ export function ModernAuthCard({
     setAuthErrorCode(null);
     setUnauthorizedDomain(null);
     setRecaptchaErrorMsg(null);
+    setProvider('google');
     setIsLoading(true);
 
     try {
@@ -208,17 +210,16 @@ export function ModernAuthCard({
     } catch (err: any) {
       setError(err?.message || 'Google sign-in encountered an error.');
     } finally {
+      setProvider(null);
       setIsLoading(false);
     }
   };
 
   const handleGuestLogin = async () => {
     if (isLoading) return;
+    setProvider('guest');
     setIsLoading(true);
-    setError('');
-    if (typeof window !== 'undefined') {
-      sessionStorage.setItem('bse_guest_active_session', 'true');
-    }
+    setError(null);
     try {
       const res = await quickDemoLogin('Guest');
       if (res?.success) {
@@ -227,7 +228,10 @@ export function ModernAuthCard({
       } else {
         setError(res?.error || 'Could not start guest session.');
       }
+    } catch {
+      setError('Could not start guest session. Please try again.');
     } finally {
+      setProvider(null);
       setIsLoading(false);
     }
   };
@@ -442,7 +446,7 @@ export function ModernAuthCard({
   const isSignIn = authMode === 'signin';
 
   return (
-    <div className={mode === 'modal' ? 'relative w-full bg-white' : 'relative mx-auto w-full max-w-[500px] overflow-hidden rounded-[24px] bg-white shadow-xl'}>
+    <div data-auth-card="" className={mode === 'modal' ? 'relative w-full bg-white dark:bg-slate-900' : 'relative mx-auto w-full max-w-[500px] overflow-hidden rounded-[24px] bg-white dark:bg-slate-900 shadow-xl'}>
 
       {/* Close button (modal mode) */}
       {mode === 'modal' && (
@@ -450,7 +454,7 @@ export function ModernAuthCard({
           type="button"
           onClick={handleClose}
           aria-label="Close"
-          className="absolute right-1.5 top-1 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-white hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-slate-700"
+          className="absolute right-2 top-2 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-slate-600 dark:text-slate-300 transition-colors hover:bg-white hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-slate-700"
         >
           <X className="w-4 h-4" />
         </button>
@@ -459,33 +463,35 @@ export function ModernAuthCard({
       <AuthBrand />
 
       {/* Form body */}
-      <div className="px-4 pb-5 pt-3 sm:px-8 sm:pb-8 sm:pt-5">
-        <h2 id={mode === 'modal' ? 'auth-modal-title' : undefined} className="text-center text-lg font-bold text-slate-900">
-          {isSignIn ? 'Login to your account' : 'Create your account'}
+      <div className="px-4 pb-5 pt-1 sm:px-8 sm:pb-7 sm:pt-2">
+        <h2 id={mode === 'modal' ? 'auth-modal-title' : undefined} className="sr-only">
+          {isSignIn ? 'Sign in to BSE Nexus' : 'Create your account'}
         </h2>
 
         {/* Sign in / Create account tabs */}
-        <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-100 mt-3 mb-3" role="group" aria-label="Authentication mode">
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 mt-3 mb-4" role="group" aria-label="Authentication mode">
           <button
             type="button"
+            disabled={isLoading}
             aria-pressed={isSignIn}
             onClick={() => { setAuthMode('signin'); setError(null); }}
             className={`min-h-11 py-2 rounded-xl text-sm transition-colors cursor-pointer ${
               isSignIn
-                ? 'bg-white text-slate-900 shadow-sm font-bold'
-                : 'text-slate-500 hover:text-slate-800 font-medium'
+                ? 'bg-white dark:bg-slate-700 dark:text-white text-slate-900 shadow-sm font-bold'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-800 font-medium'
             }`}
           >
             Sign in
           </button>
           <button
             type="button"
+            disabled={isLoading}
             aria-pressed={!isSignIn}
             onClick={() => { setAuthMode('signup'); setError(null); }}
             className={`min-h-11 py-2 rounded-xl text-sm transition-colors cursor-pointer ${
               !isSignIn
-                ? 'bg-white text-slate-900 shadow-sm font-bold'
-                : 'text-slate-500 hover:text-slate-800 font-medium'
+                ? 'bg-white dark:bg-slate-700 dark:text-white text-slate-900 shadow-sm font-bold'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-800 font-medium'
             }`}
           >
             Create account
@@ -532,7 +538,7 @@ export function ModernAuthCard({
               </button>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-slate-600 px-0.5">
+            <div className="flex items-center justify-between gap-2 flex-wrap text-[13px] text-slate-600 dark:text-slate-300 px-0.5">
               <label className="flex items-center gap-1.5 cursor-pointer select-none">
                 <input
                   type="checkbox"
@@ -544,8 +550,8 @@ export function ModernAuthCard({
               </label>
               <button
                 type="button"
-                onClick={() => setError('Please sign in using Google or enter your registered account credentials.')}
-                className="text-slate-500 hover:text-slate-800 cursor-pointer"
+                onClick={() => setError('Use the same method you joined with. For Google accounts, choose Google below. For email accounts, enter your email or username and password.')}
+                className="min-h-11 text-teal-800 dark:text-teal-300 cursor-pointer"
               >
                 Sign-in help
               </button>
@@ -564,10 +570,10 @@ export function ModernAuthCard({
                   <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden="true" />
                   <span>Verifying security...</span>
                 </>
-              ) : isLoading ? (
+              ) : isLoading && !provider ? (
                 <span>Signing in...</span>
               ) : (
-                <span>Login</span>
+                <span>Sign in with email</span>
               )}
             </button>
 
@@ -580,12 +586,12 @@ export function ModernAuthCard({
                 disabled={isLoading}
                 className={socialCls}
               >
-                {isLoading ? (
+                {provider === 'google' ? (
                   <span className="animate-spin inline-block w-4 h-4 border-2 border-slate-500 border-t-transparent rounded-full" />
                 ) : (
                   <GoogleIcon />
                 )}
-                <span>{isLoading ? 'Wait...' : 'Google'}</span>
+                <span>{provider === 'google' ? 'Opening…' : 'Google'}</span>
               </button>
               <button
                 type="button"
@@ -595,7 +601,7 @@ export function ModernAuthCard({
                 title="View-only access to live BSE filings without account"
               >
                 <User className="w-5 h-5 text-slate-500" />
-                <span>{isLoading ? 'Wait...' : 'Guest'}</span>
+                <span>{provider === 'guest' ? 'Opening…' : 'Guest'}</span>
               </button>
             </div>
 
@@ -706,7 +712,7 @@ export function ModernAuthCard({
                   <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden="true" />
                   <span>Verifying security...</span>
                 </>
-              ) : isLoading ? (
+              ) : isLoading && !provider ? (
                 <span>Creating account...</span>
               ) : (
                 <span>Create account</span>
@@ -721,12 +727,12 @@ export function ModernAuthCard({
               disabled={isLoading}
               className={socialCls}
             >
-              {isLoading ? (
+              {provider === 'google' ? (
                 <span className="animate-spin inline-block w-4 h-4 border-2 border-slate-500 border-t-transparent rounded-full" />
               ) : (
                 <GoogleIcon />
               )}
-              <span>{isLoading ? 'Wait...' : 'Sign up with Google'}</span>
+              <span>{provider === 'google' ? 'Opening…' : 'Sign up with Google'}</span>
             </button>
 
             <RecaptchaNotice />
@@ -738,7 +744,7 @@ export function ModernAuthCard({
 }
 
 function RecaptchaNotice() {
-  return <p className="pt-1 text-center text-[10px] sm:text-[11px] text-slate-500 leading-normal">This site is protected by reCAPTCHA.</p>;
+  return <p className="pt-1 text-center text-xs text-slate-500 dark:text-slate-400 leading-normal">This site is protected by reCAPTCHA.</p>;
 }
 
 interface RecaptchaVerificationBoxProps {

@@ -99,9 +99,23 @@ const platformId = () => {
   const id = new URLSearchParams(window.location.search).get("ai") || "";
   return PLATFORMS.some((p) => p.id === id) ? id : "";
 };
+// Only display the public MCP endpoint. Dev servers may use loopback.
+function connectorUrl(raw: unknown) {
+  if (typeof raw !== "string") return null;
+  try {
+    const url = new URL(raw);
+    const loopback = url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
+    if ((!loopback && (url.protocol !== "https:" || url.port)) ||
+        url.username || url.password || raw.includes("#")) return null;
+    return url;
+  } catch { return null; }
+}
+
 function validStatus(data: any): data is Status {
+  const endpoint = connectorUrl(data?.mcpUrl);
   return (
-    data &&
+    data?.success === true &&
+    !!endpoint && endpoint.pathname === "/mcp" && !endpoint.search &&
     typeof data.plan === "string" &&
     typeof data.mcpUrl === "string" &&
     Number.isFinite(data.used) &&
@@ -209,6 +223,8 @@ export const AiPluginPage: React.FC<AiPluginPageProps> = ({
           { signal: controller.signal, cache: "no-store" },
         );
         const data = await response.json();
+        if (response.status === 401 || response.status === 403)
+          throw Object.assign(new Error("Sign in again to check your access."), { denied: true });
         if (!response.ok)
           throw Object.assign(
             new Error(data.error || "Could not load your connections."),
@@ -222,8 +238,12 @@ export const AiPluginPage: React.FC<AiPluginPageProps> = ({
           return;
         if (request) {
           if (
-            !Array.isArray(data.scopes) ||
-            !data.scopes.every((s: unknown) => typeof s === "string") ||
+            data?.success !== true ||
+            !Array.isArray(data.scopes) || !data.scopes.length ||
+            new Set(data.scopes).size !== data.scopes.length ||
+            (data.name != null && typeof data.name !== "string") ||
+            !connectorUrl(data.callbackOrigin) || connectorUrl(data.callbackOrigin)?.origin !== data.callbackOrigin ||
+            !data.scopes.every((s: unknown) => typeof s === "string" && !!s && typeof data.scopeLabels?.[s] === "string") ||
             typeof data.callbackOrigin !== "string" ||
             !data.scopeLabels ||
             !Object.values(data.scopeLabels).every((v) => typeof v === "string")
@@ -260,7 +280,7 @@ export const AiPluginPage: React.FC<AiPluginPageProps> = ({
         )
           setLoaded((old) => ({
             owner,
-            status: old?.owner === owner ? old.status : undefined,
+            status: !e.denied && old?.owner === owner ? old.status : undefined,
             loading: false,
             error: e.message || "Connection settings are unavailable.",
             code: e.code || "",
@@ -273,16 +293,19 @@ export const AiPluginPage: React.FC<AiPluginPageProps> = ({
     };
   }, [owner, signedIn, authLoading, request, retry]);
   useEffect(() => {
+    let lastFocus = 0;
     const refresh = () => {
-      if (!request && document.visibilityState === "visible" && !action.current)
+      if (signedIn && !request && document.visibilityState === "visible" && !action.current && Date.now() - lastFocus > 5000) {
+        lastFocus = Date.now();
         setRetry((n) => n + 1);
+      }
     };
     window.addEventListener("focus", refresh);
     return () => window.removeEventListener("focus", refresh);
-  }, [request]);
+  }, [request, signedIn]);
 
   const choose = (id: string) => {
-    if (!PLATFORMS.some((p) => p.id === id)) return;
+    if (selectedRef.current === id || !PLATFORMS.some((p) => p.id === id)) return;
     const url = new URL(window.location.href);
     url.searchParams.set("ai", id);
     window.history.pushState(null, "", url.pathname + url.search);
@@ -314,7 +337,7 @@ export const AiPluginPage: React.FC<AiPluginPageProps> = ({
       });
     }
   };
-  const perform = async (id: string, path: string, body: unknown) => {
+  const perform = async (id: string, path: string, body: { allow?: boolean; scopes?: string[]; request?: string }) => {
     if (action.current) return;
     const job = Symbol();
     action.current = job;
@@ -327,20 +350,25 @@ export const AiPluginPage: React.FC<AiPluginPageProps> = ({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      const data = await response.json();
-      if (!response.ok)
-        throw new Error(
-          data.error || "Could not complete this request. Please retry.",
-        );
+      const data = await response.json().catch(() => null);
+      if (!response.ok || data?.success !== true)
+        throw new Error("Could not confirm this change. Check your connections and try again.");
       if (
         ownerRef.current !== owner ||
         current !== epoch.current ||
         action.current !== job
       )
         return;
-      if (id === "consent") {
-        if (data.redirect) window.location.assign(data.redirect);
-        else {
+      if (body.allow !== undefined) {
+        if (body.allow) {
+          const target = connectorUrl(data.redirect);
+          if (!target || target.origin !== consent?.callbackOrigin ||
+              !target.searchParams.get("code") || target.searchParams.getAll("code").length !== 1 ||
+              data.cancelled || target.searchParams.has("error"))
+            throw new Error("Unexpected return address. Check approved access before starting again.");
+          window.location.assign(target.href);
+        } else {
+          if (data.cancelled !== true || data.redirect) throw new Error("Cancellation could not be confirmed. Please retry.");
           window.history.replaceState(null, "", "/plugin");
           setSearch("");
           setFeedback({
@@ -383,7 +411,9 @@ export const AiPluginPage: React.FC<AiPluginPageProps> = ({
   };
   const back = () => {
     if (request) {
-      window.location.assign("/plugin");
+      if (signedIn && consent) {
+        void perform("consent", "/api/ai/connections/authorize", { request, scopes, allow: false });
+      } else window.location.assign("/plugin");
       return;
     }
     if (onEnterTerminal) onEnterTerminal("settings");
@@ -400,9 +430,10 @@ export const AiPluginPage: React.FC<AiPluginPageProps> = ({
       <header className="ai-connect-header">
         <a href="/" className="ai-connect-brand">
           <BseNexusLogo className="w-9 h-9" />
-          <span>Bsenexus</span>
+          <span>BSE Nexus</span>
         </a>
         <button
+          disabled={!!busy || (!!request && initialLoading)}
           onClick={back}
           className="ai-connect-button ai-connect-secondary"
         >
@@ -423,8 +454,8 @@ export const AiPluginPage: React.FC<AiPluginPageProps> = ({
           </h1>
           <p>
             {request
-              ? "Review the app and select its permissions. Editing access is optional."
-              : "Find company filings, read your notes and manage permitted watchlists through conversation. Sign in with BSE Nexus—no API key to generate."}
+              ? "Check the app and return address before you approve."
+              : "Connect an AI to your filings, notes and watchlists. You choose its access."}
           </p>
         </div>
         {feedbackHere && (
@@ -497,16 +528,15 @@ export const AiPluginPage: React.FC<AiPluginPageProps> = ({
               Account permission request
             </span>
             <h2>{consent.name || "AI application"}</h2>
-            <p>Continue only if this is the app you just added in your AI.</p>
+
             <p className="ai-connect-origin">
-              Return address: <strong>{consent.callbackOrigin}</strong>
+              Returns to <strong dir="ltr">{consent.callbackOrigin}</strong>
             </p>
             <p className="ai-connect-small">
-              The app developer supplies its name. Check the return address as
-              well.
+              App names are supplied by their developers.
             </p>
             <fieldset className="ai-connect-permissions">
-              <legend>Allow this application to:</legend>
+              <legend>Permissions</legend>
               {consent.scopes.map((scope) => (
                 <label key={scope}>
                   <input
@@ -523,6 +553,7 @@ export const AiPluginPage: React.FC<AiPluginPageProps> = ({
                   />
                   <span>
                     {consent.scopeLabels[scope] || scope}
+                    {scope.endsWith(":write") && <small>Optional · allows changes</small>}
                     {scope === "account:read" && (
                       <small>Required to identify the connected account</small>
                     )}
@@ -531,12 +562,11 @@ export const AiPluginPage: React.FC<AiPluginPageProps> = ({
               ))}
             </fieldset>
             <p className="ai-connect-small">
-              Your plan and usage limits still apply. Access expires after 30
-              days; disconnect at any time.
+              Access lasts 30 days. Disconnect at any time.
             </p>
             <div className="ai-connect-actions">
               <button
-                disabled={!!busy || !!error}
+                disabled={!!busy || !!error || !scopes.length}
                 className="ai-connect-button ai-connect-primary"
                 onClick={() =>
                   perform("consent", "/api/ai/connections/authorize", {
@@ -567,44 +597,26 @@ export const AiPluginPage: React.FC<AiPluginPageProps> = ({
                 Cancel
               </button>
             </div>
-            <p className="ai-connect-small">
-              After approval, return to your AI and finish its setup.
-            </p>
+
           </section>
         ) : !request ? (
           <>
             {status && (
-              <section className="ai-connect-account ai-connect-card">
-                <div>
-                  <span className="ai-connect-eyebrow">BSE Nexus account</span>
-                  <h2>{user!.displayName || user!.email || "Your account"}</h2>
-                  <p>
-                    {status.plan === "pro"
-                      ? "Active Pro access"
-                      : "Free account"}
-                  </p>
+              <section className="ai-connect-summary">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <strong>{user!.displayName || user!.email || "Your account"} · {status.plan === "pro" ? "Pro" : "Free"}</strong>
+                  <a href="#ai-approved-title" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Approved access ({status.connections.length})</a>
                 </div>
-                <div className="ai-connect-meter">
-                  <strong>
-                    {Math.max(0, status.limits.daily - status.used)}{" "}
-                    <small>/ {status.limits.daily}</small>
-                  </strong>
-                  <span>AI tool requests left today</span>
-                  <small>
-                    Up to {status.limits.perMinute}/minute ·{" "}
-                    {status.limits.writes} writes/day
-                    <br />
-                    Shared across your AI apps · Resets at midnight IST
-                  </small>
-                </div>
+                <p><strong>{Math.max(0, status.limits.daily - status.used)} / {status.limits.daily}</strong> requests left today</p>
+                <small>{status.limits.perMinute}/min · {status.limits.writes} writes/day · Resets at midnight IST</small>
               </section>
             )}
             <section
               className="ai-connect-card ai-connect-setup"
               aria-labelledby="ai-setup-title"
             >
-              <h2 id="ai-setup-title">Connect an AI</h2>
-              <label className="ai-connect-select-label" htmlFor="ai-platform">
+              <h2 id="ai-setup-title">Set up {platform?.name || "a connection"}</h2>
+              <label className="sr-only" htmlFor="ai-platform">
                 Which AI do you use?
               </label>
               <select
@@ -627,7 +639,31 @@ export const AiPluginPage: React.FC<AiPluginPageProps> = ({
                   <ol className="ai-connect-steps">
                     <li>
                       <strong>
-                        Open {platform.name}'s connection settings
+                        Copy the server URL
+                      </strong>
+                      <div className="ai-connect-address">
+                        <input
+                          ref={addressInput}
+                          aria-label="BSE Nexus MCP server URL"
+                          readOnly
+                          value={status?.mcpUrl || ""}
+                        />
+                        <button
+                          disabled={!status || !!error || active?.loading}
+                          className="ai-connect-button ai-connect-secondary"
+                          onClick={copy}
+                        >
+                          {copied ? <Check size={16} /> : <Copy size={16} />}
+                          {copied ? "Copied" : "Copy server URL"}
+                        </button>
+                      </div>
+                      <p className="ai-connect-small">
+                        Copying this public URL grants no permissions.
+                      </p>
+                    </li>
+                    <li>
+                      <strong>
+                        Paste it into “{platform.field}”
                       </strong>
                       <p>{platform.open}</p>
                       {platform.url && (
@@ -643,31 +679,6 @@ export const AiPluginPage: React.FC<AiPluginPageProps> = ({
                       )}
                     </li>
                     <li>
-                      <strong>
-                        Paste this address into “{platform.field}”
-                      </strong>
-                      <div className="ai-connect-address">
-                        <input
-                          ref={addressInput}
-                          aria-label="BSE Nexus MCP server URL"
-                          readOnly
-                          value={status?.mcpUrl || "https://bsenexus.in/mcp"}
-                        />
-                        <button
-                          disabled={!status || !!error}
-                          className="ai-connect-button ai-connect-secondary"
-                          onClick={copy}
-                        >
-                          {copied ? <Check size={16} /> : <Copy size={16} />}
-                          {copied ? "Copied" : "Copy server URL"}
-                        </button>
-                      </div>
-                      <p className="ai-connect-small">
-                        This public address is not an API key. Copying it does
-                        not approve access.
-                      </p>
-                    </li>
-                    <li>
                       <strong>Sign in and approve access</strong>
                       <p>{platform.finish}</p>
                       <p className="ai-connect-small">
@@ -678,7 +689,7 @@ export const AiPluginPage: React.FC<AiPluginPageProps> = ({
                     <li>
                       <strong>Try it in your AI</strong>
                       <p>
-                        Ask: “Find the latest TCS filings on BSE Nexus and
+                        Try “Find the latest TCS filings on BSE Nexus and
                         include the source links.”
                       </p>
                     </li>
@@ -717,7 +728,7 @@ export const AiPluginPage: React.FC<AiPluginPageProps> = ({
             {status && (
               <section aria-labelledby="ai-approved-title">
                 <div className="ai-connect-section-title">
-                  <h2 id="ai-approved-title">Approved AI access</h2>
+                  <h2 tabIndex={-1} id="ai-approved-title">Approved AI access</h2>
                   <button
                     disabled={!!busy || active?.loading}
                     className="ai-connect-button ai-connect-secondary"
@@ -754,9 +765,11 @@ export const AiPluginPage: React.FC<AiPluginPageProps> = ({
                         </small>
                       </div>
                       <button
-                        disabled={!!busy}
+                        disabled={!!busy || active?.loading}
+                        aria-label={`Disconnect ${c.name}`}
                         className="ai-connect-button ai-connect-secondary"
                         onClick={() =>
+                          window.confirm(`Disconnect ${c.name}? This removes its access to your BSE Nexus account.`) &&
                           perform(
                             c.id,
                             "/api/ai/connections/" +

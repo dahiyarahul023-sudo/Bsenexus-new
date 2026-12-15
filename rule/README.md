@@ -71,3 +71,7 @@ See changes/csp-safe-rollout.md. CSP_REPORT_ONLY_ENABLED is off by default and i
 ## Administrator quota resets
 
 See changes/admin-quota-elevation.md. Expired Bearer credentials cannot mask a valid server cookie. Admin/owner UI requires the current Firebase UID and verified server status; sensitive reset operations additionally require a same-UID, 15-minute PIN elevation. All quota-reset surfaces use the existing Admin PIN dialog; Settings → Administration → Admin Master Key also exposes the PIN form whenever elevation is absent. No Root Ops section is implied.
+
+## Research workspace checks
+
+Run `WIDTHS=320,390,768,1366 node scripts/verify-workspace.mjs` with Playwright Chromium. For the dark, motion-enabled variant set `THEME=dark MOTION=1 WIDTHS=360,1024`. The script starts a local Vite app, substitutes a synthetic account and market data, and blocks external requests. It never issues provider grants. See [the action and recovery audit](changes/2026-12-15-workspace.md) for independent live checks and the optional staging-only lookup index.

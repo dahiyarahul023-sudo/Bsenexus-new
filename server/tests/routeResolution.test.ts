@@ -3,6 +3,8 @@ import assert from 'node:assert';
 import fs from 'fs';
 import path from 'path';
 
+import { buildCoreSitemapXml } from '../services/sitemapService.js';
+
 describe('Route Resolution & Dedicated Pages Architecture (/pricing, /guides, 404)', () => {
   // Test 1: Dedicated components exist and do not fabricate unconfirmed claims
   test('Dedicated UI components exist for PricingPage, GuidesPage, and NotFoundPage', () => {
@@ -81,9 +83,10 @@ describe('Route Resolution & Dedicated Pages Architecture (/pricing, /guides, 40
     assert.ok(serverCode.includes('canonical: "https://bsenexus.in/guides"'), 'Guides canonical must be https://bsenexus.in/guides');
     assert.ok(serverCode.includes('Indian Equity Research Guides & Market Intelligence | Bsenexus'), 'Guides title must be defined');
 
-    // Sitemap includes
-    assert.ok(serverCode.includes('<loc>https://bsenexus.in/pricing</loc>'), 'Sitemap must contain /pricing');
-    assert.ok(serverCode.includes('<loc>https://bsenexus.in/guides</loc>'), 'Sitemap must contain /guides');
+    // Assert the XML produced by the current sitemap service.
+    const sitemap = buildCoreSitemapXml([]);
+    assert.ok(sitemap.includes('<loc>https://bsenexus.in/pricing</loc>'), 'Sitemap must contain /pricing');
+    assert.ok(sitemap.includes('<loc>https://bsenexus.in/guides</loc>'), 'Sitemap must contain /guides');
   });
 
   // Test 7: Direct render HTML validation (SSR output verification)

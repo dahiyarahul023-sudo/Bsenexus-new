@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceDigest": "237f2e88e10db8030ae0bfb7906e7efa37afdfba940b24745db83b0027ca26b3",
+  "sourceDigest": "295aa6cb6b93d1097ece260666154c974da44f2a36d9eab0932c94e6611d586c",
   "limitations": [
     "Static call sites and reviewed domain membership, not a complete runtime graph.",
     "Mount middleware, computed references, SQL effects, external systems and production state require manual verification.",
@@ -36,6 +36,11 @@
     {
       "path": "metadata.json",
       "sha256": "ac2598b6aaa999a40b1a001a27752a4f684c896ccf7494ed934af6742c1e6303",
+      "importedBy": []
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "071dd902172e7ab8f8826f35e8f6a663cf97b114eceaf5ec43c58471b638e473",
       "importedBy": []
     },
     {
@@ -243,7 +248,7 @@
     },
     {
       "path": "scripts/verify-filing-social-preview.mjs",
-      "sha256": "633095df410f430aed07ad4ca23844dfa3a68424f72424245cdf9424b1a1b1af",
+      "sha256": "2375469395e819deb40bc81ed05c060e8dfb0320200ce562a25b2121d505bdaa",
       "importedBy": []
     },
     {
@@ -253,7 +258,7 @@
     },
     {
       "path": "scripts/verify-glass-interactions.mjs",
-      "sha256": "76260a1523caadd42b0eae1807f0a1ab4359a6918ddc43d5155502327982c9ce",
+      "sha256": "a7d4a7926d0c73f0beb432a1a4ebe43ea2d403e132fc7139aa80ea8940f90b7f",
       "importedBy": []
     },
     {
@@ -263,7 +268,7 @@
     },
     {
       "path": "scripts/verify-mobile-ui.mjs",
-      "sha256": "c8401881d011d83ce52b6015f9d8d5ce16bce54fd4eb919114bf38dd76e83c8a",
+      "sha256": "6c5369b7a259f4f12bbfcde1b394a9c3390be0e7228b632d326efc08962c23cc",
       "importedBy": []
     },
     {
@@ -278,7 +283,7 @@
     },
     {
       "path": "scripts/verify-public-startup.mjs",
-      "sha256": "fa5fd4eb0c44727cb548b12b65136f2b72738a1fb6b6d3156ee566d59e0dd380",
+      "sha256": "87cb957dc6b9491786e91d6082663d66a97cd058f8e24196de072a8db64712d0",
       "importedBy": []
     },
     {
@@ -289,6 +294,11 @@
     {
       "path": "scripts/verify-ui-followup.mjs",
       "sha256": "95854f22985cffa6720cfb6c8f943e6ab7c8707f270af4462b421a9e1adb99a0",
+      "importedBy": []
+    },
+    {
+      "path": "scripts/verify-workspace.mjs",
+      "sha256": "4eb82aec313b4676178e7cfd95032447c2ff40795b841e04ac42ec8ac4013348",
       "importedBy": []
     },
     {
@@ -1008,6 +1018,7 @@
         "server/services/subscriptionAccess.ts",
         "server/tests/aiQuotaAdmin.test.ts",
         "server/tests/auditSecurity.test.ts",
+        "server/tests/deepAuditAuth.test.ts",
         "server/tests/followupAudit.test.ts"
       ]
     },
@@ -1697,7 +1708,7 @@
     },
     {
       "path": "server/services/seoPrerender.ts",
-      "sha256": "eca92fd73c4e8a2bccb49c4ccb75ebf3ad8cbceca926ba2060f5fa52b33d11fe",
+      "sha256": "39897dff50be6a1232ec8a771cf4dde91cbb7487709cbcfbb7dbe15eefcea4ac",
       "importedBy": [
         "server.ts",
         "server/tests/discoveryArchive.test.ts",
@@ -1719,6 +1730,7 @@
       "sha256": "05ecf581e7ed25163b1edbaff7c48ab2aa6948e44467d660228c73408eae0b34",
       "importedBy": [
         "server.ts",
+        "server/tests/routeResolution.test.ts",
         "server/tests/seoShareMarketCloseAudit.test.ts"
       ]
     },
@@ -1981,6 +1993,11 @@
       "importedBy": []
     },
     {
+      "path": "server/tests/bseOperatorLookup.test.ts",
+      "sha256": "a4f7edb1829345a80a45673464f3f9fadaa8db4b87442fc84d3dc17b87ee458b",
+      "importedBy": []
+    },
+    {
       "path": "server/tests/calendarAlertTiming.test.ts",
       "sha256": "eeff02cfb69b90a1278c58a5aa9c179cd2107ac4bbd06b7982f16dbe2e788424",
       "importedBy": []
@@ -2017,7 +2034,7 @@
     },
     {
       "path": "server/tests/calendarNavigation.test.ts",
-      "sha256": "3aec4c228f0f3d37e2a31fa4165e68a07af19f04e893244040dda28c07290dbd",
+      "sha256": "8b6e4bcf8105ce5059a09f48cd005bd1d3cb90c97d4b5b7304264bcd99e2b128",
       "importedBy": []
     },
     {
@@ -2102,7 +2119,7 @@
     },
     {
       "path": "server/tests/deepAuditAuth.test.ts",
-      "sha256": "648d147a2adb9f52e2d26f71b2d2250157a72603e0a367b77ab392a26a73832c",
+      "sha256": "067a7ff980441d6397ab5f50e2659fdb95406178eca53062d8fb38d4c222c50b",
       "importedBy": []
     },
     {
@@ -2177,7 +2194,7 @@
     },
     {
       "path": "server/tests/followupAudit.test.ts",
-      "sha256": "c87bff0c33b36d9f2b84ddcd983dbf5834736ea78b99013c0d3aeea325f998f9",
+      "sha256": "d8f2dafd3a60159a52bd3c806c79778f3c5a4bc81ba078c998d94956e5a25744",
       "importedBy": []
     },
     {
@@ -2402,7 +2419,7 @@
     },
     {
       "path": "server/tests/productClaims.test.ts",
-      "sha256": "af24e4224a1caacc6b4af424d1492ae41a81aeab04654b59063656b403e6d9f0",
+      "sha256": "689bfe8b7ff63c219ec0df725f5e403693a35f19273966b300fa110d370d34d0",
       "importedBy": []
     },
     {
@@ -2597,7 +2614,7 @@
     },
     {
       "path": "server/tests/routeResolution.test.ts",
-      "sha256": "1c11dcb376d2aa86f8cf25a08f4f7f8e24ca20b2b1e3b7c3f5936427dc4ff06d",
+      "sha256": "620541684d30654d6d3f9e504fc64540e5e23b6f555454e23b6aa5a50131e372",
       "importedBy": []
     },
     {
@@ -2612,7 +2629,7 @@
     },
     {
       "path": "server/tests/seoPrehydration.test.ts",
-      "sha256": "b149cbfbd590eb2344744c400d9c5e35fd3b10a1354fce53896bbfbbf8241f38",
+      "sha256": "167fbddb64ed58c0b96ba204a2481821851749805471d7b2bb2a953c29fe3a8f",
       "importedBy": []
     },
     {
@@ -3013,7 +3030,7 @@
     },
     {
       "path": "src/App.tsx",
-      "sha256": "2b7b023df18123f28d623598b48f9cc39718e67d0e2e515587e3abdfb5e63bd1",
+      "sha256": "8be9755436a1cea888b017f0d08e78731a105bb87e26fd11acceed585f0455c9",
       "importedBy": [
         "src/main.tsx"
       ]
@@ -3105,7 +3122,7 @@
     },
     {
       "path": "src/components/AiPluginPage.tsx",
-      "sha256": "b2705510c358bb2da72d52458f8703eb10669679108c9cd3d2269518cc94c1e1",
+      "sha256": "5921912ed1db9afe37092400d29274d5decdbba7f16db8b52475cdb458e00208",
       "importedBy": [
         "src/App.tsx"
       ]
@@ -3136,7 +3153,7 @@
     },
     {
       "path": "src/components/Announcements.tsx",
-      "sha256": "3bca37dac876698924347f0493992e6b55ca35e2685d9fa6b22ede23f312eab5",
+      "sha256": "b1885bcc1697763aa832e99a2165e4941386b6c6c51b1375e802150ba9981fcd",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -3167,7 +3184,7 @@
     },
     {
       "path": "src/components/CompaniesPage.tsx",
-      "sha256": "6c299dadf1250050f9344f5a08d53339bc11aac26ad3b9ebafdd73544c023c3e",
+      "sha256": "304f5d9baf360fd410579ac7d8746311859d853e04c1fdd850db5357791f0d26",
       "importedBy": [
         "src/App.tsx"
       ]
@@ -3181,7 +3198,7 @@
     },
     {
       "path": "src/components/CookieConsentBanner.tsx",
-      "sha256": "0f97ee69e9a0895100dc18e0d613a37c1d1695c87fe11798ef8964adfe6cbc4c",
+      "sha256": "14c8ad45ef3d8ac3a6923734888e3536d8149f82b98c964bb3d7e965afb04802",
       "importedBy": [
         "src/components/Layout.tsx"
       ]
@@ -3226,7 +3243,7 @@
     },
     {
       "path": "src/components/HomeForYou.tsx",
-      "sha256": "f4608e1029659d070259a6c5093edcbb6f1eedb72e0dd80b6d6bae0527ce18cf",
+      "sha256": "8f0cb697eaf5463b9c006ae2d26708f05ed419a3b6310a906e9aa0137e959295",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -3241,7 +3258,7 @@
     },
     {
       "path": "src/components/ImpactRadar.tsx",
-      "sha256": "c6c8f7dcdf56079efa92ea69b1313c77cb450681f11be131772712c4319b2486",
+      "sha256": "a0fe7a3ed700d0a735273f36492fa947bdb9fa8cd2ac12b74aefd1a99959b62f",
       "importedBy": [
         "src/App.tsx",
         "src/components/HomeForYou.tsx"
@@ -3249,14 +3266,14 @@
     },
     {
       "path": "src/components/LandingPage.tsx",
-      "sha256": "181324c6c6840c3ac7857350ecaa94de525af66124adbe035a18102f2ebaf495",
+      "sha256": "9ec55b722283d007f465b30dd4c20b2fe7ca77b96d6a590891b403928cfc0008",
       "importedBy": [
         "src/App.tsx"
       ]
     },
     {
       "path": "src/components/Layout.tsx",
-      "sha256": "5c933f04a6a52b5b0da2f67337c1c1c786a85b42eb4d2025093df7fae5538784",
+      "sha256": "a3aac3f5702daf9d7bd3a44e9efadd30dfc1edd4a14418ee318a9b2673965892",
       "importedBy": [
         "src/App.tsx"
       ]
@@ -3282,7 +3299,7 @@
     },
     {
       "path": "src/components/NewsPortal.tsx",
-      "sha256": "f5944f54d21b9a93fe01bb4e4cdf9aa9715b59b33b28d7a9c15f5dfd4eeed675",
+      "sha256": "41305b20abbfeaeb3a238951fe01eb486fea002dc4bc507f8c6bea4dbaa380ac",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -3340,7 +3357,7 @@
     },
     {
       "path": "src/components/PushNotificationPrompt.tsx",
-      "sha256": "1a054521c346c1c5c9fc738b56c8c3c076aab4d918d26ecc9ebff8ab547663ef",
+      "sha256": "b28b61151db13326ad35ac8bb53c3b1b7f51d3ad7e526de03b05df953a3c22cc",
       "importedBy": [
         "src/components/Layout.tsx"
       ]
@@ -3399,7 +3416,7 @@
     },
     {
       "path": "src/components/ResultsCalendar.tsx",
-      "sha256": "5edb3e2d41b2373560ed807018f1fcef25c84d89ec4e2b25aca9df658eabba27",
+      "sha256": "1016179741dfd0e5c5f13ffa2bd4d7fbc1b41b69677064dc82cb4fb408307d68",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -3415,7 +3432,7 @@
     },
     {
       "path": "src/components/SettingsTab.tsx",
-      "sha256": "ae327355b6f53307975d6b4f924b052f4aaedc2014b983ff5e4ddffebe6bdb40",
+      "sha256": "c112e63e238d6735a35da10c3fcfe960d42b3ce23bfcf202faefb263de498228",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -3489,7 +3506,7 @@
     },
     {
       "path": "src/components/WatchlistManager.tsx",
-      "sha256": "eb77f216075e4657551b77a1082bff3150b8215b5dfc5971db56b7c893b6beb1",
+      "sha256": "f0e8ec55fb868d0a3cae819ccbce4a675a8787048f80c1744fb4adb09e5bd6eb",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -3504,7 +3521,7 @@
     },
     {
       "path": "src/components/adr/OvernightAdr.tsx",
-      "sha256": "4a53d393f65137541544a2c30050d55183928c91ba9158368489507204e4cf7b",
+      "sha256": "f5a335f166ae21182a0383caef6dd72a0026ca20dddaa98ab4a3818838cf5b5e",
       "importedBy": [
         "server/tests/adr.test.ts",
         "src/App.tsx",
@@ -3547,7 +3564,7 @@
     },
     {
       "path": "src/components/landing/CommunitySocialBanner.tsx",
-      "sha256": "375b030be939098566f879785e6c738618d549092ef9b47f13666ed46051fb13",
+      "sha256": "b5a6bdbe9cc890d797cab55318e9683842c2e7875920765278357d1309fbf68e",
       "importedBy": [
         "src/components/LandingPage.tsx"
       ]
@@ -3558,17 +3575,15 @@
       "importedBy": [
         "src/components/LandingPage.tsx",
         "src/components/landing/CalendarTelegramMorph.tsx",
-        "src/components/landing/CoreCapabilitiesBento.tsx",
         "src/components/landing/CreativeHero.tsx",
         "src/components/landing/FeatureTabs.tsx",
         "src/components/landing/FilingJourney.tsx",
-        "src/components/landing/LandingFooterAbout.tsx",
         "src/components/landing/UpcomingCatalystsGrid.tsx"
       ]
     },
     {
       "path": "src/components/landing/CoreCapabilitiesBento.tsx",
-      "sha256": "250839e10feb1810416f2e10b6bdb7c7729da74363269367bfd8440cc5d6123a",
+      "sha256": "5317c0bfe1f9998dc3c8a519c624e712a973b388d3a687e847234e9085c73cde",
       "importedBy": [
         "src/components/LandingPage.tsx"
       ]
@@ -3582,8 +3597,6 @@
       "path": "src/components/landing/FeatureIcons.tsx",
       "sha256": "1d194944ed0d489adb1756366ee78482683941541f6b5ecb0812b576b320759f",
       "importedBy": [
-        "src/components/LandingPage.tsx",
-        "src/components/landing/CoreCapabilitiesBento.tsx",
         "src/components/landing/FeatureTabs.tsx",
         "src/components/landing/UpcomingCatalystsGrid.tsx"
       ]
@@ -3607,7 +3620,7 @@
     },
     {
       "path": "src/components/landing/LandingFooterAbout.tsx",
-      "sha256": "330072e7252712d90f16263e9f270235f9ec5c4696cbe7c29a072681dbd5c949",
+      "sha256": "f3d971d10f489998d39dad15950fa3c9eccd341dc590ade483982b9c9c31bc03",
       "importedBy": [
         "server/tests/searchEngineDiscovery.test.ts",
         "src/components/LandingPage.tsx"
@@ -3919,10 +3932,7 @@
     {
       "path": "src/components/ui/AiIntelligenceLogo.tsx",
       "sha256": "aeca4819d02cb7e1c5ff630d74a6239b49f86a0f44ec222ce199aace8ce341c4",
-      "importedBy": [
-        "src/components/LandingPage.tsx",
-        "src/components/landing/LandingFooterAbout.tsx"
-      ]
+      "importedBy": []
     },
     {
       "path": "src/components/ui/AnchoredPopover.tsx",
@@ -3968,7 +3978,6 @@
       "path": "src/components/ui/CalendarDateBadge3D.tsx",
       "sha256": "032c67bd1afd38b5d377c4f7db4463ca5e2ad407b00a64fa7c0822b1a023a2b5",
       "importedBy": [
-        "src/components/Layout.tsx",
         "src/components/landing/CalendarTelegramMorph.tsx",
         "src/components/landing/FeatureIcons.tsx",
         "src/components/landing/UpcomingCatalystsGrid.tsx",
@@ -4072,7 +4081,7 @@
     },
     {
       "path": "src/components/ui/MarketTickerTape.tsx",
-      "sha256": "303f1302e3b585e1e999afbdb1cf075c22f5b8d10286b28b26deb60eee13e955",
+      "sha256": "7a78af5c81c51087cacf88ac38f425a6295138ac510f37c2031fd05bac2d4bb9",
       "importedBy": [
         "src/components/LandingPage.tsx",
         "src/components/Layout.tsx"
@@ -4080,7 +4089,7 @@
     },
     {
       "path": "src/components/ui/ModernAuthCard.tsx",
-      "sha256": "4982675e2eba88d4b22028034f71019dd155eac48331dc7239937e36277c9f28",
+      "sha256": "983726de921025321ad2683cf86f0afd188d8c18ef84b45e37abf56d0f93cc4d",
       "importedBy": [
         "src/components/AuthModal.tsx",
         "src/components/Login.tsx"
@@ -4108,9 +4117,7 @@
     {
       "path": "src/components/ui/ParticleRibbons.tsx",
       "sha256": "56766b24fd8abc4561ef326e76164d448560ee0da042ceddd55aa99df57301ce",
-      "importedBy": [
-        "src/components/LandingPage.tsx"
-      ]
+      "importedBy": []
     },
     {
       "path": "src/components/ui/PlanCard.tsx",
@@ -4148,11 +4155,9 @@
       "path": "src/components/ui/RichVisual.tsx",
       "sha256": "625fcae424b8255261742a493ef17e84e2bf4d44e9a609ff276981465cfd8e6e",
       "importedBy": [
-        "src/components/Layout.tsx",
         "src/components/ProCheckoutView.tsx",
         "src/components/ProReceiptView.tsx",
         "src/components/ProUpgradeModal.tsx",
-        "src/components/PushNotificationPrompt.tsx",
         "src/components/ReferralDashboardModal.tsx",
         "src/components/ResultsCalendar.tsx",
         "src/components/WatchlistManager.tsx",
@@ -4246,7 +4251,6 @@
       "importedBy": [
         "src/components/AiSummaryViewer.tsx",
         "src/components/Announcements.tsx",
-        "src/components/CompaniesPage.tsx",
         "src/components/CompanyIntelligenceModal.tsx",
         "src/components/HomeForYou.tsx",
         "src/components/NewsPortal.tsx",
@@ -4316,6 +4320,7 @@
         "server/tests/routeHeading.test.ts",
         "server/tests/sevenFixes.test.ts",
         "src/components/CompaniesPage.tsx",
+        "src/components/LandingPage.tsx",
         "src/components/SettingsTab.tsx",
         "src/config/topCompanies.ts"
       ]
@@ -4461,7 +4466,7 @@
     },
     {
       "path": "src/hooks/useAccountWatchlists.ts",
-      "sha256": "687fee406f04e7b8d8f9b881787b0edd2b04fd2ef97dcf303891d1ce45e3720b",
+      "sha256": "fa364d13ae78380375b516cb8297fd430b9acad09ec66732000202a4af9959a1",
       "importedBy": [
         "src/App.tsx",
         "src/components/HomeForYou.tsx"
@@ -4481,6 +4486,7 @@
         "src/components/HomeForYou.tsx",
         "src/components/NewsPortal.tsx",
         "src/components/NotificationInbox.tsx",
+        "src/components/PushNotificationPrompt.tsx",
         "src/components/RadarWindow.tsx",
         "src/components/ResultsCalendar.tsx",
         "src/components/SettingsTab.tsx",
@@ -4802,6 +4808,7 @@
         "server/services/filingPushDispatcher.ts",
         "server/services/filingPushRuntime.ts",
         "server/services/monitor.ts",
+        "server/services/seoPrerender.ts",
         "server/tests/announcementEgress.test.ts",
         "server/tests/filingTimestampContract.test.ts",
         "server/tests/pollerStall.test.ts",
@@ -5057,7 +5064,7 @@
     },
     {
       "path": "src/styles/ai-connections.css",
-      "sha256": "9db470f8eb82a13a20de394899ce4d8bfc65bbb82c4ad011b9f92573e638359e",
+      "sha256": "fba8b86ceeb32852f4ed5241a0ee471d95816666149cba97cf51ff290a5d4faf",
       "importedBy": [
         "src/components/AiPluginPage.tsx"
       ]
@@ -5109,6 +5116,7 @@
       "path": "src/styles/notification-controls.css",
       "sha256": "0a265f763d9c969efa869e4f3720b519e0fa39e83d6319d34a4a9722abb141fc",
       "importedBy": [
+        "src/components/Layout.tsx",
         "src/components/ui/Switch.tsx"
       ]
     },
@@ -5116,6 +5124,7 @@
       "path": "src/styles/overnight-adr.css",
       "sha256": "f0b2657ed2cf0cee4923ff623b04eca4c4a28c5c4b1cae44e32b321cf8d19786",
       "importedBy": [
+        "src/App.tsx",
         "src/components/CompanyIntelligenceModal.tsx",
         "src/components/HomeForYou.tsx"
       ]
@@ -5140,7 +5149,7 @@
     },
     {
       "path": "src/styles/rich-ui.css",
-      "sha256": "535da7fa644ba5e91a4339ea4c42444b16456a5ef3bf062a69e6cdf5c5525d4e",
+      "sha256": "0a1bc6d98f5fa4c1b57d06460bc35a530e390827d7618c51c19c6bc9ea4eec30",
       "importedBy": [
         "src/components/ui/RichVisual.tsx",
         "src/main.tsx"
@@ -5325,11 +5334,10 @@
     },
     {
       "path": "src/utils/haptics.ts",
-      "sha256": "46003b4670c8be1b2f5da004d56709d37500437503405a0fae8261dcc1ac96e6",
+      "sha256": "5de0d5bb9c5deaf1dbf8c94d431a14d969e27c64d990facbfcf311e5bdf6d76c",
       "importedBy": [
         "src/components/LandingPage.tsx",
         "src/components/Layout.tsx",
-        "src/components/landing/CoreCapabilitiesBento.tsx",
         "src/components/landing/LandingFooterAbout.tsx",
         "src/components/landing/UpcomingCatalystsGrid.tsx",
         "src/hooks/usePullToRefresh.ts"
@@ -5655,6 +5663,11 @@
         "src/components/landing/LandingFooterAbout.tsx",
         "src/lib/sentry.ts"
       ]
+    },
+    {
+      "path": "supabase/manual/20261215_bse_operator_lookup.sql",
+      "sha256": "5350c2a508f1fa68100525e242067ae08246292475ecc034d448bd3badea8df2",
+      "importedBy": []
     },
     {
       "path": "supabase/migrations/001_initial_schema.sql",
@@ -9300,27 +9313,33 @@
     },
     {
       "source": "server/services/seoPrerender.ts",
-      "target": "server/services/publicCards.ts",
+      "target": "src/shared/filingTimestampContract.ts",
       "kind": "import",
       "line": 1
     },
     {
       "source": "server/services/seoPrerender.ts",
-      "target": "server/services/filingPilotContent.ts",
+      "target": "server/services/publicCards.ts",
       "kind": "import",
       "line": 2
     },
     {
       "source": "server/services/seoPrerender.ts",
+      "target": "server/services/filingPilotContent.ts",
+      "kind": "import",
+      "line": 3
+    },
+    {
+      "source": "server/services/seoPrerender.ts",
       "target": "server/database/announcementDao.ts",
       "kind": "import",
-      "line": 5
+      "line": 6
     },
     {
       "source": "server/services/seoPrerender.ts",
       "target": "server/utils/helpers.ts",
       "kind": "import",
-      "line": 6
+      "line": 7
     },
     {
       "source": "server/services/seoService.ts",
@@ -10440,27 +10459,33 @@
     },
     {
       "source": "server/tests/deepAuditAuth.test.ts",
-      "target": "server/api/telegramLinks.ts",
+      "target": "server/database/supabase.ts",
       "kind": "import",
       "line": 7
     },
     {
       "source": "server/tests/deepAuditAuth.test.ts",
-      "target": "server/database/supabase.ts",
+      "target": "server/security/accountRateLimiter.ts",
       "kind": "import",
       "line": 8
     },
     {
       "source": "server/tests/deepAuditAuth.test.ts",
-      "target": "server/security/accountRateLimiter.ts",
-      "kind": "import",
-      "line": 9
+      "target": "server/api/telegramLinks.ts",
+      "kind": "dynamic",
+      "line": 11
     },
     {
       "source": "server/tests/deepAuditAuth.test.ts",
       "target": "server/security/auth.ts",
       "kind": "dynamic",
-      "line": 11
+      "line": 12
+    },
+    {
+      "source": "server/tests/deepAuditAuth.test.ts",
+      "target": "server/database/usersDao.ts",
+      "kind": "dynamic",
+      "line": 13
     },
     {
       "source": "server/tests/devRuntime.test.ts",
@@ -10676,61 +10701,61 @@
       "source": "server/tests/followupAudit.test.ts",
       "target": "server/utils/renderCache.ts",
       "kind": "dynamic",
-      "line": 99
+      "line": 101
     },
     {
       "source": "server/tests/followupAudit.test.ts",
       "target": "server/database/announcementDao.ts",
       "kind": "dynamic",
-      "line": 100
+      "line": 102
     },
     {
       "source": "server/tests/followupAudit.test.ts",
       "target": "server/utils/renderCache.ts",
       "kind": "dynamic",
-      "line": 109
+      "line": 111
     },
     {
       "source": "server/tests/followupAudit.test.ts",
       "target": "server/services/marketIndicesService.ts",
       "kind": "dynamic",
-      "line": 132
+      "line": 134
     },
     {
       "source": "server/tests/followupAudit.test.ts",
       "target": "server/database/notificationDao.ts",
       "kind": "dynamic",
-      "line": 144
+      "line": 146
     },
     {
       "source": "server/tests/followupAudit.test.ts",
       "target": "server/database/notificationDao.ts",
       "kind": "dynamic",
-      "line": 160
+      "line": 162
     },
     {
       "source": "server/tests/followupAudit.test.ts",
       "target": "server/database/supabase.ts",
       "kind": "dynamic",
-      "line": 167
+      "line": 169
     },
     {
       "source": "server/tests/followupAudit.test.ts",
       "target": "server/database/notificationDao.ts",
       "kind": "dynamic",
-      "line": 168
+      "line": 170
     },
     {
       "source": "server/tests/followupAudit.test.ts",
       "target": "server/database/watchlistDao.ts",
       "kind": "dynamic",
-      "line": 187
+      "line": 189
     },
     {
       "source": "server/tests/followupAudit.test.ts",
       "target": "server/database/supabase.ts",
       "kind": "dynamic",
-      "line": 188
+      "line": 190
     },
     {
       "source": "server/tests/forYouPersonal.test.ts",
@@ -11886,15 +11911,21 @@
     },
     {
       "source": "server/tests/routeResolution.test.ts",
-      "target": "server.ts",
-      "kind": "dynamic",
-      "line": 92
+      "target": "server/services/sitemapService.ts",
+      "kind": "import",
+      "line": 6
     },
     {
       "source": "server/tests/routeResolution.test.ts",
       "target": "server.ts",
       "kind": "dynamic",
-      "line": 126
+      "line": 95
+    },
+    {
+      "source": "server/tests/routeResolution.test.ts",
+      "target": "server.ts",
+      "kind": "dynamic",
+      "line": 129
     },
     {
       "source": "server/tests/searchEngineDiscovery.test.ts",
@@ -12404,133 +12435,139 @@
       "source": "src/App.tsx",
       "target": "src/components/adr/OvernightAdr.tsx",
       "kind": "dynamic",
-      "line": 82
+      "line": 84
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/styles/overnight-adr.css",
+      "kind": "dynamic",
+      "line": 84
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/Layout.tsx",
       "kind": "dynamic",
-      "line": 145
-    },
-    {
-      "source": "src/App.tsx",
-      "target": "src/components/AuthModal.tsx",
-      "kind": "dynamic",
-      "line": 146
-    },
-    {
-      "source": "src/App.tsx",
-      "target": "src/components/ProUpgradeModal.tsx",
-      "kind": "dynamic",
-      "line": 147
-    },
-    {
-      "source": "src/App.tsx",
-      "target": "src/components/AdminPinModal.tsx",
-      "kind": "dynamic",
-      "line": 148
-    },
-    {
-      "source": "src/App.tsx",
-      "target": "src/components/ProCheckoutView.tsx",
-      "kind": "dynamic",
       "line": 149
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/ProReceiptView.tsx",
+      "target": "src/components/AuthModal.tsx",
       "kind": "dynamic",
       "line": 150
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/filing/FilingPage.tsx",
+      "target": "src/components/ProUpgradeModal.tsx",
       "kind": "dynamic",
       "line": 151
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/results/ResultsPage.tsx",
+      "target": "src/components/AdminPinModal.tsx",
       "kind": "dynamic",
       "line": 152
     },
     {
       "source": "src/App.tsx",
-      "target": "src/components/notes/NoteEditor.tsx",
+      "target": "src/components/ProCheckoutView.tsx",
       "kind": "dynamic",
       "line": 153
     },
     {
       "source": "src/App.tsx",
+      "target": "src/components/ProReceiptView.tsx",
+      "kind": "dynamic",
+      "line": 154
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/filing/FilingPage.tsx",
+      "kind": "dynamic",
+      "line": 155
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/results/ResultsPage.tsx",
+      "kind": "dynamic",
+      "line": 156
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/notes/NoteEditor.tsx",
+      "kind": "dynamic",
+      "line": 157
+    },
+    {
+      "source": "src/App.tsx",
       "target": "src/hooks/useScrollRestoration.ts",
       "kind": "import",
-      "line": 176
+      "line": 180
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/ui/TabErrorBoundary.tsx",
       "kind": "import",
-      "line": 177
+      "line": 181
     },
     {
       "source": "src/App.tsx",
       "target": "src/utils/scrollState.ts",
       "kind": "import",
-      "line": 178
+      "line": 182
     },
     {
       "source": "src/App.tsx",
       "target": "src/utils/shareUrls.ts",
       "kind": "import",
-      "line": 179
+      "line": 183
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/PricingPage.tsx",
       "kind": "dynamic",
-      "line": 180
+      "line": 184
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/GuidesPage.tsx",
       "kind": "dynamic",
-      "line": 181
+      "line": 185
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/CompaniesPage.tsx",
       "kind": "dynamic",
-      "line": 182
+      "line": 186
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/TrustPages.tsx",
       "kind": "dynamic",
-      "line": 183
+      "line": 187
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/AiPluginPage.tsx",
       "kind": "dynamic",
-      "line": 184
+      "line": 188
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/GiftActivationPage.tsx",
       "kind": "dynamic",
-      "line": 185
+      "line": 189
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/NotFoundPage.tsx",
       "kind": "dynamic",
-      "line": 186
+      "line": 190
     },
     {
       "source": "src/App.tsx",
       "target": "src/components/AuthModal.tsx",
       "kind": "dynamic",
-      "line": 960
+      "line": 966
     },
     {
       "source": "src/api.ts",
@@ -13014,27 +13051,21 @@
     },
     {
       "source": "src/components/CompaniesPage.tsx",
-      "target": "src/components/ui/helios.tsx",
+      "target": "src/config/companyDirectory.ts",
       "kind": "import",
-      "line": 6
+      "line": 8
     },
     {
       "source": "src/components/CompaniesPage.tsx",
       "target": "src/config/companyDirectory.ts",
-      "kind": "import",
-      "line": 9
+      "kind": "reexport",
+      "line": 15
     },
     {
       "source": "src/components/CompaniesPage.tsx",
       "target": "src/config/companyDirectory.ts",
       "kind": "reexport",
       "line": 16
-    },
-    {
-      "source": "src/components/CompaniesPage.tsx",
-      "target": "src/config/companyDirectory.ts",
-      "kind": "reexport",
-      "line": 17
     },
     {
       "source": "src/components/CompanyIntelligenceModal.tsx",
@@ -13640,97 +13671,85 @@
       "source": "src/components/LandingPage.tsx",
       "target": "src/components/ui/BseNexusLogo.tsx",
       "kind": "import",
-      "line": 14
-    },
-    {
-      "source": "src/components/LandingPage.tsx",
-      "target": "src/components/ui/AiIntelligenceLogo.tsx",
-      "kind": "import",
-      "line": 15
+      "line": 3
     },
     {
       "source": "src/components/LandingPage.tsx",
       "target": "src/components/ui/MarketTickerTape.tsx",
       "kind": "import",
-      "line": 16
-    },
-    {
-      "source": "src/components/LandingPage.tsx",
-      "target": "src/components/ui/ParticleRibbons.tsx",
-      "kind": "import",
-      "line": 17
+      "line": 4
     },
     {
       "source": "src/components/LandingPage.tsx",
       "target": "src/components/landing/CoreCapabilitiesBento.tsx",
       "kind": "import",
-      "line": 18
+      "line": 5
     },
     {
       "source": "src/components/LandingPage.tsx",
       "target": "src/components/landing/CommunitySocialBanner.tsx",
       "kind": "import",
-      "line": 19
+      "line": 6
     },
     {
       "source": "src/components/LandingPage.tsx",
       "target": "src/components/landing/LandingFooterAbout.tsx",
       "kind": "import",
-      "line": 20
+      "line": 7
     },
     {
       "source": "src/components/LandingPage.tsx",
       "target": "src/components/landing/CompanyLogos.tsx",
       "kind": "import",
-      "line": 21
+      "line": 8
     },
     {
       "source": "src/components/LandingPage.tsx",
-      "target": "src/components/landing/FeatureIcons.tsx",
+      "target": "src/config/companyDirectory.ts",
       "kind": "import",
-      "line": 26
+      "line": 9
     },
     {
       "source": "src/components/LandingPage.tsx",
       "target": "src/components/ui/PlanCard.tsx",
       "kind": "import",
-      "line": 31
+      "line": 10
     },
     {
       "source": "src/components/LandingPage.tsx",
       "target": "src/config/plans.ts",
       "kind": "import",
-      "line": 32
+      "line": 11
     },
     {
       "source": "src/components/LandingPage.tsx",
       "target": "src/shared/productFacts.ts",
       "kind": "import",
-      "line": 33
+      "line": 12
     },
     {
       "source": "src/components/LandingPage.tsx",
       "target": "src/utils/haptics.ts",
       "kind": "import",
-      "line": 34
+      "line": 13
     },
     {
       "source": "src/components/LandingPage.tsx",
       "target": "src/utils/timeFormat.ts",
       "kind": "import",
-      "line": 36
+      "line": 15
     },
     {
       "source": "src/components/LandingPage.tsx",
       "target": "src/utils/shareUrls.ts",
       "kind": "import",
-      "line": 37
+      "line": 16
     },
     {
       "source": "src/components/LandingPage.tsx",
       "target": "src/components/landing/LandingExamples.tsx",
       "kind": "dynamic",
-      "line": 153
+      "line": 84
     },
     {
       "source": "src/components/Layout.tsx",
@@ -13746,7 +13765,7 @@
     },
     {
       "source": "src/components/Layout.tsx",
-      "target": "src/components/ui/CalendarDateBadge3D.tsx",
+      "target": "src/styles/notification-controls.css",
       "kind": "import",
       "line": 3
     },
@@ -13770,285 +13789,279 @@
     },
     {
       "source": "src/components/Layout.tsx",
-      "target": "src/components/ui/RichVisual.tsx",
-      "kind": "import",
-      "line": 7
-    },
-    {
-      "source": "src/components/Layout.tsx",
       "target": "src/components/ui/MarketClock.tsx",
       "kind": "import",
-      "line": 18
+      "line": 17
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/ui/BseNexusLogo.tsx",
       "kind": "import",
-      "line": 19
+      "line": 18
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/ui/MarketTickerTape.tsx",
       "kind": "import",
-      "line": 20
+      "line": 19
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/ui/SyncStatusBadge.tsx",
       "kind": "import",
-      "line": 21
+      "line": 20
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/ui/ComponentSkeleton.tsx",
       "kind": "import",
-      "line": 22
+      "line": 21
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/ui/ScrollProgressBar.tsx",
       "kind": "import",
-      "line": 23
+      "line": 22
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/ui/BackToTop.tsx",
       "kind": "import",
-      "line": 24
+      "line": 23
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/ui/AutosaveIndicator.tsx",
       "kind": "import",
-      "line": 25
+      "line": 24
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/context/AuthContext.tsx",
       "kind": "import",
-      "line": 26
+      "line": 25
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/context/IntelModalContext.tsx",
       "kind": "import",
-      "line": 27
+      "line": 26
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/context/NoteEditorContext.tsx",
       "kind": "import",
-      "line": 28
+      "line": 27
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/api.ts",
       "kind": "import",
-      "line": 29
+      "line": 28
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/hooks/useVisibilityInterval.ts",
       "kind": "import",
-      "line": 30
+      "line": 29
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/hooks/useUnreadNotificationCount.ts",
       "kind": "import",
-      "line": 31
+      "line": 30
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/utils/unreadNotificationCount.ts",
       "kind": "import",
-      "line": 32
+      "line": 31
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/utils/safeStorage.ts",
       "kind": "import",
-      "line": 33
+      "line": 32
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/utils/motionTokens.ts",
       "kind": "import",
-      "line": 36
+      "line": 35
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/ui/SocialLinks.tsx",
       "kind": "import",
-      "line": 44
+      "line": 42
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/TermsModal.tsx",
       "kind": "import",
-      "line": 45
+      "line": 43
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/CookieConsentBanner.tsx",
       "kind": "import",
-      "line": 46
+      "line": 44
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/NotificationInbox.tsx",
       "kind": "import",
-      "line": 47
+      "line": 45
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/PushNotificationPrompt.tsx",
       "kind": "import",
-      "line": 48
+      "line": 46
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/story/storyData.ts",
       "kind": "import",
-      "line": 49
+      "line": 47
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/special/SpecialDayBanner.tsx",
       "kind": "import",
-      "line": 50
+      "line": 48
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/config/specialDay.ts",
       "kind": "import",
-      "line": 51
+      "line": 49
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/ui/SupportFloat.tsx",
       "kind": "dynamic",
-      "line": 56
+      "line": 54
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/ui/CommandPalette.tsx",
       "kind": "dynamic",
-      "line": 57
+      "line": 55
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/UserProfileModal.tsx",
       "kind": "dynamic",
-      "line": 58
+      "line": 56
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/AuthModal.tsx",
       "kind": "dynamic",
-      "line": 59
+      "line": 57
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/ProUpgradeModal.tsx",
       "kind": "dynamic",
-      "line": 60
+      "line": 58
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/AdminPinModal.tsx",
       "kind": "dynamic",
-      "line": 61
+      "line": 59
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/HelpModal.tsx",
       "kind": "dynamic",
-      "line": 62
+      "line": 60
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/TermsModal.tsx",
       "kind": "dynamic",
-      "line": 63
+      "line": 61
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/SecurityAuditModal.tsx",
       "kind": "dynamic",
-      "line": 64
+      "line": 62
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/AlertRulesModal.tsx",
       "kind": "dynamic",
-      "line": 65
+      "line": 63
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/CompanyIntelligenceModal.tsx",
       "kind": "dynamic",
-      "line": 66
+      "line": 64
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/notes/NoteEditor.tsx",
       "kind": "dynamic",
-      "line": 67
+      "line": 65
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/TodayMarketStoryModal.tsx",
       "kind": "dynamic",
-      "line": 68
+      "line": 66
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/ReferralDashboardModal.tsx",
       "kind": "dynamic",
-      "line": 69
+      "line": 67
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/special/SpecialDayStoryModal.tsx",
       "kind": "dynamic",
-      "line": 70
+      "line": 68
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/SettingsTab.tsx",
       "kind": "dynamic",
-      "line": 88
+      "line": 86
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/Announcements.tsx",
       "kind": "dynamic",
-      "line": 89
+      "line": 87
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/HomeForYou.tsx",
       "kind": "dynamic",
-      "line": 90
+      "line": 88
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/WatchlistManager.tsx",
       "kind": "dynamic",
-      "line": 91
+      "line": 89
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/ResultsCalendar.tsx",
       "kind": "dynamic",
-      "line": 92
+      "line": 90
     },
     {
       "source": "src/components/Layout.tsx",
       "target": "src/components/NewsPortal.tsx",
       "kind": "dynamic",
-      "line": 93
+      "line": 91
     },
     {
       "source": "src/components/Login.tsx",
@@ -14460,7 +14473,7 @@
     },
     {
       "source": "src/components/PushNotificationPrompt.tsx",
-      "target": "src/components/ui/RichVisual.tsx",
+      "target": "src/hooks/useBodyScrollLock.ts",
       "kind": "import",
       "line": 4
     },
@@ -15611,24 +15624,6 @@
       "line": 11
     },
     {
-      "source": "src/components/landing/CoreCapabilitiesBento.tsx",
-      "target": "src/components/landing/FeatureIcons.tsx",
-      "kind": "import",
-      "line": 3
-    },
-    {
-      "source": "src/components/landing/CoreCapabilitiesBento.tsx",
-      "target": "src/components/landing/CompanyLogos.tsx",
-      "kind": "import",
-      "line": 10
-    },
-    {
-      "source": "src/components/landing/CoreCapabilitiesBento.tsx",
-      "target": "src/utils/haptics.ts",
-      "kind": "import",
-      "line": 11
-    },
-    {
       "source": "src/components/landing/CreativeHero.tsx",
       "target": "src/utils/scrollState.ts",
       "kind": "import",
@@ -15704,31 +15699,19 @@
       "source": "src/components/landing/LandingFooterAbout.tsx",
       "target": "src/components/ui/BseNexusLogo.tsx",
       "kind": "import",
-      "line": 9
-    },
-    {
-      "source": "src/components/landing/LandingFooterAbout.tsx",
-      "target": "src/components/ui/AiIntelligenceLogo.tsx",
-      "kind": "import",
-      "line": 10
-    },
-    {
-      "source": "src/components/landing/LandingFooterAbout.tsx",
-      "target": "src/components/landing/CompanyLogos.tsx",
-      "kind": "import",
-      "line": 11
+      "line": 6
     },
     {
       "source": "src/components/landing/LandingFooterAbout.tsx",
       "target": "src/utils/haptics.ts",
       "kind": "import",
-      "line": 12
+      "line": 7
     },
     {
       "source": "src/components/landing/LandingFooterAbout.tsx",
       "target": "src/version.ts",
       "kind": "import",
-      "line": 13
+      "line": 8
     },
     {
       "source": "src/components/landing/UpcomingCatalystsGrid.tsx",
@@ -17284,7 +17267,8 @@
         "server/database/filingSubscriptionsDao.ts",
         "server/services/filingPushDispatcher.ts",
         "server/services/filingPushRuntime.ts",
-        "supabase/migrations/20261206000001_filing_timestamp_and_push_outbox.sql"
+        "supabase/migrations/20261206000001_filing_timestamp_and_push_outbox.sql",
+        "supabase/manual/20261215_bse_operator_lookup.sql"
       ],
       "tests": [
         "server/tests/bseBackfill.test.ts",
@@ -17326,9 +17310,10 @@
         "server/tests/newsIssuerRelevance.test.ts",
         "server/tests/telegramHealth.test.ts",
         "server/tests/filingTimestampContract.test.ts",
-        "server/tests/filingPushDelivery.test.ts"
+        "server/tests/filingPushDelivery.test.ts",
+        "server/tests/bseOperatorLookup.test.ts"
       ],
-      "reason": "Poll → normalize/dedupe → persistence → feed and alert decisions → recipient-specific delivery/inbox. Global and personal recipients must remain distinct. Preset saves replace stable per-owner IDs atomically; confirmed cloud settings feed every poll. Personal channels supersede inherited defaults once presets are saved. Live polling has a CRON_SECRET bearer-protected HTTP trigger, a 60-second in-container watchdog timer, a continuous 15-second active poller, and a 15-second-stale traffic trigger. The shared process-local monitor lock skips running cycles without queueing. Request lifetime covers bounded ingestion, raw delivery/write drain and then result AI after releasing the ingestion lock; cron source failure eligibility is capped at 60 seconds. External Scheduler remains necessary for idle request-based Cloud Run; legacy cron returns 410. Numbered IST worker summaries and cron request summaries have distinct event fields. Automatic Telegram AI applies only to actual financial results with a stable security-code/period identity. Private durable claims share one valid analysis per period/language and reserve one reply per chat across exchange copies, languages and restart. Failed evidence uses a bounded newer-source retry; uncertain send acceptance never replays. Private admin delivery timings retain exchange, observed, processed and Telegram acceptance dates without recipient identity. Migration must precede runtime release. Confirmed public filing changes queue company/announcements IndexNow URLs after successful upsert; the poll collection hold is idempotently released in finally. Indexing I/O runs outside ingestion and does not change alert recipients or intake. Overnight ADR adds one existing Market pulse screen and an opt-in private morning inbox digest; source dates and fetch times remain distinct, and durable insertion prevents per-session repeats. Stored 30-day filing counts share one exact-company projection with company detail, independently of the seven-day updates feed. Count revalidation retains a confirmed same-owner value with an explicit stale state and never removes the filings action. Durable per-company history uses keyset pages; company Filings and Material Actions expose numbered pages. Explicit paid archive imports all categories over selected years with bounded workers, source failure and storage confirmation, and does not persist PDFs. Process restart or another instance may make worker status unavailable; saved evidence remains and no success is invented. Financial result titles include Results For Quarter/Q1 and board Outcome - Results. Generic outcomes need identity-bound proof from bounded official BSE PDF text; no PDF is persisted. Archive receipts distinguish saved filings from documents awaiting verification. Calendar retains one lower history control; Stock 360 and automatic readers share completion copy. Background watchlist readers share a paged uid/revision/update-time inventory, fetching only changed list bodies and retaining the original 60-second check time in owner read caches. Writes keep fresh CAS; local changes invalidate snapshots. Public cloud-only filing lookups are bounded/coalesced and invalidated before and after writes; failures never become cached successful empties. Telegram health readers share one two-minute bounded probe per instance; a newer send result supersedes an older probe. BSE rows capture source-observation time immediately on receipt, before deep-history waits, for the existing delivery timing ledger. Confirmed filing persistence emits canonical bse.filing.published and verified-proof bse.result.verified events outside the ingestion lock into a durable deduped outbox with optional +5 min honest-late reminders, explicit per-user opt-in subscriptions, anti-SSRF disabled-by-default staging MCP webhooks, and strict refusal to route per-user alerts to broadcast web push."
+      "reason": "Poll → normalize/dedupe → persistence → feed and alert decisions → recipient-specific delivery/inbox. Global and personal recipients must remain distinct. Preset saves replace stable per-owner IDs atomically; confirmed cloud settings feed every poll. Personal channels supersede inherited defaults once presets are saved. Live polling has a CRON_SECRET bearer-protected HTTP trigger, a 60-second in-container watchdog timer, a continuous 15-second active poller, and a 15-second-stale traffic trigger. The shared process-local monitor lock skips running cycles without queueing. Request lifetime covers bounded ingestion, raw delivery/write drain and then result AI after releasing the ingestion lock; cron source failure eligibility is capped at 60 seconds. External Scheduler remains necessary for idle request-based Cloud Run; legacy cron returns 410. Numbered IST worker summaries and cron request summaries have distinct event fields. Automatic Telegram AI applies only to actual financial results with a stable security-code/period identity. Private durable claims share one valid analysis per period/language and reserve one reply per chat across exchange copies, languages and restart. Failed evidence uses a bounded newer-source retry; uncertain send acceptance never replays. Private admin delivery timings retain exchange, observed, processed and Telegram acceptance dates without recipient identity. Migration must precede runtime release. Confirmed public filing changes queue company/announcements IndexNow URLs after successful upsert; the poll collection hold is idempotently released in finally. Indexing I/O runs outside ingestion and does not change alert recipients or intake. Overnight ADR adds one existing Market pulse screen and an opt-in private morning inbox digest; source dates and fetch times remain distinct, and durable insertion prevents per-session repeats. Stored 30-day filing counts share one exact-company projection with company detail, independently of the seven-day updates feed. Count revalidation retains a confirmed same-owner value with an explicit stale state and never removes the filings action. Durable per-company history uses keyset pages; company Filings and Material Actions expose numbered pages. Explicit paid archive imports all categories over selected years with bounded workers, source failure and storage confirmation, and does not persist PDFs. Process restart or another instance may make worker status unavailable; saved evidence remains and no success is invented. Financial result titles include Results For Quarter/Q1 and board Outcome - Results. Generic outcomes need identity-bound proof from bounded official BSE PDF text; no PDF is persisted. Archive receipts distinguish saved filings from documents awaiting verification. Calendar retains one lower history control; Stock 360 and automatic readers share completion copy. Background watchlist readers share a paged uid/revision/update-time inventory, fetching only changed list bodies and retaining the original 60-second check time in owner read caches. Writes keep fresh CAS; local changes invalidate snapshots. Public cloud-only filing lookups are bounded/coalesced and invalidated before and after writes; failures never become cached successful empties. Telegram health readers share one two-minute bounded probe per instance; a newer send result supersedes an older probe. BSE rows capture source-observation time immediately on receipt, before deep-history waits, for the existing delivery timing ledger. Confirmed filing persistence emits canonical bse.filing.published and verified-proof bse.result.verified events outside the ingestion lock into a durable deduped outbox with optional +5 min honest-late reminders, explicit per-user opt-in subscriptions, anti-SSRF disabled-by-default staging MCP webhooks, and strict refusal to route per-user alerts to broadcast web push. Optional partial index mirrors the exact BSE operator candidate filter without changing issuer projection."
     },
     {
       "id": "user-data",
@@ -17613,7 +17598,8 @@
         "server/services/publicCards.ts",
         "server/services/cardImage.ts",
         "server/tests/discoveryArchive.test.ts",
-        "scripts/verify-filing-social-preview.mjs"
+        "scripts/verify-filing-social-preview.mjs",
+        "supabase/manual/20261215_bse_operator_lookup.sql"
       ],
       "tests": [
         "server/tests/faqBank.test.ts",
@@ -17635,9 +17621,10 @@
         "server/tests/publicCalendarCoverage.test.ts",
         "server/tests/calendarDiscovery.test.ts",
         "server/tests/calendarEntry.test.ts",
-        "server/tests/routeHeading.test.ts"
+        "server/tests/routeHeading.test.ts",
+        "server/tests/bseOperatorLookup.test.ts"
       ],
-      "reason": "Public copy and crawler metadata must agree with actual API/product contracts. Admin SEO mutations inherit mount guards; generated summaries are not evidence of source accuracy. BSE/NSE operator profiles, shared listing identity, directory/landing links and static/dynamic sitemaps agree; these records never expand intake or assign BSE Limited an invented BSE code. The shared directory count includes Nexus Select Trust (NXST/543913) and drives client/server metadata, badge, filters and schema. One configured primary IndexNow submitter batches canonical changed public URLs, dedupes 24 hours across instances and allows at most one later retry. Directory content-version changes enqueue once, not on every startup; Cloudflare configuration is external and not assumed. AI docs have canonical SSR content, static/dynamic sitemap discovery and content-version IndexNow notification. Legacy ZOMATO company links redirect to the current ETERNAL identity. Public metadata does not imply legal data-use permission or directory verification. Public BSE/NSE operators now use the regular cached company renderer/intelligence service. NSE uses 544937; BSE equity uses exact named/symbol NSE archive evidence with no BSE scrip. Verified pins reserve 540025 for Advanced Enzyme; read projections correct proven old BSE records without rewriting canonical evidence. New filing persistence retains source/symbol, invalidates company render cache and notifies the existing IndexNow path for NSE-only BSE too. The legacy standalone exchange renderer is compatibility code, no longer mounted on public company routes."
+      "reason": "Public copy and crawler metadata must agree with actual API/product contracts. Admin SEO mutations inherit mount guards; generated summaries are not evidence of source accuracy. BSE/NSE operator profiles, shared listing identity, directory/landing links and static/dynamic sitemaps agree; these records never expand intake or assign BSE Limited an invented BSE code. The shared directory count includes Nexus Select Trust (NXST/543913) and drives client/server metadata, badge, filters and schema. One configured primary IndexNow submitter batches canonical changed public URLs, dedupes 24 hours across instances and allows at most one later retry. Directory content-version changes enqueue once, not on every startup; Cloudflare configuration is external and not assumed. AI docs have canonical SSR content, static/dynamic sitemap discovery and content-version IndexNow notification. Legacy ZOMATO company links redirect to the current ETERNAL identity. Public metadata does not imply legal data-use permission or directory verification. Public BSE/NSE operators now use the regular cached company renderer/intelligence service. NSE uses 544937; BSE equity uses exact named/symbol NSE archive evidence with no BSE scrip. Verified pins reserve 540025 for Advanced Enzyme; read projections correct proven old BSE records without rewriting canonical evidence. New filing persistence retains source/symbol, invalidates company render cache and notifies the existing IndexNow path for NSE-only BSE too. The legacy standalone exchange renderer is compatibility code, no longer mounted on public company routes. Optional partial index mirrors the exact BSE operator candidate filter without changing issuer projection."
     },
     {
       "id": "operations",
@@ -17730,7 +17717,9 @@
         "src/components/FilingArchive.tsx",
         "src/components/RadarArchive.tsx",
         "scripts/verify-command-palette-focus.mjs",
-        "scripts/verify-glass-interactions.mjs"
+        "scripts/verify-glass-interactions.mjs",
+        "src/hooks/useAccountWatchlists.ts",
+        "src/components/landing/CoreCapabilitiesBento.tsx"
       ],
       "tests": [
         "server/tests/routeResolution.test.ts",
@@ -17743,9 +17732,10 @@
         "server/tests/brandRefreshInbox.test.ts",
         "server/tests/calendarEntry.test.ts",
         "server/tests/routeHeading.test.ts",
-        "scripts/check-preview-restart.mjs"
+        "scripts/check-preview-restart.mjs",
+        "scripts/verify-workspace.mjs"
       ],
-      "reason": "Light/Dark appearance and the Soft Glass design are independent through pre-paint and runtime; keep the paid gate. The phone dock keeps fixed hit targets and one active tab. URL and active tab must agree across direct links, refresh, browser Back/Forward and share pages. Loading, focus and scroll restoration are part of navigation; route tests do not prove browser behavior. Saved scroll positions restore silently; App does not mount the restored-position notification. Settings Companies/AI entries use the App route owner and existing PageSkeleton during cold lazy imports; native history/popstate preserves Back/Forward without a full document reload. Ordinary login and generic app launch retain For You; explicit feed/calendar/watchlist/share intents remain. Original Nexus branding replaces text tiles. The shell keeps the same-owner inbox mounted while closed, and Settings supplies quiet vibration plus visual pressed/focus feedback."
+      "reason": "Light/Dark appearance and the Soft Glass design are independent through pre-paint and runtime; keep the paid gate. The phone dock keeps fixed hit targets and one active tab. URL and active tab must agree across direct links, refresh, browser Back/Forward and share pages. Loading, focus and scroll restoration are part of navigation; route tests do not prove browser behavior. Saved scroll positions restore silently; App does not mount the restored-position notification. Settings Companies/AI entries use the App route owner and existing PageSkeleton during cold lazy imports; native history/popstate preserves Back/Forward without a full document reload. Ordinary login and generic app launch retain For You; explicit feed/calendar/watchlist/share intents remain. Original Nexus branding replaces text tiles. The shell keeps the same-owner inbox mounted while closed, and Settings supplies quiet vibration plus visual pressed/focus feedback. Landing intents resolve after authentication, with one shared account boundary only for visible personal data."
     },
     {
       "id": "frontend-session",
@@ -17850,7 +17840,8 @@
         "index.html",
         "src/components/ui/MarketTickerTape.tsx",
         "src/components/CookieConsentBanner.tsx",
-        "scripts/verify-glass-interactions.mjs"
+        "scripts/verify-glass-interactions.mjs",
+        "src/components/PushNotificationPrompt.tsx"
       ],
       "tests": [
         "server/tests/homeNews.test.ts",
@@ -17858,9 +17849,10 @@
         "server/tests/watchlistEditorRender.test.ts",
         "server/tests/brandRefreshInbox.test.ts",
         "server/tests/forYouPersonal.test.ts",
-        "scripts/verify-mobile-ui.mjs"
+        "scripts/verify-mobile-ui.mjs",
+        "scripts/verify-workspace.mjs"
       ],
-      "reason": "Global CSS, inherited theme tokens, shared controls, focus, z-index and scroll locks connect screens without direct imports. Review all changed selector/token consumers; this seed list is not every affected screen. No browser accessibility or screenshot test suite is established by this domain. Original Nexus identity uses the shared logo or public icon.svg. Settings quiet haptics are optional hardware feedback; visible pressed/focus states and reduced-motion support remain. Inbox read actions sit below/right of three wrapping-safe filter targets and confirmed content avoids entrance hiding on reopen. Calendar uses the same company/purpose hierarchy for numeric F&O and symbolic rows, one normalized full-date heading, and wrapping action-only footers. Semantic segmented/control radius tokens cover Classic and Soft Glass; Watchlist compact labels retain inline counts and readable mobile search. Calendar reminder popovers portal outside blurred/transformed cards and own viewport placement, keyboard dismissal and focus return. For You uses exact active-watchlist projections for results, news, Radar, ADR and company Stories, with explicit target/new-list stock additions through existing guarded routes. Canonical result history supplies first-declaration IST timing dots, a supported one/two-hour concentration and labelled exceptions; no scheduled or ingestion clocks imply release times. Today preserves declared results with distinct wording and accent."
+      "reason": "Global CSS, inherited theme tokens, shared controls, focus, z-index and scroll locks connect screens without direct imports. Review all changed selector/token consumers; this seed list is not every affected screen. No browser accessibility or screenshot test suite is established by this domain. Original Nexus identity uses the shared logo or public icon.svg. Settings quiet haptics are optional hardware feedback; visible pressed/focus states and reduced-motion support remain. Inbox read actions sit below/right of three wrapping-safe filter targets and confirmed content avoids entrance hiding on reopen. Calendar uses the same company/purpose hierarchy for numeric F&O and symbolic rows, one normalized full-date heading, and wrapping action-only footers. Semantic segmented/control radius tokens cover Classic and Soft Glass; Watchlist compact labels retain inline counts and readable mobile search. Calendar reminder popovers portal outside blurred/transformed cards and own viewport placement, keyboard dismissal and focus return. For You uses exact active-watchlist projections for results, news, Radar, ADR and company Stories, with explicit target/new-list stock additions through existing guarded routes. Canonical result history supplies first-declaration IST timing dots, a supported one/two-hour concentration and labelled exceptions; no scheduled or ingestion clocks imply release times. Today preserves declared results with distinct wording and accent. The mobile dock uses one active accent and a stable icon box. Optional haptics respect reduced motion."
     },
     {
       "id": "frontend-feed",
@@ -17940,7 +17932,8 @@
         "scripts/verify-glass-interactions.mjs",
         "src/shared/filingTimestampContract.ts",
         "src/shared/marketTimings.ts",
-        "src/components/ui/MarketClock.tsx"
+        "src/components/ui/MarketClock.tsx",
+        "src/hooks/useAccountWatchlists.ts"
       ],
       "tests": [
         "server/tests/core.test.ts",
@@ -17978,9 +17971,10 @@
         "server/tests/resultFreshness.test.ts",
         "server/tests/uxStatusRender.test.ts",
         "server/tests/newsIssuerRelevance.test.ts",
-        "server/tests/productClaims.test.ts"
+        "server/tests/productClaims.test.ts",
+        "scripts/verify-workspace.mjs"
       ],
-      "reason": "List/detail identity, filters, watchlist membership, badge counts and timestamps must agree. Background refresh preserves content, density, selection and scroll. Rapid filter changes must not render older responses. Home membership uses active-list exact identities. The responsive watchlist editor preserves company metadata, page scrolling and four visible priority filters. Inbox presents unread items first, while device push delivery has an independent persistent control. Calendar labels use company names when symbols are numeric; sticky date headings share measured toolbar offsets. Home previews select the newest filing per exact watchlist security before limiting, without changing the full filing feed. Static Watchlist identity fallback uses the shared verified IndusInd code; existing list state, revisions and editor behavior are preserved. Inbox now has All/Watchlist/Results only, with unread-first ordering, read action below/right of filters and ephemeral per-owner/filter snapshots retained across close. Confirmed read/clear reconciles all cached filters; loading/error never erases saved content. Watchlist first-read readiness separates unknown from confirmed empty. Calendar/News/Watchlist pull indicators occupy flow below stable controls. Watchlist and Story symbol-to-code fallback maps also use the shared blank BSE code, preventing the old Advanced Enzyme mapping from returning through a client fallback. Stored 30-day filing counts share one exact-company projection with company detail, independently of the seven-day updates feed. Durable per-company history uses keyset pages; company Filings and Material Actions expose numbered pages. Explicit paid archive imports all categories over selected years with bounded workers, source failure and storage confirmation, and does not persist PDFs. Process restart or another instance may make worker status unavailable; saved evidence remains and no success is invented. Financial result titles include Results For Quarter/Q1 and board Outcome - Results. Generic outcomes need identity-bound proof from bounded official BSE PDF text; no PDF is persisted. Archive receipts distinguish saved filings from documents awaiting verification. Calendar retains one lower history control; Stock 360 and automatic readers share completion copy. Completed archive receipts with pending documents remain successful reads and have one ledger status owner. Shared pre-result priority updates require existing admin authorization; explicit server PIN denial opens the existing PIN dialog. HTML/preview denial remains an unconfirmed blocker. No automatic mutation retry or client role expansion is permitted. Calendar window reads cancel superseded company/window requests and expose retry on failure. English summary fields survive server projections and share AI counts/filter/render. Pagination clamps after refresh. Details/filter keyboard ownership is element-local; shared Telegram controls mirror server admin-only policy and wait for confirmed message IDs. Company Hub peer cards replace redundant result teasers and navigate through IntelModalContext with exact identities; shared calendar Share actions retain the existing email/clipboard handlers. Calendar uses the same company/purpose hierarchy for numeric F&O and symbolic rows, one normalized full-date heading, and wrapping action-only footers. Semantic segmented/control radius tokens cover Classic and Soft Glass; Watchlist compact labels retain inline counts and readable mobile search. Calendar reminder popovers portal outside blurred/transformed cards and own viewport placement, keyboard dismissal and focus return. For You uses exact active-watchlist projections for results, news, Radar, ADR and company Stories, with explicit target/new-list stock additions through existing guarded routes. Canonical result history supplies first-declaration IST timing dots, a supported one/two-hour concentration and labelled exceptions; no scheduled or ingestion clocks imply release times. Today preserves declared results with distinct wording and accent. Home reads isolate section errors; same-owner verified lists survive transient failure, denial/owner switch clears them. Calendar detail reconciles only exact-code verified result evidence; visible reads refresh without forced sync. Calendar operations are separate from ordinary filters. Selection uses the active filter set and clears when its scope changes; the explicitly market-wide broadcast is separate. Watchlist count navigation enters the company Filings tab with the same 30-day window as the Hub fact. Personal watchlist priority and event impact are separate facts. Home personal updates precede discovery and retain verified same-owner filing previews during transient failure."
+      "reason": "List/detail identity, filters, watchlist membership, badge counts and timestamps must agree. Background refresh preserves content, density, selection and scroll. Rapid filter changes must not render older responses. Home membership uses active-list exact identities. The responsive watchlist editor preserves company metadata, page scrolling and four visible priority filters. Inbox presents unread items first, while device push delivery has an independent persistent control. Calendar labels use company names when symbols are numeric; sticky date headings share measured toolbar offsets. Home previews select the newest filing per exact watchlist security before limiting, without changing the full filing feed. Static Watchlist identity fallback uses the shared verified IndusInd code; existing list state, revisions and editor behavior are preserved. Inbox now has All/Watchlist/Results only, with unread-first ordering, read action below/right of filters and ephemeral per-owner/filter snapshots retained across close. Confirmed read/clear reconciles all cached filters; loading/error never erases saved content. Watchlist first-read readiness separates unknown from confirmed empty. Calendar/News/Watchlist pull indicators occupy flow below stable controls. Watchlist and Story symbol-to-code fallback maps also use the shared blank BSE code, preventing the old Advanced Enzyme mapping from returning through a client fallback. Stored 30-day filing counts share one exact-company projection with company detail, independently of the seven-day updates feed. Durable per-company history uses keyset pages; company Filings and Material Actions expose numbered pages. Explicit paid archive imports all categories over selected years with bounded workers, source failure and storage confirmation, and does not persist PDFs. Process restart or another instance may make worker status unavailable; saved evidence remains and no success is invented. Financial result titles include Results For Quarter/Q1 and board Outcome - Results. Generic outcomes need identity-bound proof from bounded official BSE PDF text; no PDF is persisted. Archive receipts distinguish saved filings from documents awaiting verification. Calendar retains one lower history control; Stock 360 and automatic readers share completion copy. Completed archive receipts with pending documents remain successful reads and have one ledger status owner. Shared pre-result priority updates require existing admin authorization; explicit server PIN denial opens the existing PIN dialog. HTML/preview denial remains an unconfirmed blocker. No automatic mutation retry or client role expansion is permitted. Calendar window reads cancel superseded company/window requests and expose retry on failure. English summary fields survive server projections and share AI counts/filter/render. Pagination clamps after refresh. Details/filter keyboard ownership is element-local; shared Telegram controls mirror server admin-only policy and wait for confirmed message IDs. Company Hub peer cards replace redundant result teasers and navigate through IntelModalContext with exact identities; shared calendar Share actions retain the existing email/clipboard handlers. Calendar uses the same company/purpose hierarchy for numeric F&O and symbolic rows, one normalized full-date heading, and wrapping action-only footers. Semantic segmented/control radius tokens cover Classic and Soft Glass; Watchlist compact labels retain inline counts and readable mobile search. Calendar reminder popovers portal outside blurred/transformed cards and own viewport placement, keyboard dismissal and focus return. For You uses exact active-watchlist projections for results, news, Radar, ADR and company Stories, with explicit target/new-list stock additions through existing guarded routes. Canonical result history supplies first-declaration IST timing dots, a supported one/two-hour concentration and labelled exceptions; no scheduled or ingestion clocks imply release times. Today preserves declared results with distinct wording and accent. Home reads isolate section errors; same-owner verified lists survive transient failure, denial/owner switch clears them. Calendar detail reconciles only exact-code verified result evidence; visible reads refresh without forced sync. Calendar operations are separate from ordinary filters. Selection uses the active filter set and clears when its scope changes; the explicitly market-wide broadcast is separate. Watchlist count navigation enters the company Filings tab with the same 30-day window as the Hub fact. Personal watchlist priority and event impact are separate facts. Home personal updates precede discovery and retain verified same-owner filing previews during transient failure. Read filings independently of earnings. News scopes are selected on demand and use the personal endpoint symbol set."
     },
     {
       "id": "frontend-notes",
@@ -18102,7 +18096,7 @@
         "server/tests/apiCancellation.test.ts",
         "server/tests/notificationStartup.test.ts"
       ],
-      "reason": "Network events affect banners and retry state; service-worker cache differs from request success. Consent and push permission have separate lifecycles. Review cached user data on logout/account switch and avoid duplicate listeners or delivery. Native granted permission suppresses the Allow banner independently of SDK readiness; push keeps its legacy URL at /push/onesignal/ scope, distinct from the root PWA. Preview cleanup unregisters only sw.js. The server prefixes its CSP trial mode into the root worker; mode-specific cache activation retires old HTML. Default-off retains the ordinary offline shell; explicit-on excludes nonce HTML while retaining public data/assets."
+      "reason": "Network events affect banners and retry state; service-worker cache differs from request success. Consent and push permission have separate lifecycles. Review cached user data on logout/account switch and avoid duplicate listeners or delivery. Native granted permission suppresses the Allow banner independently of SDK readiness; push keeps its legacy URL at /push/onesignal/ scope, distinct from the root PWA. Preview cleanup unregisters only sw.js. The server prefixes its CSP trial mode into the root worker; mode-specific cache activation retires old HTML. Default-off retains the ordinary offline shell; explicit-on excludes nonce HTML while retaining public data/assets. The storage prompt and iOS guide retain the existing preference and permission owners."
     },
     {
       "id": "frontend-public",
@@ -18162,9 +18156,10 @@
         "server/tests/calendarEntry.test.ts",
         "server/tests/routeHeading.test.ts",
         "scripts/verify-mobile-ui.mjs",
-        "server/tests/publicPreload.test.ts"
+        "server/tests/publicPreload.test.ts",
+        "scripts/verify-workspace.mjs"
       ],
-      "reason": "Public links, pricing claims, server-rendered content and client views must agree. Lazy navigation, responsive composition, keyboard operation and motion require browser evidence beyond server discovery tests. BSE/NSE operator profiles, shared listing identity, directory/landing links and static/dynamic sitemaps agree; these records never expand intake or assign BSE Limited an invented BSE code. The ordered shared company/REIT/exchange directory drives live counts, landing links and SSR discovery; Nexus Select Trust is appended with verified code 543913 and does not expand filing intake. Public AI setup/tool/coverage documentation is linked from AI Connections. React and SSR privacy copy share actual provider/consent/retention disclosure, and current Eternal preset labels preserve the old name as a search alias. Closed illustrative examples do not download until expanded; pending/error/reload remain local to the details surface. Existing hero/actions/auth/navigation remain unchanged."
+      "reason": "Public links, pricing claims, server-rendered content and client views must agree. Lazy navigation, responsive composition, keyboard operation and motion require browser evidence beyond server discovery tests. BSE/NSE operator profiles, shared listing identity, directory/landing links and static/dynamic sitemaps agree; these records never expand intake or assign BSE Limited an invented BSE code. The ordered shared company/REIT/exchange directory drives live counts, landing links and SSR discovery; Nexus Select Trust is appended with verified code 543913 and does not expand filing intake. Public AI setup/tool/coverage documentation is linked from AI Connections. React and SSR privacy copy share actual provider/consent/retention disclosure, and current Eternal preset labels preserve the old name as a search alias. Closed illustrative examples do not download until expanded; pending/error/reload remain local to the details surface. The current directory and signed-out actions supersede the former interactive landing and share one set of exact listing identities."
     },
     {
       "id": "document-startup-security",
@@ -18300,9 +18295,10 @@
         "server/tests/radarReaction.test.ts",
         "server/tests/radarReactionSql.test.ts",
         "server/tests/radarMateriality.test.ts",
-        "server/tests/radarPreventionScope.test.ts"
+        "server/tests/radarPreventionScope.test.ts",
+        "scripts/verify-workspace.mjs"
       ],
-      "reason": "Two Home previews open a native modal Radar dashboard and immediate detail. Watchlist scope stays separate from durable event follows. Both exchange disclosures and shared RSS intake carry source/date provenance; explicit jurisdiction/case references alone may join evidence. Future events have no predictions. Observed NSE final daily closes are a separate bounded, cached read with per-session source, missing-data states and no causal attribution. Account cancellation, modal focus/scroll, themes and reduced motion remain explicit contracts. The list is read-only; existing watchdog drives bounded intake. Server-only DB categories, strict real company identity, typed proceedings, source-domain rules and offset timestamps gate publishing. Reviewed PNC source backfill retains explicit news timestamps and separately sourced NSE daily ranges. Following outages preserve closed records. Additional material event terms come from private DB rules and match bounded literal phrases independently of source type or authority. Explicit RSS timestamps normalize to UTC. Publisher/report attribution and related-topic links preserve uncertainty. Selected company final NSE session values persist as small, private, duplicate-safe snapshots and can survive upstream outages. Routine corporate transactions and statutory takeover boilerplate are excluded independently of configured discovery terms. Insolvency/disputes retain the stable deals category ID with a focused label. Read projections hide legacy routine/vague cards while retaining immutable evidence and follows; all headings use source wording and original timeline titles remain intact. Official filing names and exact-code title prefixes repair numeric identities without assigning a guessed NSE symbol. Exchange daily rows may match one exact full company name; NSE SME and BSE scrip-keyed reports retain explicit source identity. Future hearing dates do not suppress prior publication-day history. Sparse details render known facts and collapsed source/method sections. Report requests use a private proxy-aware dispatcher and a bounded concurrency queue with an overall response budget. Security-code/ticker aliases share immutable prices across reports. Previous-session, event-window and latest-company context remain separately labelled. A bounded rotating worker captures the last eight dates on boot/watchdog and authenticated cron, with explicit read/write/source diagnostics and retry; request-based hosting still requires its external Scheduler. Related reports query the company directly, independently of feed caps or selected report age. Compact selectable daily bars retain exact source/price details and reduced-motion support. Latest persisted company context remains visible even beyond the eight-day event lookback, with its original date and source. Presentation groups exact company sets without merging durable proceedings. A private seven-day scan ledger supplies latest check health across hosting instances; missing history is pending, and optional RSS outage is distinct from filing-scan success. October 22 inspection found recent durable checks healthy. Client refresh resumes explicitly on visible/online/pageshow; timed-out abort-resolving reads expose retry and release the read lock. Source policy and scheduling are unchanged. Source scan freshness ages from the actual persisted scan timestamp, separately from the browser read time. Heading actions retain a single-line label and wrap as a group on narrow screens. Home Radar is the explicit personal-feed exception: All events and Watchlist Radar share scope in preview and dashboard; private list failure does not hide public All events. Source-linked reaction journal accumulates independent company/session statistics over 30/60/365 days. Sourced wording, explicit scope/amount and timed observations remain separate from causation. Session/calendar gaps remain pending; duplicate reports and overlapping proceedings cannot inflate patterns. The existing background worker owns bounded learning and durable cursor progress. Research outages retain saved UI data and never hide sourced news. Company-relative study groups use exact-code INR market-cap snapshots captured before the selected full session, explicit monetary ratios and unknown bins. Daily range and own-stock range baselines remain primary even for flat closes. Historical volatility watch requires matched size/exposure, sufficient samples and observed frequency, without a direction prediction. Context outages do not block original journal progress."
+      "reason": "Two Home previews open a native modal Radar dashboard and immediate detail. Watchlist scope stays separate from durable event follows. Both exchange disclosures and shared RSS intake carry source/date provenance; explicit jurisdiction/case references alone may join evidence. Future events have no predictions. Observed NSE final daily closes are a separate bounded, cached read with per-session source, missing-data states and no causal attribution. Account cancellation, modal focus/scroll, themes and reduced motion remain explicit contracts. The list is read-only; existing watchdog drives bounded intake. Server-only DB categories, strict real company identity, typed proceedings, source-domain rules and offset timestamps gate publishing. Reviewed PNC source backfill retains explicit news timestamps and separately sourced NSE daily ranges. Following outages preserve closed records. Additional material event terms come from private DB rules and match bounded literal phrases independently of source type or authority. Explicit RSS timestamps normalize to UTC. Publisher/report attribution and related-topic links preserve uncertainty. Selected company final NSE session values persist as small, private, duplicate-safe snapshots and can survive upstream outages. Routine corporate transactions and statutory takeover boilerplate are excluded independently of configured discovery terms. Insolvency/disputes retain the stable deals category ID with a focused label. Read projections hide legacy routine/vague cards while retaining immutable evidence and follows; all headings use source wording and original timeline titles remain intact. Official filing names and exact-code title prefixes repair numeric identities without assigning a guessed NSE symbol. Exchange daily rows may match one exact full company name; NSE SME and BSE scrip-keyed reports retain explicit source identity. Future hearing dates do not suppress prior publication-day history. Sparse details render known facts and collapsed source/method sections. Report requests use a private proxy-aware dispatcher and a bounded concurrency queue with an overall response budget. Security-code/ticker aliases share immutable prices across reports. Previous-session, event-window and latest-company context remain separately labelled. A bounded rotating worker captures the last eight dates on boot/watchdog and authenticated cron, with explicit read/write/source diagnostics and retry; request-based hosting still requires its external Scheduler. Related reports query the company directly, independently of feed caps or selected report age. Compact selectable daily bars retain exact source/price details and reduced-motion support. Latest persisted company context remains visible even beyond the eight-day event lookback, with its original date and source. Presentation groups exact company sets without merging durable proceedings. A private seven-day scan ledger supplies latest check health across hosting instances; missing history is pending, and optional RSS outage is distinct from filing-scan success. October 22 inspection found recent durable checks healthy. Client refresh resumes explicitly on visible/online/pageshow; timed-out abort-resolving reads expose retry and release the read lock. Source policy and scheduling are unchanged. Source scan freshness ages from the actual persisted scan timestamp, separately from the browser read time. Heading actions retain a single-line label and wrap as a group on narrow screens. Home Radar is the explicit personal-feed exception: All events and Watchlist Radar share scope in preview and dashboard; private list failure does not hide public All events. Source-linked reaction journal accumulates independent company/session statistics over 30/60/365 days. Sourced wording, explicit scope/amount and timed observations remain separate from causation. Session/calendar gaps remain pending; duplicate reports and overlapping proceedings cannot inflate patterns. The existing background worker owns bounded learning and durable cursor progress. Research outages retain saved UI data and never hide sourced news. Company-relative study groups use exact-code INR market-cap snapshots captured before the selected full session, explicit monetary ratios and unknown bins. Daily range and own-stock range baselines remain primary even for flat closes. Historical volatility watch requires matched size/exposure, sufficient samples and observed frequency, without a direction prediction. Context outages do not block original journal progress. Combine simultaneous scan and tracking failures, while preserving the reported scan error and saved events."
     },
     {
       "id": "frontend-stories",
@@ -18428,9 +18424,10 @@
         "server/tests/mcpEfficientReads.test.ts",
         "server/tests/filingTimestampContract.test.ts",
         "server/tests/mcpQuotaIsolation.test.ts",
-        "server/tests/filingPushDelivery.test.ts"
+        "server/tests/filingPushDelivery.test.ts",
+        "scripts/verify-workspace.mjs"
       ],
-      "reason": "Website sign-in approves a public PKCE client with explicit permissions. External opaque credentials never accept website cookies or client-supplied owners/roles. Live durable entitlement and shared per-account quotas precede bounded tools; writes recheck grant and plan in a transaction with an idempotent receipt. Website watchlists use request-local revision CAS while enabled, and reads do not restore stale backups. Connection/consent responses bypass browser, CDN and SW caches. Profile/watchlist/notes refresh on return; account changes suppress late responses. Root OAuth endpoints, MCP and the four compatibility GET routes share the same authorization owner. The disabled-by-default flag is required until an approved service-only schema rollout and live client/browser checks; source tests do not certify deployment or marketplace publication. Connection discovery uses the configured Express trusted-proxy hostname while all issuer/resource URLs remain canonical. Exact browser-Origin checks cover MCP requests and preflights. Settings owns the sole visible entry; client-specific web setup distinguishes public URL copying, approved grants and completed client setup. Same-account refresh retains content and account/request changes hide obsolete responses. Approved-access cards use a minmax content column and non-wrapping action column, with permission rows and a single-column phone layout; confirmed revoke and account guards are unchanged. Every wire tool has a title and complete read/write hints; descriptions are factual. PDF analysis has an independent provenance cache, language/coverage validation and shared-quota refunds, with no heuristic success. Service-only owner predicates and request receipts survive guessed IDs; local wire/SQL tests and rolled-back staging checks are distinct from a clean deployed Claude/Inspector flow. DCR supports exact loopback hosts with port relaxation and rejects client_credentials. Public docs/privacy describe partial coverage, upstream processing and retention; reviewer fixtures/expiring UID-specific limits never grant a paid entitlement. Connector filing reads support exact owner-watchlist scope before pagination; empty scopes never widen. Public company bodies share a bounded 30-second process cache invalidated around writes/deletes, while access and quota checks remain durable. Agent descriptions, initialization instructions and public docs direct small scoped requests, inclusive publication watermarks, seen-ID deduplication and allowance-aware polling; they do not claim lossless ingestion delivery or enforce model compliance. MCP filing reads expose official exchangePublishedAt separately from ingestion timestamps, project bounded columns with indexed keyset reads, and expose owner-scoped paginated filing_alert_events_read under alerts:read with existing quota enforcement and zero cross-user leakage."
+      "reason": "Website sign-in approves a public PKCE client with explicit permissions. External opaque credentials never accept website cookies or client-supplied owners/roles. Live durable entitlement and shared per-account quotas precede bounded tools; writes recheck grant and plan in a transaction with an idempotent receipt. Website watchlists use request-local revision CAS while enabled, and reads do not restore stale backups. Connection/consent responses bypass browser, CDN and SW caches. Profile/watchlist/notes refresh on return; account changes suppress late responses. Root OAuth endpoints, MCP and the four compatibility GET routes share the same authorization owner. The disabled-by-default flag is required until an approved service-only schema rollout and live client/browser checks; source tests do not certify deployment or marketplace publication. Connection discovery uses the configured Express trusted-proxy hostname while all issuer/resource URLs remain canonical. Exact browser-Origin checks cover MCP requests and preflights. Settings owns the sole visible entry; client-specific web setup distinguishes public URL copying, approved grants and completed client setup. Same-account refresh retains content and account/request changes hide obsolete responses. Approved-access cards use a minmax content column and non-wrapping action column, with permission rows and a single-column phone layout; confirmed revoke and account guards are unchanged. Every wire tool has a title and complete read/write hints; descriptions are factual. PDF analysis has an independent provenance cache, language/coverage validation and shared-quota refunds, with no heuristic success. Service-only owner predicates and request receipts survive guessed IDs; local wire/SQL tests and rolled-back staging checks are distinct from a clean deployed Claude/Inspector flow. DCR supports exact loopback hosts with port relaxation and rejects client_credentials. Public docs/privacy describe partial coverage, upstream processing and retention; reviewer fixtures/expiring UID-specific limits never grant a paid entitlement. Connector filing reads support exact owner-watchlist scope before pagination; empty scopes never widen. Public company bodies share a bounded 30-second process cache invalidated around writes/deletes, while access and quota checks remain durable. Agent descriptions, initialization instructions and public docs direct small scoped requests, inclusive publication watermarks, seen-ID deduplication and allowance-aware polling; they do not claim lossless ingestion delivery or enforce model compliance. MCP filing reads expose official exchangePublishedAt separately from ingestion timestamps, project bounded columns with indexed keyset reads, and expose owner-scoped paginated filing_alert_events_read under alerts:read with existing quota enforcement and zero cross-user leakage. Require explicit success, checked callback origin, denial acknowledgement and confirmed revocation in the client."
     },
     {
       "id": "overnight-adr",
@@ -18466,9 +18463,10 @@
         "server/tests/marketStories.test.ts",
         "server/tests/companyStoryBudget.test.ts",
         "server/tests/notificationStartup.test.ts",
-        "server/tests/studioMigrationReview.test.ts"
+        "server/tests/studioMigrationReview.test.ts",
+        "scripts/verify-workspace.mjs"
       ],
-      "reason": "One reviewed company registry and completed-US-session snapshot supplies Home, company intelligence, Market pulse and the opt-in watchlist inbox worker. Public validated snapshots persist under service-only immutable settings session keys and browser localStorage. Partial refresh retains missing symbols; restored, failed or older-source reads cannot renew freshness. Repeated failures back off from one to fifteen minutes. Current US bars, pre/post market, bad identities/currency, stale/partial data and split/thin-volume alerts are guarded. Home uses shared Helios/density/actions and exact company navigation; Stories use one existing chapter. Morning alerts honor fresh owner/list/mute/priority checks and a durable private per-session insert-once key. The existing cron/watchdog supplies the execution lifetime without another timer, migration or public broadcast. Browser/device, live delivery, hosting and source redistribution evidence remain separate."
+      "reason": "One reviewed company registry and completed-US-session snapshot supplies Home, company intelligence, Market pulse and the opt-in watchlist inbox worker. Public validated snapshots persist under service-only immutable settings session keys and browser localStorage. Partial refresh retains missing symbols; restored, failed or older-source reads cannot renew freshness. Repeated failures back off from one to fifteen minutes. Current US bars, pre/post market, bad identities/currency, stale/partial data and split/thin-volume alerts are guarded. Home uses shared Helios/density/actions and exact company navigation; Stories use one existing chapter. Morning alerts honor fresh owner/list/mute/priority checks and a durable private per-session insert-once key. The existing cron/watchdog supplies the execution lifetime without another timer, migration or public broadcast. Browser/device, live delivery, hosting and source redistribution evidence remain separate. Direct route loads ADR styles independently of the personal Home chunk."
     },
     {
       "id": "gift-access",
@@ -21919,7 +21917,7 @@
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 13,
+      "line": 18,
       "receiver": "app",
       "method": "USE",
       "path": "express.json()",
@@ -21927,7 +21925,7 @@
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 13,
+      "line": 18,
       "receiver": "app",
       "method": "USE",
       "path": "cookieParser()",
@@ -21935,7 +21933,7 @@
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 13,
+      "line": 18,
       "receiver": "app",
       "method": "USE",
       "path": "authMiddleware",
@@ -21943,7 +21941,7 @@
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 13,
+      "line": 18,
       "receiver": "app",
       "method": "USE",
       "path": "/auth",
@@ -21953,7 +21951,7 @@
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 13,
+      "line": 18,
       "receiver": "app",
       "method": "USE",
       "path": "/api",
@@ -21963,7 +21961,7 @@
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 13,
+      "line": 18,
       "receiver": "app",
       "method": "GET",
       "path": "/admin",
@@ -22002,7 +22000,7 @@
     },
     {
       "file": "server/tests/followupAudit.test.ts",
-      "line": 111,
+      "line": 113,
       "receiver": "app",
       "method": "USE",
       "path": "(req,_res,next)=>{(req as any).user={uid:req.headers['x-fixture-uid'] || 'guest'};next();}",
@@ -22010,7 +22008,7 @@
     },
     {
       "file": "server/tests/followupAudit.test.ts",
-      "line": 112,
+      "line": 114,
       "receiver": "app",
       "method": "GET",
       "path": "/feed",
@@ -22811,49 +22809,49 @@
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 22,
+      "line": 27,
       "function": "fetch",
       "target": "base+'/admin'"
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 23,
+      "line": 28,
       "function": "fetch",
       "target": "base+'/admin'"
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 24,
+      "line": 29,
       "function": "fetch",
       "target": "base+'/admin'"
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 25,
+      "line": 30,
       "function": "fetch",
       "target": "base+'/admin'"
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 33,
+      "line": 38,
       "function": "fetch",
       "target": "base+'/auth/session'"
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 36,
+      "line": 41,
       "function": "fetch",
       "target": "base+'/auth/session'"
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 67,
+      "line": 72,
       "function": "fetch",
       "target": "base+'/api/telegram/webhook'"
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 70,
+      "line": 75,
       "function": "fetch",
       "target": "base+'/api/users/telegram/link'"
     },
@@ -22871,19 +22869,7 @@
     },
     {
       "file": "server/tests/followupAudit.test.ts",
-      "line": 119,
-      "function": "fetch",
-      "target": "base+'/feed?symbol=A'"
-    },
-    {
-      "file": "server/tests/followupAudit.test.ts",
       "line": 121,
-      "function": "fetch",
-      "target": "base+'/feed?symbol=B'"
-    },
-    {
-      "file": "server/tests/followupAudit.test.ts",
-      "line": 122,
       "function": "fetch",
       "target": "base+'/feed?symbol=A'"
     },
@@ -22891,11 +22877,23 @@
       "file": "server/tests/followupAudit.test.ts",
       "line": 123,
       "function": "fetch",
+      "target": "base+'/feed?symbol=B'"
+    },
+    {
+      "file": "server/tests/followupAudit.test.ts",
+      "line": 124,
+      "function": "fetch",
       "target": "base+'/feed?symbol=A'"
     },
     {
       "file": "server/tests/followupAudit.test.ts",
       "line": 125,
+      "function": "fetch",
+      "target": "base+'/feed?symbol=A'"
+    },
+    {
+      "file": "server/tests/followupAudit.test.ts",
+      "line": 127,
       "function": "fetch",
       "target": "base+'/feed?symbol=A'"
     },
@@ -22997,31 +22995,31 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 485,
+      "line": 490,
       "function": "fetch",
       "target": "'/api/referrals/track-visit'"
     },
     {
       "file": "src/App.tsx",
-      "line": 907,
+      "line": 913,
       "function": "customFetch",
       "target": "'/auth/status'"
     },
     {
       "file": "src/App.tsx",
-      "line": 927,
+      "line": 933,
       "function": "customFetch",
       "target": "'/api/settings'"
     },
     {
       "file": "src/App.tsx",
-      "line": 936,
+      "line": 942,
       "function": "customFetch",
       "target": "'/api/logs?limit=400'"
     },
     {
       "file": "src/App.tsx",
-      "line": 977,
+      "line": 983,
       "function": "customFetch",
       "target": "'/api/toggle'"
     },
@@ -23117,13 +23115,13 @@
     },
     {
       "file": "src/components/AiPluginPage.tsx",
-      "line": 206,
+      "line": 220,
       "function": "customFetch",
       "target": "\"/api/ai/connections\" + (request ? \"/request?request=\" + encodeURIComponent(request) : \"\")"
     },
     {
       "file": "src/components/AiPluginPage.tsx",
-      "line": 325,
+      "line": 348,
       "function": "customFetch",
       "target": "path"
     },
@@ -23141,67 +23139,61 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 161,
+      "line": 142,
       "function": "customFetch",
       "target": "`/api/announcements/${encodeURIComponent(annId)}`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 377,
+      "line": 362,
       "function": "customFetch",
       "target": "'/api/watchlists'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 420,
+      "line": 417,
       "function": "customFetch",
       "target": "`/api/watchlists/${targetList.id}/symbols/${encodeURIComponent(symbolOrScrip)}`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 448,
+      "line": 445,
       "function": "customFetch",
       "target": "'/api/watchlists'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 459,
+      "line": 456,
       "function": "customFetch",
       "target": "`/api/watchlists/${targetList.id}/symbols`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 502,
+      "line": 499,
       "function": "customFetch",
       "target": "'/api/settings'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 526,
+      "line": 523,
       "function": "customFetch",
       "target": "'/api/toggle'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 588,
+      "line": 572,
       "function": "customFetch",
       "target": "'/api/send-to-telegram-manual'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 648,
+      "line": 630,
       "function": "customFetch",
       "target": "`/api/announcements/${id}/generate-summary`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 797,
-      "function": "customFetch",
-      "target": "`/api/announcements/${encodeURIComponent(String(id))}`"
-    },
-    {
-      "file": "src/components/Announcements.tsx",
-      "line": 812,
+      "line": 775,
       "function": "customFetch",
       "target": "'/api/announcements?limit=300'"
     },
@@ -23249,19 +23241,19 @@
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 165,
+      "line": 172,
       "function": "customFetch",
       "target": "`/api/search-company?q=${encodeURIComponent(modalSearch.trim())}`"
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 189,
+      "line": 196,
       "function": "customFetch",
       "target": "'/api/watchlists'"
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 198,
+      "line": 205,
       "function": "customFetch",
       "target": "`/api/watchlists/${encodeURIComponent(target.id)}/symbols`"
     },
@@ -23285,19 +23277,19 @@
     },
     {
       "file": "src/components/LandingPage.tsx",
-      "line": 180,
+      "line": 111,
       "function": "fetch",
       "target": "'/api/announcements?limit=1'"
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 258,
+      "line": 256,
       "function": "customFetch",
       "target": "'/api/storage/quota-mode'"
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 710,
+      "line": 636,
       "function": "customFetch",
       "target": "'/api/health'"
     },
@@ -23321,31 +23313,25 @@
     },
     {
       "file": "src/components/NewsPortal.tsx",
-      "line": 417,
+      "line": 413,
       "function": "customFetch",
       "target": "'/api/news/telegram/preferences'"
     },
     {
       "file": "src/components/NewsPortal.tsx",
-      "line": 437,
+      "line": 443,
       "function": "customFetch",
-      "target": "`/api/news/general?${queryParams.toString()}`"
+      "target": "`/api/news/${activeSubTab}?${params}`"
     },
     {
       "file": "src/components/NewsPortal.tsx",
-      "line": 461,
-      "function": "customFetch",
-      "target": "`/api/news/watchlist?${queryParams.toString()}`"
-    },
-    {
-      "file": "src/components/NewsPortal.tsx",
-      "line": 525,
+      "line": 509,
       "function": "customFetch",
       "target": "'/api/news/telegram/toggle-auto'"
     },
     {
       "file": "src/components/NewsPortal.tsx",
-      "line": 614,
+      "line": 598,
       "function": "customFetch",
       "target": "'/api/news/summarize'"
     },
@@ -23453,55 +23439,55 @@
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 369,
+      "line": 357,
       "function": "customFetch",
       "target": "`/api/stocks/${encodeURIComponent(scripCode)}/fetch-deep-history`"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 442,
+      "line": 430,
       "function": "customFetch",
       "target": "`/api/stocks/${encodeURIComponent(scripCode)}/runup-announcements?symbol=${encodeURIComponent(symbol)}&resultDate=${encodeURIComponent(resultDateStr)}&windowDays=${daysToUse}`"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 460,
+      "line": 448,
       "function": "customFetch",
       "target": "'/api/watchlist/fetch-deep-history'"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 565,
+      "line": 544,
       "function": "customFetch",
       "target": "url"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 627,
+      "line": 606,
       "function": "customFetch",
       "target": "'/api/watchlists'"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 729,
+      "line": 712,
       "function": "customFetch",
       "target": "`/api/announcements/${announcementId}/generate-summary`"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 795,
+      "line": 778,
       "function": "customFetch",
       "target": "'/api/send-to-telegram-manual'"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 927,
+      "line": 910,
       "function": "customFetch",
       "target": "'/api/send-to-telegram-manual'"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 980,
+      "line": 963,
       "function": "customFetch",
       "target": "'/api/results-calendar/telegram-broadcast'"
     },
@@ -23681,97 +23667,97 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 987,
+      "line": 989,
       "function": "customFetch",
       "target": "'/api/stock-master'"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1017,
+      "line": 1020,
       "function": "customFetch",
       "target": "`/api/search-company?q=${encodeURIComponent(query)}`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1056,
+      "line": 1059,
       "function": "customFetch",
       "target": "'/api/watchlists'"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1079,
+      "line": 1082,
       "function": "customFetch",
       "target": "`/api/watchlists/${id}/name`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1099,
+      "line": 1102,
       "function": "customFetch",
       "target": "`/api/watchlists/${id}`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1111,
+      "line": 1114,
       "function": "customFetch",
       "target": "'/api/watchlists'"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1124,
+      "line": 1127,
       "function": "customFetch",
       "target": "`/api/watchlists/${created.id}/symbols`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1164,
+      "line": 1167,
       "function": "customFetch",
       "target": "`/api/watchlists/${id}/toggle`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1262,
+      "line": 1265,
       "function": "customFetch",
       "target": "`/api/watchlists/${targetList.id}/symbols`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1292,
+      "line": 1295,
       "function": "customFetch",
       "target": "'/api/watchlists/sync-stock'"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1352,
+      "line": 1355,
       "function": "customFetch",
       "target": "`/api/watchlists/${targetId}/symbols/bulk`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1379,
+      "line": 1382,
       "function": "customFetch",
       "target": "'/api/watchlists/sync-stock'"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1420,
+      "line": 1423,
       "function": "customFetch",
       "target": "`/api/watchlists/symbols/${encodeURIComponent(currentItem.symbol)}/priority-sync`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1466,
+      "line": 1469,
       "function": "customFetch",
       "target": "`/api/watchlists/${listId}/symbols`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1486,
+      "line": 1489,
       "function": "customFetch",
       "target": "`/api/watchlists/${listId}/symbols/${encodeURIComponent(symbol)}`"
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 3443,
+      "line": 3446,
       "function": "customFetch",
       "target": "url"
     },
@@ -23861,13 +23847,13 @@
     },
     {
       "file": "src/components/ui/ModernAuthCard.tsx",
-      "line": 324,
+      "line": 328,
       "function": "fetch",
       "target": "'/api/security/verify-recaptcha'"
     },
     {
       "file": "src/components/ui/ModernAuthCard.tsx",
-      "line": 397,
+      "line": 401,
       "function": "fetch",
       "target": "'/api/security/verify-recaptcha'"
     },
@@ -25549,7 +25535,7 @@
     },
     {
       "file": "server/tests/calendarNavigation.test.ts",
-      "line": 75,
+      "line": 76,
       "function": "Array.from",
       "key": "{ length: 60 }"
     },
@@ -25909,79 +25895,79 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 279,
+      "line": 283,
       "function": "sessionStorage.setItem",
       "key": "'cf_pending_order_id'"
     },
     {
       "file": "src/App.tsx",
-      "line": 322,
+      "line": 326,
       "function": "sessionStorage.removeItem",
       "key": "'cf_pending_order_id'"
     },
     {
       "file": "src/App.tsx",
-      "line": 450,
+      "line": 454,
       "function": "localStorage.getItem",
       "key": "'theme'"
     },
     {
       "file": "src/App.tsx",
-      "line": 452,
+      "line": 456,
       "function": "localStorage.getItem",
       "key": "'bse_nexus_auth_session'"
     },
     {
       "file": "src/App.tsx",
-      "line": 484,
+      "line": 489,
       "function": "localStorage.setItem",
       "key": "'bse_referral_code'"
     },
     {
       "file": "src/App.tsx",
-      "line": 673,
+      "line": 679,
       "function": "sessionStorage.setItem",
       "key": "'bse_shared_query'"
     },
     {
       "file": "src/App.tsx",
-      "line": 828,
+      "line": 834,
       "function": "localStorage.setItem",
       "key": "'theme'"
     },
     {
       "file": "src/App.tsx",
-      "line": 843,
+      "line": 849,
       "function": "localStorage.getItem",
       "key": "'bse_nexus_auth_session'"
     },
     {
       "file": "src/App.tsx",
-      "line": 849,
+      "line": 855,
       "function": "localStorage.getItem",
       "key": "'bse_design_theme'"
     },
     {
       "file": "src/App.tsx",
-      "line": 866,
+      "line": 872,
       "function": "localStorage.setItem",
       "key": "'bse_design_theme'"
     },
     {
       "file": "src/App.tsx",
-      "line": 867,
+      "line": 873,
       "function": "localStorage.setItem",
       "key": "`bse_design_theme_${user.uid}`"
     },
     {
       "file": "src/App.tsx",
-      "line": 891,
+      "line": 897,
       "function": "localStorage.getItem",
       "key": "user?.uid ? `bse_design_theme_${user.uid}` : 'bse_design_theme'"
     },
     {
       "file": "src/App.tsx",
-      "line": 900,
+      "line": 906,
       "function": "localStorage.setItem",
       "key": "user?.uid ? `bse_design_theme_${user.uid}` : 'bse_design_theme'"
     },
@@ -26005,55 +25991,55 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 128,
+      "line": 109,
       "function": "sessionStorage.getItem",
       "key": "'bse_shared_query'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 130,
+      "line": 111,
       "function": "sessionStorage.removeItem",
       "key": "'bse_shared_query'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 190,
+      "line": 171,
       "function": "localStorage.getItem",
       "key": "'nexus_announcements_view_mode'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 201,
+      "line": 182,
       "function": "localStorage.setItem",
       "key": "'nexus_announcements_view_mode'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 208,
+      "line": 189,
       "function": "localStorage.getItem",
       "key": "'nexus_last_checked_ts'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 332,
+      "line": 313,
       "function": "localStorage.setItem",
       "key": "'nexus_last_checked_ts'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 339,
+      "line": 320,
       "function": "localStorage.getItem",
       "key": "'nexus_read_filings'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 352,
+      "line": 333,
       "function": "localStorage.setItem",
       "key": "'nexus_read_filings'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 352,
+      "line": 333,
       "function": "Array.from",
       "key": "next"
     },
@@ -26062,12 +26048,6 @@
       "line": 56,
       "function": "Array.from",
       "key": "event.currentTarget.querySelectorAll<HTMLElement>( 'a[href], button:not(:disabled), input:not(:disabled):not([type=\"hidden\"]), [tabindex=\"0\"]', )"
-    },
-    {
-      "file": "src/components/CompaniesPage.tsx",
-      "line": 47,
-      "function": "Array.from",
-      "key": "new Set(DIRECTORY_COMPANIES.map(c => c.sector.split(' / ')[0].split(' & ')[0]))"
     },
     {
       "file": "src/components/FilingArchive.tsx",
@@ -26083,27 +26063,21 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 184,
+      "line": 182,
       "function": "localStorage.setItem",
       "key": "sessionKey"
     },
     {
       "file": "src/components/NewsPortal.tsx",
-      "line": 385,
+      "line": 392,
       "function": "localStorage.getItem",
       "key": "'nexus_news_view_mode'"
     },
     {
       "file": "src/components/NewsPortal.tsx",
-      "line": 396,
+      "line": 403,
       "function": "localStorage.setItem",
       "key": "'nexus_news_view_mode'"
-    },
-    {
-      "file": "src/components/NewsPortal.tsx",
-      "line": 411,
-      "function": "Array.from",
-      "key": "syms"
     },
     {
       "file": "src/components/PricingPage.tsx",
@@ -26131,31 +26105,31 @@
     },
     {
       "file": "src/components/PushNotificationPrompt.tsx",
-      "line": 18,
+      "line": 27,
       "function": "localStorage.getItem",
       "key": "DISMISS_KEY"
     },
     {
       "file": "src/components/PushNotificationPrompt.tsx",
-      "line": 83,
+      "line": 92,
       "function": "localStorage.setItem",
       "key": "DISMISS_KEY"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 232,
+      "line": 221,
       "function": "localStorage.getItem",
       "key": "'nexus_calendar_view_mode'"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 243,
+      "line": 232,
       "function": "localStorage.setItem",
       "key": "'nexus_calendar_view_mode'"
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 1198,
+      "line": 1181,
       "function": "Array.from",
       "key": "map.values()"
     },
@@ -26251,7 +26225,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 1208,
+      "line": 1211,
       "function": "Array.from",
       "key": "new Set(watchlists.flatMap(l => (l.items || []).map((it: any) => parseSymbolItem(it).symbol)))"
     },
@@ -26332,12 +26306,6 @@
       "line": 96,
       "function": "Array.from",
       "key": "{ length: count }"
-    },
-    {
-      "file": "src/components/ui/ModernAuthCard.tsx",
-      "line": 220,
-      "function": "sessionStorage.setItem",
-      "key": "'bse_guest_active_session'"
     },
     {
       "file": "src/components/ui/PageSkeleton.tsx",
@@ -26653,7 +26621,7 @@
     },
     {
       "file": "src/hooks/useAccountWatchlists.ts",
-      "line": 35,
+      "line": 38,
       "function": "localStorage.setItem",
       "key": "'bse_nexus_watchlist_cache'"
     },
@@ -27079,12 +27047,12 @@
     },
     {
       "file": "scripts/verify-glass-interactions.mjs",
-      "line": 198,
+      "line": 202,
       "name": "NEXUS_UI_SCREENSHOTS"
     },
     {
       "file": "scripts/verify-glass-interactions.mjs",
-      "line": 199,
+      "line": 203,
       "name": "NEXUS_UI_SCREENSHOTS"
     },
     {
@@ -27161,6 +27129,26 @@
       "file": "scripts/verify-radar-research.mjs",
       "line": 48,
       "name": "PLAYWRIGHT_CHROMIUM_EXECUTABLE"
+    },
+    {
+      "file": "scripts/verify-workspace.mjs",
+      "line": 181,
+      "name": "PLAYWRIGHT_CHROMIUM_EXECUTABLE"
+    },
+    {
+      "file": "scripts/verify-workspace.mjs",
+      "line": 184,
+      "name": "WIDTHS"
+    },
+    {
+      "file": "scripts/verify-workspace.mjs",
+      "line": 188,
+      "name": "MOTION"
+    },
+    {
+      "file": "scripts/verify-workspace.mjs",
+      "line": 213,
+      "name": "THEME"
     },
     {
       "file": "server.ts",
@@ -28754,92 +28742,92 @@
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 10,
+      "line": 9,
       "name": "JWT_SECRET"
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 19,
+      "line": 24,
       "name": "JWT_SECRET"
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 29,
+      "line": 34,
       "name": "RECAPTCHA_ENFORCE"
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 29,
+      "line": 34,
       "name": "FIREBASE_APPCHECK_ENFORCE"
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 31,
+      "line": 36,
       "name": "RECAPTCHA_ENFORCE"
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 35,
+      "line": 40,
       "name": "FIREBASE_APPCHECK_ENFORCE"
-    },
-    {
-      "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 38,
-      "name": "RECAPTCHA_ENFORCE"
-    },
-    {
-      "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 38,
-      "name": "RECAPTCHA_ENFORCE"
-    },
-    {
-      "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 38,
-      "name": "FIREBASE_APPCHECK_ENFORCE"
-    },
-    {
-      "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 38,
-      "name": "FIREBASE_APPCHECK_ENFORCE"
-    },
-    {
-      "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 41,
-      "name": "NODE_ENV"
-    },
-    {
-      "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 41,
-      "name": "NODE_ENV"
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
       "line": 43,
+      "name": "RECAPTCHA_ENFORCE"
+    },
+    {
+      "file": "server/tests/deepAuditAuth.test.ts",
+      "line": 43,
+      "name": "RECAPTCHA_ENFORCE"
+    },
+    {
+      "file": "server/tests/deepAuditAuth.test.ts",
+      "line": 43,
+      "name": "FIREBASE_APPCHECK_ENFORCE"
+    },
+    {
+      "file": "server/tests/deepAuditAuth.test.ts",
+      "line": 43,
+      "name": "FIREBASE_APPCHECK_ENFORCE"
+    },
+    {
+      "file": "server/tests/deepAuditAuth.test.ts",
+      "line": 46,
       "name": "NODE_ENV"
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 54,
+      "line": 46,
+      "name": "NODE_ENV"
+    },
+    {
+      "file": "server/tests/deepAuditAuth.test.ts",
+      "line": 48,
+      "name": "NODE_ENV"
+    },
+    {
+      "file": "server/tests/deepAuditAuth.test.ts",
+      "line": 59,
       "name": "<computed>"
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 62,
+      "line": 67,
       "name": "TELEGRAM_WEBHOOK_URL"
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 69,
+      "line": 74,
       "name": "JWT_SECRET"
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 74,
+      "line": 79,
       "name": "<computed>"
     },
     {
       "file": "server/tests/deepAuditAuth.test.ts",
-      "line": 74,
+      "line": 79,
       "name": "<computed>"
     },
     {
@@ -28954,62 +28942,62 @@
     },
     {
       "file": "server/tests/followupAudit.test.ts",
-      "line": 161,
-      "name": "NODE_ENV"
-    },
-    {
-      "file": "server/tests/followupAudit.test.ts",
       "line": 163,
       "name": "NODE_ENV"
     },
     {
       "file": "server/tests/followupAudit.test.ts",
-      "line": 169,
+      "line": 165,
+      "name": "NODE_ENV"
+    },
+    {
+      "file": "server/tests/followupAudit.test.ts",
+      "line": 171,
       "name": "SUPABASE_URL"
     },
     {
       "file": "server/tests/followupAudit.test.ts",
-      "line": 170,
+      "line": 172,
       "name": "SUPABASE_SERVICE_ROLE_KEY"
     },
     {
       "file": "server/tests/followupAudit.test.ts",
-      "line": 182,
+      "line": 184,
       "name": "SUPABASE_URL"
     },
     {
       "file": "server/tests/followupAudit.test.ts",
-      "line": 182,
+      "line": 184,
       "name": "SUPABASE_SERVICE_ROLE_KEY"
     },
     {
       "file": "server/tests/followupAudit.test.ts",
-      "line": 191,
+      "line": 193,
       "name": "SUPABASE_URL"
     },
     {
       "file": "server/tests/followupAudit.test.ts",
-      "line": 192,
-      "name": "SUPABASE_SERVICE_ROLE_KEY"
-    },
-    {
-      "file": "server/tests/followupAudit.test.ts",
-      "line": 198,
-      "name": "SUPABASE_URL"
-    },
-    {
-      "file": "server/tests/followupAudit.test.ts",
-      "line": 198,
+      "line": 194,
       "name": "SUPABASE_SERVICE_ROLE_KEY"
     },
     {
       "file": "server/tests/followupAudit.test.ts",
       "line": 200,
-      "name": "NODE_ENV"
+      "name": "SUPABASE_URL"
+    },
+    {
+      "file": "server/tests/followupAudit.test.ts",
+      "line": 200,
+      "name": "SUPABASE_SERVICE_ROLE_KEY"
     },
     {
       "file": "server/tests/followupAudit.test.ts",
       "line": 202,
+      "name": "NODE_ENV"
+    },
+    {
+      "file": "server/tests/followupAudit.test.ts",
+      "line": 204,
       "name": "NODE_ENV"
     },
     {
@@ -29384,17 +29372,17 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 835,
+      "line": 841,
       "name": "DEV"
     },
     {
       "file": "src/App.tsx",
-      "line": 842,
+      "line": 848,
       "name": "DEV"
     },
     {
       "file": "src/App.tsx",
-      "line": 958,
+      "line": 964,
       "name": "DEV"
     },
     {
@@ -29458,7 +29446,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 674,
+      "line": 680,
       "target": "window",
       "kind": "dispatch",
       "name": "bse-share-target",
@@ -29466,7 +29454,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 683,
+      "line": 689,
       "target": "window",
       "kind": "listen",
       "name": "popstate",
@@ -29474,7 +29462,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 684,
+      "line": 690,
       "target": "window",
       "kind": "remove",
       "name": "popstate",
@@ -29482,7 +29470,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 810,
+      "line": 816,
       "target": "window",
       "kind": "listen",
       "name": "popstate",
@@ -29490,7 +29478,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 812,
+      "line": 818,
       "target": "window",
       "kind": "remove",
       "name": "popstate",
@@ -29498,7 +29486,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 921,
+      "line": 927,
       "target": "window",
       "kind": "listen",
       "name": "auth-expired",
@@ -29506,7 +29494,7 @@
     },
     {
       "file": "src/App.tsx",
-      "line": 922,
+      "line": 928,
       "target": "window",
       "kind": "remove",
       "name": "auth-expired",
@@ -29538,7 +29526,7 @@
     },
     {
       "file": "src/components/AiPluginPage.tsx",
-      "line": 181,
+      "line": 195,
       "target": "window",
       "kind": "listen",
       "name": "popstate",
@@ -29546,7 +29534,7 @@
     },
     {
       "file": "src/components/AiPluginPage.tsx",
-      "line": 182,
+      "line": 196,
       "target": "window",
       "kind": "remove",
       "name": "popstate",
@@ -29554,7 +29542,7 @@
     },
     {
       "file": "src/components/AiPluginPage.tsx",
-      "line": 280,
+      "line": 303,
       "target": "window",
       "kind": "listen",
       "name": "focus",
@@ -29562,7 +29550,7 @@
     },
     {
       "file": "src/components/AiPluginPage.tsx",
-      "line": 281,
+      "line": 304,
       "target": "window",
       "kind": "remove",
       "name": "focus",
@@ -29586,7 +29574,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 145,
+      "line": 126,
       "target": "window",
       "kind": "listen",
       "name": "bse-share-target",
@@ -29594,7 +29582,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 146,
+      "line": 127,
       "target": "window",
       "kind": "remove",
       "name": "bse-share-target",
@@ -29602,19 +29590,51 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 398,
+      "line": 390,
       "target": "window",
       "kind": "listen",
       "name": "auth-state-changed",
-      "expression": "window.addEventListener('auth-state-changed', handleAuthChanged)"
+      "expression": "window.addEventListener('auth-state-changed', refresh)"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 399,
+      "line": 391,
+      "target": "window",
+      "kind": "listen",
+      "name": "watchlists-changed",
+      "expression": "window.addEventListener('watchlists-changed', refresh)"
+    },
+    {
+      "file": "src/components/Announcements.tsx",
+      "line": 394,
       "target": "window",
       "kind": "remove",
       "name": "auth-state-changed",
-      "expression": "window.removeEventListener('auth-state-changed', handleAuthChanged)"
+      "expression": "window.removeEventListener('auth-state-changed', refresh)"
+    },
+    {
+      "file": "src/components/Announcements.tsx",
+      "line": 395,
+      "target": "window",
+      "kind": "remove",
+      "name": "watchlists-changed",
+      "expression": "window.removeEventListener('watchlists-changed', refresh)"
+    },
+    {
+      "file": "src/components/Announcements.tsx",
+      "line": 430,
+      "target": "window",
+      "kind": "dispatch",
+      "name": "watchlists-changed",
+      "expression": "window.dispatchEvent(new CustomEvent('watchlists-changed', { detail: { source: 'filings' } }))"
+    },
+    {
+      "file": "src/components/Announcements.tsx",
+      "line": 473,
+      "target": "window",
+      "kind": "dispatch",
+      "name": "watchlists-changed",
+      "expression": "window.dispatchEvent(new CustomEvent('watchlists-changed', { detail: { source: 'filings' } }))"
     },
     {
       "file": "src/components/AuthModal.tsx",
@@ -29674,7 +29694,7 @@
     },
     {
       "file": "src/components/CookieConsentBanner.tsx",
-      "line": 36,
+      "line": 43,
       "target": "window",
       "kind": "listen",
       "name": "open-cookie-settings",
@@ -29682,7 +29702,7 @@
     },
     {
       "file": "src/components/CookieConsentBanner.tsx",
-      "line": 37,
+      "line": 44,
       "target": "window",
       "kind": "remove",
       "name": "open-cookie-settings",
@@ -29762,7 +29782,7 @@
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 127,
+      "line": 128,
       "target": "window",
       "kind": "listen",
       "name": "bse_nav_tab_refresh",
@@ -29770,7 +29790,7 @@
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 128,
+      "line": 129,
       "target": "window",
       "kind": "remove",
       "name": "bse_nav_tab_refresh",
@@ -29778,7 +29798,7 @@
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 195,
+      "line": 202,
       "target": "window",
       "kind": "dispatch",
       "name": "watchlists-changed",
@@ -29786,7 +29806,7 @@
     },
     {
       "file": "src/components/HomeForYou.tsx",
-      "line": 204,
+      "line": 211,
       "target": "window",
       "kind": "dispatch",
       "name": "watchlists-changed",
@@ -29890,7 +29910,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 151,
+      "line": 149,
       "target": "window",
       "kind": "listen",
       "name": "open-referral-modal",
@@ -29898,7 +29918,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 152,
+      "line": 150,
       "target": "window",
       "kind": "remove",
       "name": "open-referral-modal",
@@ -29906,7 +29926,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 201,
+      "line": 199,
       "target": "window",
       "kind": "listen",
       "name": "keydown",
@@ -29914,7 +29934,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 202,
+      "line": 200,
       "target": "window",
       "kind": "remove",
       "name": "keydown",
@@ -29922,7 +29942,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 243,
+      "line": 241,
       "target": "window",
       "kind": "listen",
       "name": "network-status",
@@ -29930,7 +29950,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 246,
+      "line": 244,
       "target": "window",
       "kind": "listen",
       "name": "online",
@@ -29938,7 +29958,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 247,
+      "line": 245,
       "target": "window",
       "kind": "listen",
       "name": "offline",
@@ -29946,7 +29966,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 249,
+      "line": 247,
       "target": "window",
       "kind": "remove",
       "name": "network-status",
@@ -29954,7 +29974,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 250,
+      "line": 248,
       "target": "window",
       "kind": "remove",
       "name": "online",
@@ -29962,7 +29982,7 @@
     },
     {
       "file": "src/components/Layout.tsx",
-      "line": 251,
+      "line": 249,
       "target": "window",
       "kind": "remove",
       "name": "offline",
@@ -29977,8 +29997,24 @@
       "expression": "window.dispatchEvent(new CustomEvent('bse_nav_tab_refresh', { detail: { tab: tabId } }))"
     },
     {
+      "file": "src/components/NewsPortal.tsx",
+      "line": 482,
+      "target": "window",
+      "kind": "listen",
+      "name": "watchlists-changed",
+      "expression": "window.addEventListener('watchlists-changed', update)"
+    },
+    {
+      "file": "src/components/NewsPortal.tsx",
+      "line": 483,
+      "target": "window",
+      "kind": "remove",
+      "name": "watchlists-changed",
+      "expression": "window.removeEventListener('watchlists-changed', update)"
+    },
+    {
       "file": "src/components/PushNotificationPrompt.tsx",
-      "line": 28,
+      "line": 37,
       "target": "window",
       "kind": "listen",
       "name": "focus",
@@ -29986,7 +30022,7 @@
     },
     {
       "file": "src/components/PushNotificationPrompt.tsx",
-      "line": 29,
+      "line": 38,
       "target": "document",
       "kind": "listen",
       "name": "visibilitychange",
@@ -29994,7 +30030,7 @@
     },
     {
       "file": "src/components/PushNotificationPrompt.tsx",
-      "line": 30,
+      "line": 39,
       "target": "window",
       "kind": "listen",
       "name": "online",
@@ -30002,7 +30038,7 @@
     },
     {
       "file": "src/components/PushNotificationPrompt.tsx",
-      "line": 42,
+      "line": 51,
       "target": "window",
       "kind": "remove",
       "name": "focus",
@@ -30010,7 +30046,7 @@
     },
     {
       "file": "src/components/PushNotificationPrompt.tsx",
-      "line": 43,
+      "line": 52,
       "target": "window",
       "kind": "remove",
       "name": "online",
@@ -30018,7 +30054,7 @@
     },
     {
       "file": "src/components/PushNotificationPrompt.tsx",
-      "line": 44,
+      "line": 53,
       "target": "document",
       "kind": "remove",
       "name": "visibilitychange",
@@ -30042,7 +30078,7 @@
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 385,
+      "line": 373,
       "target": "window",
       "kind": "dispatch",
       "name": "company-filings-changed",
@@ -30050,7 +30086,7 @@
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 644,
+      "line": 628,
       "target": "window",
       "kind": "listen",
       "name": "watchlists-changed",
@@ -30058,7 +30094,7 @@
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 645,
+      "line": 629,
       "target": "window",
       "kind": "remove",
       "name": "watchlists-changed",
@@ -30066,7 +30102,7 @@
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 682,
+      "line": 666,
       "target": "window",
       "kind": "listen",
       "name": "company-intel-updated",
@@ -30074,7 +30110,7 @@
     },
     {
       "file": "src/components/ResultsCalendar.tsx",
-      "line": 683,
+      "line": 667,
       "target": "window",
       "kind": "remove",
       "name": "company-intel-updated",
@@ -30122,7 +30158,7 @@
     },
     {
       "file": "src/components/SettingsTab.tsx",
-      "line": 1907,
+      "line": 1899,
       "target": "window",
       "kind": "dispatch",
       "name": "open-referral-modal",
@@ -30282,7 +30318,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 967,
+      "line": 968,
       "target": "window",
       "kind": "listen",
       "name": "focus",
@@ -30290,7 +30326,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 968,
+      "line": 969,
       "target": "window",
       "kind": "listen",
       "name": "watchlists-changed",
@@ -30298,7 +30334,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 969,
+      "line": 970,
       "target": "document",
       "kind": "listen",
       "name": "visibilitychange",
@@ -30306,7 +30342,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 970,
+      "line": 971,
       "target": "window",
       "kind": "remove",
       "name": "focus",
@@ -30314,7 +30350,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 970,
+      "line": 971,
       "target": "window",
       "kind": "remove",
       "name": "watchlists-changed",
@@ -30322,7 +30358,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 970,
+      "line": 971,
       "target": "document",
       "kind": "remove",
       "name": "visibilitychange",
@@ -30330,7 +30366,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 981,
+      "line": 983,
       "target": "window",
       "kind": "listen",
       "name": "auth-state-changed",
@@ -30338,7 +30374,7 @@
     },
     {
       "file": "src/components/WatchlistManager.tsx",
-      "line": 982,
+      "line": 984,
       "target": "window",
       "kind": "remove",
       "name": "auth-state-changed",
@@ -31114,35 +31150,35 @@
     },
     {
       "file": "src/hooks/useAccountWatchlists.ts",
-      "line": 47,
+      "line": 61,
       "target": "window",
       "kind": "listen",
       "name": "watchlists-changed",
-      "expression": "window.addEventListener('watchlists-changed', refresh)"
+      "expression": "window.addEventListener('watchlists-changed', invalidate)"
     },
     {
       "file": "src/hooks/useAccountWatchlists.ts",
-      "line": 48,
+      "line": 62,
       "target": "window",
       "kind": "listen",
       "name": "online",
-      "expression": "window.addEventListener('online', refresh)"
+      "expression": "window.addEventListener('online', invalidate)"
     },
     {
       "file": "src/hooks/useAccountWatchlists.ts",
-      "line": 51,
+      "line": 65,
       "target": "window",
       "kind": "remove",
       "name": "watchlists-changed",
-      "expression": "window.removeEventListener('watchlists-changed', refresh)"
+      "expression": "window.removeEventListener('watchlists-changed', invalidate)"
     },
     {
       "file": "src/hooks/useAccountWatchlists.ts",
-      "line": 52,
+      "line": 66,
       "target": "window",
       "kind": "remove",
       "name": "online",
-      "expression": "window.removeEventListener('online', refresh)"
+      "expression": "window.removeEventListener('online', invalidate)"
     },
     {
       "file": "src/hooks/useCompanyFilingCounts.ts",

@@ -15,10 +15,12 @@ function initial(owner: string): State {
   return { owner, status: owner === 'guest' ? 'ready' : 'loading', lists: [], stale: false };
 }
 
-// Home, Calendar and standalone Radar share one read and one account boundary.
+// Home, ADR and Radar share one account boundary. The editor and
+// calendar own their own reads. Inactive consumers catch up on next entry.
 export function useAccountWatchlists(owner: string, visible: boolean) {
   const [state, setState] = useState(() => initial(owner));
   const pending = useRef<AbortController | null>(null);
+  const verified = useRef({ owner: '', at: 0 });
   const current = useMemo(() => state.owner === owner ? state : initial(owner), [state, owner]);
   const refresh = useCallback(async () => {
     pending.current?.abort();
@@ -30,6 +32,7 @@ export function useAccountWatchlists(owner: string, visible: boolean) {
       .catch(() => null);
     if (!result || controller.signal.aborted) return;
     if (result.ok === true) {
+      verified.current = { owner, at: Date.now() };
       const lists = result.value;
       setState({ owner, status: 'ready', lists, stale: false });
       try { localStorage.setItem('bse_nexus_watchlist_cache', JSON.stringify({ items: lists, ts: Date.now(), owner })); } catch {}
@@ -43,15 +46,26 @@ export function useAccountWatchlists(owner: string, visible: boolean) {
 
   useEffect(() => {
     setState(initial(owner));
-    void refresh();
-    window.addEventListener('watchlists-changed', refresh);
-    window.addEventListener('online', refresh);
+    verified.current = { owner, at: 0 };
+  }, [owner]);
+
+  useEffect(() => {
+    if (owner === 'guest') return;
+    const invalidate = () => {
+      verified.current.at = 0;
+      if (visible) void refresh();
+    };
+    if (visible && (verified.current.owner !== owner || !verified.current.at || Date.now() - verified.current.at >= 120000)) {
+      void refresh();
+    }
+    window.addEventListener('watchlists-changed', invalidate);
+    window.addEventListener('online', invalidate);
     return () => {
       pending.current?.abort();
-      window.removeEventListener('watchlists-changed', refresh);
-      window.removeEventListener('online', refresh);
+      window.removeEventListener('watchlists-changed', invalidate);
+      window.removeEventListener('online', invalidate);
     };
-  }, [owner, refresh]);
+  }, [owner, refresh, visible]);
   useVisibilityInterval(refresh, 120000, visible && owner !== 'guest');
 
   const symbols = useMemo(() => {

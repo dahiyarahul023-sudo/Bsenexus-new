@@ -960,7 +960,8 @@ export function WatchlistManager({ isActive = true }: { isActive?: boolean } = {
   useEffect(() => () => { feedRequest.current?.abort(); resultRead.current?.abort(); }, [accountId]);
 
   useEffect(() => {
-    const refresh = () => { if (document.visibilityState === 'visible') void fetchWatchlists(); };
+    if (!isActive) return;
+    const refresh = () => { if (!watchlistsRead.current && document.visibilityState === 'visible') void fetchWatchlists(); };
     const membershipChanged = (event: Event) => {
       if ((event as CustomEvent).detail?.source !== 'watchlist-manager') void fetchWatchlists();
     };
@@ -968,10 +969,11 @@ export function WatchlistManager({ isActive = true }: { isActive?: boolean } = {
     window.addEventListener('watchlists-changed', membershipChanged);
     document.addEventListener('visibilitychange', refresh);
     return () => { window.removeEventListener('focus', refresh); window.removeEventListener('watchlists-changed', membershipChanged); document.removeEventListener('visibilitychange', refresh); };
-  }, [user?.uid, isPro, isAdmin]);
+  }, [user?.uid, isPro, isAdmin, isActive]);
 
   useEffect(() => {
     if (watchlistOwner !== accountId) { const cached = readCachedWatchlists(accountId); setWatchlists(cached || []); setWatchlistsReady(cached !== null); setWatchlistOwner(accountId); setActiveListId('ALL'); setLastAddedInfo(null); setUndoToast(null); }
+    if (!isActive) return;
     void fetchWatchlists();
 
     const handleAuthChanged = () => {
@@ -980,7 +982,7 @@ export function WatchlistManager({ isActive = true }: { isActive?: boolean } = {
 
     window.addEventListener('auth-state-changed', handleAuthChanged);
     return () => { watchlistsRead.current?.abort(); window.removeEventListener('auth-state-changed', handleAuthChanged); };
-  }, [user?.uid, profile?.uid]);
+  }, [user?.uid, profile?.uid, isActive]);
 
   useEffect(() => {
     // Load full stock master registry dynamically from server
@@ -1010,11 +1012,12 @@ export function WatchlistManager({ isActive = true }: { isActive?: boolean } = {
     setSearchResults([]);
     setShowSuggestions(false);
     setIsSearching(false);
-    if (query.length < 2 || query.includes(',')) return;
+    if (!isActive || query.length < 2 || query.includes(',')) return;
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
       setIsSearching(true);
       try {
-        const res = await customFetch(`/api/search-company?q=${encodeURIComponent(query)}`);
+        const res = await customFetch(`/api/search-company?q=${encodeURIComponent(query)}`, { signal: controller.signal });
         if (!res.ok) throw new Error("Company search unavailable");
         const data = await res.json();
         if (!cancelled) {
@@ -1027,8 +1030,8 @@ export function WatchlistManager({ isActive = true }: { isActive?: boolean } = {
         if (!cancelled) setIsSearching(false);
       }
     }, 300);
-    return () => { cancelled = true; clearTimeout(timer); };
-  }, [newSymbol]);
+    return () => { cancelled = true; controller.abort(); clearTimeout(timer); };
+  }, [newSymbol, isActive]);
 
   const handleAddList = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -2078,7 +2081,7 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
                     value={companySearch}
                     onChange={e => setCompanySearch(e.target.value)}
                     aria-label="Search my companies"
-                    placeholder="Search companies"
+                    placeholder="Find a stock"
                     className="pl-7 pr-7 py-1.5 bg-slate-50 dark:bg-[#201E2E] border border-slate-200 dark:border-[#2D283E] text-xs rounded-lg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ui-keyboard-focus)] text-slate-900 dark:text-white w-full min-h-[36px]"
                   />
                   {companySearch && (
@@ -2733,29 +2736,29 @@ Upgrade to Pro (one-time plans from ₹${getLowestPlanPrice()}) to create unlimi
                       </div>
                     )}
 
-                    <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2">
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 border-t border-slate-200/80 dark:border-slate-700">
                       <div className="flex items-center flex-wrap gap-x-2">
                         <button type="button"
-                          className="inline-flex min-h-11 items-center gap-1 rounded-lg text-xs font-semibold text-slate-800 hover:underline active:bg-slate-100 dark:text-slate-100 dark:active:bg-slate-800 cursor-pointer sm:min-h-9 pointer-coarse:min-h-11"
+                          className="inline-flex min-h-11 items-center gap-1 rounded-lg text-[13px] font-semibold text-teal-800 hover:underline active:bg-slate-100 dark:text-teal-300 dark:active:bg-slate-800 cursor-pointer sm:min-h-9 pointer-coarse:min-h-11"
                           onClick={() => openIntelModal({
                             scripCode: company.scripCode,
                             symbol: company.symbol,
                             companyName: company.name,
                             initialView: 'recent-filings',
                           })}>
-                          {company.filingCountStatus === 'ready' || company.filingCountStatus === 'stale' ? `${company.updateCount} filings · 30d` : 'View filings'}
+                          {company.filingCountStatus === 'ready' || company.filingCountStatus === 'stale' ? `${company.updateCount} ${company.updateCount === 1 ? 'filing' : 'filings'} · 30d` : 'View filings'}
                           <ChevronRight size={13} aria-hidden="true" />
                         </button>
                         {company.filingCountStatus === 'stale' && <span className="text-xs text-slate-600 dark:text-slate-300">Last checked count</span>}
                         {company.filingCountStatus === 'unavailable' && <span className="text-xs text-slate-600 dark:text-slate-300">Count unavailable</span>}
                       </div>
 
-                      <div className="flex items-center gap-1">
+                      <div className="ml-auto flex items-center gap-1">
                         <button type="button"
                           className="min-h-11 rounded-lg px-2 text-xs font-medium text-slate-700 hover:underline active:bg-slate-100 dark:text-slate-200 dark:active:bg-slate-800 cursor-pointer sm:min-h-9 pointer-coarse:min-h-11"
                           aria-label={`Change priority for ${company.name}. Current priority: ${priorityLabel}`}
                           onClick={() => handleCyclePriority(listId, { symbol: company.symbol, priority: company.priority })}>
-                          {priorityLabel} priority
+                          <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 dark:bg-slate-800">{priorityLabel} priority</span>
                         </button>
                         <SaveNoteButton
                           link={{ type: 'stock', label: company.name || company.symbol, symbol: company.symbol }}

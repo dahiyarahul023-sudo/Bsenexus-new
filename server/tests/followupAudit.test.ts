@@ -82,14 +82,16 @@ test('configured cloud notification failure keeps the local inbox copy instead o
   assert.equal((await n.getAllNotifications('reader-a',100,{watchlistOnly:false})).some(x=>x.id==='cache-first-save'),true);
 });
 
-test('closing story edition starts at 15:30 IST, and trading hours exclude pre-open and the closing boundary', async () => {
+test('closing auction starts at 15:30 IST, and trading hours exclude pre-open and the closing boundary', async () => {
   const {getISTMarketSession}=await import('../../src/components/story/storyData.js');
   for(const time of ['15:00:00','15:29:59']) {
     const result=getISTMarketSession(new Date('2026-10-05T'+time+'+05:30'));
     assert.equal(result.showMarketMoves,false);assert.equal(result.isMarketHours,true);
   }
   const close=getISTMarketSession(new Date('2026-10-05T15:30:00+05:30'));
-  assert.equal(close.showMarketMoves,true);assert.equal(close.isMarketHours,false);assert.match(close.editionBadge,/3:30/);
+  assert.equal(close.showMarketMoves,true);assert.equal(close.isMarketHours,false);assert.equal(close.phase, 'CAS_ORDER_ENTRY');
+  assert.equal(close.officialClosePending, true);
+  assert.equal(close.editionBadge, 'CLOSING AUCTION · CLOSE PENDING');
   assert.equal(getISTMarketSession(new Date('2026-10-05T09:14:00+05:30')).isMarketHours,false);
   assert.equal(getISTMarketSession(new Date('2026-10-05T09:15:00+05:30')).isMarketHours,true);
   assert.equal(getISTMarketSession(new Date('2026-10-04T15:30:00+05:30')).showMarketMoves,false);

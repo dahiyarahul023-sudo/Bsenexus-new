@@ -13,6 +13,7 @@ function load(file:string) {
  const actual=createRequire(new URL('../../'+file,import.meta.url));const exports:any={};
  const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText;
  vm.runInNewContext(code,{exports,console,require(path:string){
+  if(path.endsWith('/config/companyDirectory'))return actual(path);
   if(path.endsWith('/productFacts'))return facts;
   if(path.endsWith('/ui/PlanCard'))return load('src/components/ui/PlanCard.tsx');
   if(path.endsWith('/config/plans')||path.endsWith('/motionTokens'))return actual(path);
@@ -25,6 +26,8 @@ function render(file:string,name:string,props:object={}) {return renderToStaticM
 test('rendered landing uses the actual allowance and avoids unsupported speed/unlimited claims',()=>{
  const html=render('src/components/LandingPage.tsx','LandingPage',{theme:'light',setTheme(){},onEnterTerminal(){}});
  assert.ok(html.includes(facts.AI_ALLOWANCE_COPY));
+ assert.match(html,/href="\/company\/RELIANCE"/);
+ assert.doesNotMatch(html,/<canvas/);
  assert.ok(!/sub-second|unlimited AI|0\.8s|Save 40%/.test(html));
 });
 test('calendar and extraction examples are labelled before their illustrative data',()=>{
