@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceDigest": "295aa6cb6b93d1097ece260666154c974da44f2a36d9eab0932c94e6611d586c",
+  "sourceDigest": "8c04210b5c014ccf5b8effc5fd4c3399f61ebaecaceff0ed9e35dc4c4bb66490",
   "limitations": [
     "Static call sites and reviewed domain membership, not a complete runtime graph.",
     "Mount middleware, computed references, SQL effects, external systems and production state require manual verification.",
@@ -623,7 +623,7 @@
     },
     {
       "path": "server/database/announcementDao.ts",
-      "sha256": "8f2ecd0acb37183e09b784d85c8664d359cfe896c21263060eddda1025825deb",
+      "sha256": "43d4aabcfd94f520f3e8dafda099fc0cd97c1f940ca08cf44daf19492cecb990",
       "importedBy": [
         "server.ts",
         "server/ai/market.ts",
@@ -1934,7 +1934,7 @@
     },
     {
       "path": "server/tests/announcementEgress.test.ts",
-      "sha256": "4e45676502b3fdbbd89035c7d5040b9373a336e767350c81bb03a1e53f9254a5",
+      "sha256": "5d6933cd3ded7b829a0bfae5b73521ffc7e56a7b54385bb42090e2c42662ba01",
       "importedBy": []
     },
     {
@@ -7365,7 +7365,7 @@
       "source": "server/database/announcementDao.ts",
       "target": "server/services/storageMonitor.ts",
       "kind": "dynamic",
-      "line": 858
+      "line": 890
     },
     {
       "source": "server/database/calendarHistoryDao.ts",
@@ -24509,61 +24509,61 @@
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 445,
-      "function": "getSupabase()\n          .from",
-      "key": "ANNOUNCEMENTS_TABLE"
-    },
-    {
-      "file": "server/database/announcementDao.ts",
-      "line": 465,
-      "function": "getSupabase()\n          .from",
-      "key": "ANNOUNCEMENTS_TABLE"
-    },
-    {
-      "file": "server/database/announcementDao.ts",
-      "line": 633,
-      "function": "getSupabase()\n          .from",
-      "key": "ANNOUNCEMENTS_TABLE"
-    },
-    {
-      "file": "server/database/announcementDao.ts",
-      "line": 939,
+      "line": 411,
       "function": "getSupabase().from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 961,
+      "line": 497,
+      "function": "getSupabase()\n          .from",
+      "key": "ANNOUNCEMENTS_TABLE"
+    },
+    {
+      "file": "server/database/announcementDao.ts",
+      "line": 665,
+      "function": "getSupabase()\n          .from",
+      "key": "ANNOUNCEMENTS_TABLE"
+    },
+    {
+      "file": "server/database/announcementDao.ts",
+      "line": 971,
+      "function": "getSupabase().from",
+      "key": "ANNOUNCEMENTS_TABLE"
+    },
+    {
+      "file": "server/database/announcementDao.ts",
+      "line": 993,
       "function": "Array.from",
       "key": "byId.values()"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 990,
+      "line": 1022,
       "function": "getSupabase().from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 1105,
+      "line": 1137,
       "function": "getSupabase()\n          .from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 1150,
+      "line": 1182,
       "function": "getSupabase()\n              .from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 1257,
+      "line": 1289,
       "function": "getSupabase().from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 1295,
+      "line": 1327,
       "function": "getSupabase().from",
       "key": "ANNOUNCEMENTS_TABLE"
     },
@@ -27517,22 +27517,22 @@
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 925,
+      "line": 957,
       "name": "NODE_ENV"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 984,
+      "line": 1016,
       "name": "NODE_ENV"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 1095,
+      "line": 1127,
       "name": "NODE_ENV"
     },
     {
       "file": "server/database/announcementDao.ts",
-      "line": 1287,
+      "line": 1319,
       "name": "NODE_ENV"
     },
     {
