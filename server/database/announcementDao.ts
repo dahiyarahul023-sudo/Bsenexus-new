@@ -8,7 +8,7 @@ import { pageRenderCache, apiResponseCache } from '../utils/renderCache.js';
 import { notifySearchEnginesOfNewPages } from '../services/indexNow.js';
 import { publicFilingVersion, storedFilingIndexPages } from '../services/filingIndexNow';
 import { isBseFiling } from '../../src/shared/filingSource.js';
-import { resolveOfficialFilingTimestamps } from '../../src/shared/filingTimestampContract.js';
+import { parseOfficialExchangeTimestamp, resolveOfficialFilingTimestamps } from '../../src/shared/filingTimestampContract.js';
 import { ReadCache } from '../utils/readCache.js';
 
 const ANNOUNCEMENTS_TABLE = 'announcements';
@@ -403,6 +403,30 @@ let isQueueWorkerRunning = false;
 let consecutiveBatchErrors = 0;
 let nextBatchRetryTime = 0;
 
+// A pre-migration database can still store the document. Only a definitive
+// missing-column response can select that path, never a timeout or denial.
+let recheckPublicationColumnAt = 0;
+async function readBatchDocuments(ids: string[]) {
+  const read = (indexed: boolean) => {
+    const table = getSupabase().from(ANNOUNCEMENTS_TABLE);
+    const query = indexed ? table.select('id, data, exchange_published_at') : table.select('id, data');
+    return query.in('id', ids).abortSignal(AbortSignal.timeout(15000));
+  };
+
+  let indexed = Date.now() >= recheckPublicationColumnAt;
+  let result = await read(indexed);
+  const failure = result.error;
+  if (indexed && failure && ['42703', 'PGRST204'].includes(failure.code) &&
+      /\bexchange_published_at\b/i.test(failure.message)) {
+    recheckPublicationColumnAt = Date.now() + 300_000;
+    indexed = false;
+    result = await read(false);
+  }
+  if (result.error) throw result.error;
+  return { indexed, rows: result.data ?? [] };
+}
+
+
 async function processSupabaseQueue() {
   if (isQueueWorkerRunning) return;
   isQueueWorkerRunning = true;
@@ -440,18 +464,16 @@ async function processSupabaseQueue() {
         // Read-modify-write: tasks may carry partial updates (e.g. {is_sent: 1}),
         // so merge each over the stored document before the whole-row upsert.
         // One read + one upsert per batch — the Firestore batch.set(merge) equivalent.
-        // Fetch only 'id, data' in chunks of 50 to avoid HTTP URI size limits.
-        const ids = tasksToProcess.map(t => t.docId);
-        const { data: existingRows, error: readError } = await getSupabase()
-          .from(ANNOUNCEMENTS_TABLE)
-          .select('id, data')
-          .in('id', ids)
-          .abortSignal(AbortSignal.timeout(15000));
-        if (readError) throw readError;
-
+        // Read the previous index value with the document so a metadata-only
+        // patch cannot null a stored timestamp in a mixed PostgREST batch.
+        const { indexed, rows } = await readBatchDocuments(tasksToProcess.map(t => t.docId));
         const existingById = new Map<string, any>();
-        for (const row of existingRows || []) {
+        const storedTimes = new Map<string, string>();
+        for (const row of rows) {
           existingById.set(row.id, row.data || {});
+          if ('exchange_published_at' in row && typeof row.exchange_published_at === 'string') {
+            storedTimes.set(row.id, row.exchange_published_at);
+          }
         }
 
         const rowsToUpsert = tasksToProcess.map(task => {
@@ -459,7 +481,17 @@ async function processSupabaseQueue() {
           // merge:true (the only mode used) overlays the task fields on the
           // stored document, exactly like the old Firestore batch.set(merge).
           const merged = task.merge === false ? task.data : { ...base, ...task.data };
-          return toRow(task.docId, merged);
+          const row = toRow(task.docId, merged);
+          if (indexed) {
+            // Match the JSON read contract. A server fetch, legacy sort key or
+            // meeting date is never an exchange publication timestamp.
+            const official = typeof merged.exchangePublishedAt === 'string'
+              ? parseOfficialExchangeTimestamp(merged.exchangePublishedAt, { allowNativeIst: false })
+              : null;
+            const metadataOnly = task.merge !== false && !Object.hasOwn(task.data, 'exchangePublishedAt');
+            row.exchange_published_at = official?.iso ?? (metadataOnly ? storedTimes.get(task.docId) : null) ?? null;
+          }
+          return row;
         });
 
         const { error: upsertError } = await getSupabase()
