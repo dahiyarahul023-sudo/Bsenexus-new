@@ -60,24 +60,6 @@ function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-const TELEGRAM_SUCCESS_MESSAGES = [
-  "🚀 Rocket Dispatched! Live BSE filing shot straight into your Telegram channel.",
-  "⚡ Instant Delivery! Realtime corporate alert beamed to your subscribers.",
-  "📈 Market Alpha Delivered! Your Telegram channel received the latest corporate intelligence.",
-  "✨ Bullseye! Full Gemini synopsis and official BSE PDF link published.",
-  "💎 Precision Broadcast! Fast-track corporate disclosure delivered to your audience.",
-  "🔥 Breaking Alert! Telegram community updated with zero latency.",
-  "🎯 Target Acquired! Instant corporate filing notification forwarded successfully.",
-  "⚡ Quantum Speed! Corporate filing broadcasted seamlessly to Telegram."
-];
-
-const AI_THINKING_STEPS = [
-  "Reading official BSE corporate disclosure...",
-  "Gemini neural model analyzing key revenue & metric points...",
-  "Filtering corporate noise and extracting financial impact...",
-  "Synthesizing high-impact executive highlights..."
-];
-
 export interface AnnouncementsProps {
   isActive?: boolean;
   bseHealth?: { status?: string; latency?: number };
@@ -118,7 +100,6 @@ export function Announcements({
   // flag). Shows "last updated HH:MM" instead of a fake green Live dot.
   const [feedStaleAt, setFeedStaleAt] = useState<number | null>(null);
   // Prefetch-on-intent: announcement ids whose detail JSON is already warming
-  const prefetchedIds = useRef<Set<string>>(new Set());
   const [search, setSearch] = useState<string>(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -367,16 +348,21 @@ export function Announcements({
   // Lock background scroll when filing mobile detail or filter sheet is open
   useBodyScrollLock(Boolean(isMobileDetailOpen || isFilterSheetOpen));
 
+  const watchlistRead = useRef<AbortController | null>(null);
   const fetchUserWatchlists = async () => {
+    watchlistRead.current?.abort();
     if (!user || user.isAnonymous === true || user.uid === 'guest') {
       setUserWatchlists([]);
       setUserWatchlistSymbols(new Set());
       return;
     }
     try {
-      const res = await customFetch('/api/watchlists');
+      const controller = new AbortController();
+      watchlistRead.current = controller;
+      const res = await customFetch('/api/watchlists', { signal: controller.signal });
       if (res.ok) {
         const data = await res.json();
+        if (controller.signal.aborted || !Array.isArray(data)) return;
         setUserWatchlists(data);
         const syms = new Set<string>();
         if (Array.isArray(data)) {
@@ -393,11 +379,22 @@ export function Announcements({
   };
 
   useEffect(() => {
-    fetchUserWatchlists();
-    const handleAuthChanged = () => fetchUserWatchlists();
-    window.addEventListener('auth-state-changed', handleAuthChanged);
-    return () => window.removeEventListener('auth-state-changed', handleAuthChanged);
-  }, [user?.uid, profile?.uid]);
+    setUserWatchlists([]);
+    setUserWatchlistSymbols(new Set());
+  }, [user?.uid]);
+
+  useEffect(() => {
+    if (!isActive) return;
+    void fetchUserWatchlists();
+    const refresh = () => { void fetchUserWatchlists(); };
+    window.addEventListener('auth-state-changed', refresh);
+    window.addEventListener('watchlists-changed', refresh);
+    return () => {
+      watchlistRead.current?.abort();
+      window.removeEventListener('auth-state-changed', refresh);
+      window.removeEventListener('watchlists-changed', refresh);
+    };
+  }, [isActive, user?.uid, profile?.uid]);
 
   const handleToggleWatchlist = async (scripCode?: string | number, companyName?: string) => {
     if (!user && !profile) {
@@ -430,7 +427,7 @@ export function Announcements({
             });
             setWatchlistToast(`Removed "${companyName || symbolOrScrip}" from Watchlist`);
             setTimeout(() => setWatchlistToast(null), 3000);
-            fetchUserWatchlists();
+            window.dispatchEvent(new CustomEvent('watchlists-changed', { detail: { source: 'filings' } }));
           }
         }
       } catch (e: any) {
@@ -473,7 +470,7 @@ export function Announcements({
           });
           setWatchlistToast(`✓ Added "${companyName || symbolOrScrip}" to Watchlist!`);
           setTimeout(() => setWatchlistToast(null), 3500);
-          fetchUserWatchlists();
+          window.dispatchEvent(new CustomEvent('watchlists-changed', { detail: { source: 'filings' } }));
         } else if (addRes.status === 402) {
           setIsProModalOpen(true);
         }
@@ -546,7 +543,6 @@ export function Announcements({
   const [isSendingTelegram, setIsSendingTelegram] = useState(false);
   const [isPlaneFlying, setIsPlaneFlying] = useState(false);
   const [isGeneratingAi, setIsGeneratingAi] = useState(false);
-  const [aiStepIndex, setAiStepIndex] = useState(0);
   const [telegramStatus, setTelegramStatus] = useState<string | null>(null);
   const [lightningId, setLightningId] = useState<string | null>(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
@@ -560,15 +556,6 @@ export function Announcements({
     summaryLang === 'english' ? (item?.aiSummaryEn || item?.aiSummary || '') : (item?.aiSummary || item?.aiSummaryEn || '');
   const aiQuota = useAiQuota(user, profile, isPro, isAdmin);
 
-  // Cycle through AI thinking steps
-  useEffect(() => {
-    if (!isGeneratingAi) return;
-    const interval = setInterval(() => {
-      setAiStepIndex(prev => (prev + 1) % AI_THINKING_STEPS.length);
-    }, 1200);
-    return () => clearInterval(interval);
-  }, [isGeneratingAi]);
-
   const handleManualSendTelegram = async (item: any) => {
     if (!item) return;
 
@@ -580,9 +567,6 @@ export function Announcements({
     setIsSendingTelegram(true);
     setIsPlaneFlying(true);
     setTelegramStatus(null);
-
-    // Pick random inspiring message
-    const randomMsg = TELEGRAM_SUCCESS_MESSAGES[Math.floor(Math.random() * TELEGRAM_SUCCESS_MESSAGES.length)];
 
     try {
       const res = await customFetch('/api/send-to-telegram-manual', {
@@ -600,8 +584,7 @@ export function Announcements({
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        setTelegramStatus(randomMsg);
-        showToast('🚀 Corporate alert broadcasted to Telegram!', 'success');
+        setTelegramStatus('Sent to Telegram.');
         setSelectedItem((prev: any) => prev && prev.id === item.id ? { ...prev, is_sent: 1 } : prev);
         setAnnouncements((prev: any[]) => prev.map(a => a.id === item.id ? { ...a, is_sent: 1 } : a));
       } else {
@@ -642,7 +625,6 @@ export function Announcements({
     }
 
     setIsGeneratingAi(true);
-    setAiStepIndex(0);
     try {
       const currentItem = announcements.find(a => a.id === id) || (selectedItem && selectedItem.id === id ? selectedItem : {});
       const res = await customFetch(`/api/announcements/${id}/generate-summary`, { 
@@ -759,16 +741,6 @@ export function Announcements({
     setTimeout(() => setCopiedSummary(false), 2000);
   };
 
-  // Shareable live-feed link (bsenexus.in/live) — one-tap copy for forwarding
-  const [feedLinkCopied, setFeedLinkCopied] = useState(false);
-  const handleShareFeedLink = () => {
-    try {
-      navigator.clipboard.writeText('https://bsenexus.in/live');
-    } catch {}
-    setFeedLinkCopied(true);
-    setTimeout(() => setFeedLinkCopied(false), 2000);
-  };
-
   const handleOpenIntel = (scripCode?: string, symbol?: string, companyName?: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     openIntelModal({ scripCode, symbol: symbol || companyName, companyName: companyName || symbol });
@@ -787,15 +759,6 @@ export function Announcements({
   useVisibilityInterval(() => {
     fetchData(false);
   }, 12000, isActive);
-
-  // Prefetch an announcement's detail data on hover intent so the detail view
-  // opens instantly. Skips ids already fresh/prefetched.
-  const prefetchAnnouncement = (item: any) => {
-    const id = item?.id || item?.newsId;
-    if (!id || prefetchedIds.current.has(String(id))) return;
-    prefetchedIds.current.add(String(id));
-    customFetch(`/api/announcements/${encodeURIComponent(String(id))}`).catch(() => {});
-  };
 
   useEffect(() => {
     setCurrentPage(1);
@@ -1043,21 +1006,11 @@ export function Announcements({
                   {cleanSub.humanTitle}
                 </HeliosPill>
               )}
-              <HeliosPill tone="slate" dot={false} className="font-mono">
-                {cleanSub.regulation || 'Reg 30 (LODR)'}
-              </HeliosPill>
-              {timeInfo.meetingDateText && (
-                <HeliosPill tone="amber" dot={false} className="font-mono">
-                  Meeting: {timeInfo.meetingDateText}
-                </HeliosPill>
-              )}
+              {cleanSub.regulation && <HeliosPill tone="slate" dot={false}>{cleanSub.regulation}</HeliosPill>}
             </div>
-            <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">
-              {timeInfo.dateOnly}
-            </span>
           </div>
 
-          <div className="flex items-start justify-between gap-3 pt-1">
+          <div className="flex flex-wrap items-start justify-between gap-3 pt-1">
             <motion.h3 
               layoutId={`company-title-${item.id}`}
               transition={springStandard}
@@ -1099,8 +1052,11 @@ export function Announcements({
           </div>
         </div>
 
-        {/* Primary Action: Original PDF Button */}
-        {item.pdfLink && (
+        <div className="space-y-1 text-sm text-slate-600 dark:text-slate-300 tabular-nums">
+          <p>{timeInfo.fullDateTime}</p>
+          {timeInfo.meetingDateText && <p>Board meeting · {timeInfo.meetingDateText}</p>}
+        </div>
+        {(item.pdfLink || item.ATTACHMENTNAME || item.attachmentName) && (
           <div>
             <motion.a 
               whileTap={buttonTap}
@@ -1110,35 +1066,11 @@ export function Announcements({
               className="w-full min-h-[44px] flex items-center justify-center gap-2.5 px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs sm:text-sm font-bold transition-all shadow-xs cursor-pointer select-none whitespace-nowrap"
             >
               <FileText size={16} className="text-white" />
-              <span>Open Official BSE Document (PDF)</span>
+              <span>Open BSE PDF</span>
               <ExternalLink size={13} className="opacity-80 ml-0.5" />
             </motion.a>
           </div>
         )}
-
-        {/* Disclosed Timing Box */}
-        <div className={cn(heliosCard, "p-3 space-y-1.5 text-xs font-medium")}>
-          {timeInfo.meetingDateText && (
-            <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/60 dark:border-slate-800/60">
-              <span className="text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1.5">
-                <Calendar size={13} className="text-amber-500" />
-                Scheduled Board Meeting:
-              </span>
-              <strong className="text-amber-600 dark:text-amber-400 font-mono font-bold">
-                {timeInfo.meetingDateText}
-              </strong>
-            </div>
-          )}
-          <div className="flex items-center justify-between">
-            <span className="text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
-              <Clock size={13} className="text-slate-500 dark:text-slate-400" />
-              BSE Disclosed Time:
-            </span>
-            <strong className="text-slate-900 dark:text-white font-mono font-bold">
-              {timeInfo.fullDateTime}
-            </strong>
-          </div>
-        </div>
 
         {/* Human Title & Headline Subject */}
         <div>
@@ -1195,26 +1127,8 @@ export function Announcements({
           </div>
 
           {isGeneratingAi ? (
-            /* AI Intelligence Thinking Status Box */
-            <div className="p-4 rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-purple-50/40 dark:bg-purple-950/20 shadow-xs space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="relative w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/50 border border-purple-300 dark:border-purple-700/80 flex items-center justify-center shrink-0">
-                  <Sparkles className="w-4 h-4 text-purple-700 dark:text-purple-300 animate-ai-orb" />
-                </div>
-                <div className="space-y-0.5 flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap justify-between">
-                    <span className="text-xs font-bold text-purple-800 dark:text-purple-200 uppercase tracking-wider font-display">
-                      AI Summary Engine
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-700 dark:text-slate-300 font-medium leading-normal">
-                    {AI_THINKING_STEPS[aiStepIndex]}
-                  </p>
-                </div>
-              </div>
-              <div className="w-full bg-purple-200/60 dark:bg-purple-950/80 rounded-full h-1.5 overflow-hidden">
-                <div className="h-full bg-purple-500 rounded-full animate-ai-gradient w-full" />
-              </div>
+            <div role="status" className="flex items-center gap-2 py-3 text-sm">
+              <Sparkles size={16} aria-hidden="true" /> Preparing your filing summary…
             </div>
           ) : displaySummary(item) ? (
             <AiSummaryViewer
@@ -1308,10 +1222,10 @@ export function Announcements({
             </span>
             <div className="min-w-0">
               <span className="text-xs font-black tracking-tight block truncate">
-                ⚠️ Alerts paused — Telegram &amp; push alerts are off
+                Telegram and push alerts paused
               </span>
               <span className="text-[10px] text-amber-700 dark:text-amber-300/80 hidden sm:block">
-                Filings keep updating live. Click resume to turn alerts back on (admin PIN required).
+                Resuming alerts requires your admin PIN.
               </span>
             </div>
           </div>
@@ -1336,35 +1250,12 @@ export function Announcements({
             <PageHeading active={isActive} className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display whitespace-nowrap tracking-tight">
               Filings
             </PageHeading>
-            {effectiveIsRunning && (
-              <span
-                className="relative flex h-2.5 w-2.5 items-center justify-center shrink-0"
-                title={feedStatusMessage}
-                aria-label={feedStatusMessage}
-              >
-                {feedStatus !== 'checked' ? (
-                  <span className={`relative inline-flex rounded-full h-2 w-2 ${feedStatus === 'checking' ? 'bg-slate-400' : 'bg-amber-500'}`} />
-                ) : (
-                  <>
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                  </>
-                )}
-              </span>
-            )}
+            <span role="img" aria-label={feedStatusMessage} title={feedStatusMessage}
+              className={cn('size-2 rounded-full', feedStatus === 'checked' ? 'bg-emerald-500' : feedStatus === 'checking' ? 'bg-slate-400' : 'bg-amber-500')} />
             <button type="button" onClick={() => fetchData(true)} disabled={feedRefreshing}
               aria-label="Refresh filings" title="Refresh filings"
               className="p-2 rounded-lg text-slate-500 hover:text-emerald-600 disabled:opacity-50 min-h-[44px] min-w-[44px] cursor-pointer">
               <RefreshCw size={16} className={feedRefreshing ? 'animate-spin' : ''} />
-            </button>
-            <button
-              type="button"
-              onClick={handleShareFeedLink}
-              title={feedLinkCopied ? 'Link copied!' : 'Copy live feed link (bsenexus.in/live)'}
-              aria-label="Copy live feed link"
-              className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 dark:text-slate-400 dark:hover:text-emerald-400 dark:hover:bg-emerald-950/50 border border-transparent hover:border-emerald-200 dark:hover:border-emerald-800 transition-colors cursor-pointer shrink-0"
-            >
-              {feedLinkCopied ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
             </button>
           </div>
 
@@ -1773,8 +1664,7 @@ export function Announcements({
             ) : (
             <motion.div
               key="announcements-feed-container"
-              variants={containerStaggerVariants}
-              initial="hidden"
+              initial={false}
               animate="visible"
               className={viewMode === 'grid' ? gridWrapClass : listWrapClass}
             >
@@ -1787,8 +1677,6 @@ export function Announcements({
               const isConcall = cluster.hasConcall || item.category === 'CONFERENCE_CALL' || Boolean(cleanSub.isInvestorCall);
               const isHigh = cluster.hasHighPriority || item.category === 'HIGH_PRIORITY' || (item.priority === 'HIGH' && !isResults && !isConcall);
               const isFlashActive = lightningId === item.id;
-              const isExpanded = Boolean(expandedClusters[cluster.id]);
-              const detectedNoiseType = detectFilingType(item.subject);
               const timeInfo = getFilingTimeInfo(item);
               const openFiling = (
                 <button type="button" id={'open-filing-' + (item.id || item.newsId)}
@@ -1799,254 +1687,51 @@ export function Announcements({
                 </button>
               );
 
-              // ==========================================
-              // GRID CARD VIEW (Multi-column desktop & responsive)
-              // ==========================================
-              if (viewMode === 'grid') {
-                return (
-                  <motion.div
-                    id={`filing-${item.id || item.newsId}`}
-                    key={item.id || item.newsId || `cluster-${cIdx}`}
-                    variants={itemFadeUpVariants}
-                    transition={springSnappy}
-                    onClick={() => handleSelectAnnouncement(item)}
-                    onMouseEnter={() => prefetchAnnouncement(item)}
-                    className={cn(
-                      heliosCard,
-                      gridCardPad,
-                      gridCardGap,
-                      "transition-all cursor-pointer relative group flex flex-col",
-                      isSelected
-                        ? "ring-2 ring-slate-300 dark:ring-[#4E446B]"
-                        : "hover:shadow-[0_16px_40px_rgba(15,23,42,0.10)] dark:hover:shadow-[0_16px_40px_rgba(0,0,0,0.55)]",
-                      isFlashActive && 'ring-2 ring-amber-400 dark:ring-amber-500'
-                    )}
-                  >
-                    <div className="space-y-3 flex-1 min-w-0">
-                      {/* Helios pill row: status · time · scrip id */}
-                      <div className="flex items-center gap-2 flex-wrap">
-                        {isResults && <HeliosPill tone="emerald">Results</HeliosPill>}
-                        {isHigh && <HeliosPill tone="rose">High impact</HeliosPill>}
-                        {isConcall && !isResults && <HeliosPill tone="sky">Concall</HeliosPill>}
-                        {cluster.isCluster && <HeliosPill tone="amber">{cluster.count} filings</HeliosPill>}
-                        {timeInfo.meetingDateText && (
-                          <HeliosPill tone="amber">Meeting: {timeInfo.meetingDateText}</HeliosPill>
-                        )}
-                        <span className="text-xs leading-5 tabular-nums text-slate-600 dark:text-slate-300" title={timeInfo.relativeTime}>{timeInfo.fullDateTime}</span>
-                        <span className="flex-1" />
-                        {item.scrip_cd && (
-                          <HeliosPill tone="slate" dot={false} className="font-mono">BSE: {item.scrip_cd}</HeliosPill>
-                        )}
-                      </div>
-
-                      <motion.h3
-                        layoutId={`company-title-${item.id}`}
-                        transition={springStandard}
-                        className={cn(heliosTitle, gridTitleSize)}
-                        title={item.companyName}
-                      >
-                        {openFiling}
-                      </motion.h3>
-
-                      {/* Headline */}
-                      <p className={cn(heliosDesc, "line-clamp-2")}>
-                        {cleanSub.humanTitle ? (
-                          <span className="font-semibold text-slate-700 dark:text-slate-200">{cleanSub.humanTitle} — </span>
-                        ) : null}
-                        {cleanSub.headline || 'Corporate announcement'}
-                      </p>
-                    </div>
-
-                    <div className={heliosDivider} />
-
-                    <div className="flex items-center justify-between gap-2">
-                      {item.aiSummary ? (
-                        <span className="text-violet-600 dark:text-violet-400 text-xs font-semibold flex items-center gap-1.5">
-                          <Sparkles size={13} className="fill-violet-500 text-violet-500" />
-                          AI digest ready
-                        </span>
-                      ) : (
-                        <span className={heliosMeta}>Open filing</span>
-                      )}
-                      <div className="flex items-center gap-2">
-                        <ShareActionMenu
-                          title={`${item.companyName} (${item.scrip_cd ? `BSE: ${item.scrip_cd}` : 'BSE'})`}
-                          headline={cleanSub.headline || item.subject}
-                          companyName={item.companyName}
-                          scripCode={item.scrip_cd}
-                          symbol={item.symbol}
-                          newsId={item.id || item.newsId}
-                          category={item.category}
-                          pdfUrl={item.pdfLink || item.ATTACHMENTNAME || item.attachmentName}
-                          size="xs"
-                        />
-                        {/* Saved Notes: one-tap note linked to this filing */}
-                        <SaveNoteButton
-                          link={{
-                            type: 'filing',
-                            label: `${item.companyName} · ${(cleanSub.headline || item.subject || 'Filing').slice(0, 60)}`,
-                            symbol: item.symbol,
-                            newsId: item.id || item.newsId || undefined,
-                            url: item.pdfLink || item.ATTACHMENTNAME || item.attachmentName || undefined,
-                          }}
-                          label={`Save note on this ${item.companyName} filing`}
-                        />
-                        <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform text-slate-400 dark:text-slate-500" />
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              }
-
-              if (cluster.isCluster) {
-                return (
-                  <motion.div
-                    id={`filing-${cluster.id || item.id || `cluster-${cIdx}`}`}
-                    key={cluster.id || `cluster-${cIdx}`}
-                    variants={itemFadeUpVariants}
-                    transition={springSnappy}
-                    onClick={() => handleSelectAnnouncement(item)}
-                    onMouseEnter={() => prefetchAnnouncement(item)}
-                    className={cn(
-                      heliosCard,
-                      listCardPad,
-                      "transition-all cursor-pointer relative group flex flex-col gap-2.5",
-                      isSelected
-                        ? "ring-2 ring-slate-300 dark:ring-[#4E446B]"
-                        : "hover:shadow-[0_12px_28px_rgba(15,23,42,0.09)] dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.5)]",
-                      isFlashActive && 'ring-2 ring-amber-400 dark:ring-amber-500'
-                    )}
-                  >
-                    {/* Helios pill row */}
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      {isResults && <HeliosPill tone="emerald">Results</HeliosPill>}
-                      {isHigh && <HeliosPill tone="rose">High impact</HeliosPill>}
-                      {isConcall && !isResults && <HeliosPill tone="sky">Concall</HeliosPill>}
-                      <HeliosPill tone="amber">{cluster.count} filings · {cluster.timeSpanLabel}</HeliosPill>
-                      {timeInfo.meetingDateText && (
-                        <HeliosPill tone="amber">Meeting: {timeInfo.meetingDateText}</HeliosPill>
-                      )}
-                      <span className="flex-1" />
-                      <span className="text-xs leading-5 tabular-nums text-slate-600 dark:text-slate-300" title={timeInfo.relativeTime}>{timeInfo.fullDateTime}</span>
-                    </div>
-
-                    <div className="min-w-0">
-                      <motion.span
-                        layoutId={`company-title-${item.id}`}
-                        transition={springStandard}
-                        className={cn("font-extrabold text-slate-900 dark:text-white tracking-tight truncate block font-display", listTitleSize)}
-                        title={item.companyName}
-                      >
-                        {openFiling}
-                      </motion.span>
-                      <p className="text-[13px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed mt-0.5">
-                        {cleanSub.humanTitle ? (
-                          <span className="font-semibold text-slate-700 dark:text-slate-200">{cleanSub.humanTitle} — </span>
-                        ) : null}
-                        {cleanSub.headline || 'Corporate announcement'}
-                      </p>
-                    </div>
-
-                    <div className={heliosDivider} />
-
-                    <div className="flex items-center justify-between gap-2">
-                      {item.scrip_cd ? (
-                        <HeliosPill tone="slate" dot={false} className="font-mono">BSE: {item.scrip_cd}</HeliosPill>
-                      ) : (
-                        <span />
-                      )}
-                      <div className="flex items-center gap-2">
-                        {item.aiSummary ? (
-                          <span className="text-violet-600 dark:text-violet-400 text-xs font-semibold flex items-center gap-1.5">
-                            <Sparkles size={13} className="fill-violet-500 text-violet-500" />
-                            AI digest ready
-                          </span>
-                        ) : (
-                          <span className={heliosMeta}>Open filing</span>
-                        )}
-                        <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform text-slate-400 dark:text-slate-500" />
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              }
-
-              // ==========================================
-              // STANDARD HELIOS FILING CARD (list view — mobile default)
-              // ==========================================
+              const grid = viewMode === 'grid';
+              const attachment = item.ATTACHMENTNAME || item.attachmentName;
+              const sourceId = item.id || item.newsId;
+              const cardId = (!grid && cluster.isCluster && cluster.id) || sourceId || `cluster-${cIdx}`;
               return (
-                <motion.div
-                  id={`filing-${item.id || item.newsId}`}
-                  key={item.id || item.newsId}
-                  variants={itemFadeUpVariants}
-                  transition={springSnappy}
-                  onClick={() => handleSelectAnnouncement(item)}
-                  onMouseEnter={() => prefetchAnnouncement(item)}
-                  className={cn(
-                    heliosCard,
-                    listCardPad,
-                    "transition-all cursor-pointer relative group flex flex-col gap-2.5",
-                    isSelected
-                      ? "ring-2 ring-slate-300 dark:ring-[#4E446B]"
-                      : "hover:shadow-[0_12px_28px_rgba(15,23,42,0.09)] dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.5)]",
-                    isFlashActive && 'ring-2 ring-amber-400 dark:ring-amber-500'
-                  )}
-                >
-                  {/* Helios pill row: status · time */}
-                  <div className="flex items-center gap-1.5 flex-wrap">
+                <article key={cardId} id={`filing-${cardId}`} onClick={() => handleSelectAnnouncement(item)}
+                  className={cn(heliosCard, grid ? gridCardPad : listCardPad,
+                    'flex min-w-0 cursor-pointer flex-col gap-2 transition-colors hover:border-slate-400',
+                    isSelected && 'ring-2 ring-slate-300 dark:ring-slate-600', isFlashActive && 'ring-2 ring-amber-400')}>
+                  <h3 className={cn('font-bold tracking-tight text-slate-900 dark:text-white', grid ? gridTitleSize : listTitleSize)}>
+                    {openFiling}
+                  </h3>
+                  <p className="line-clamp-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                    {cleanSub.headline || cleanSub.humanTitle || 'Corporate announcement'}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 empty:hidden text-xs text-slate-600 dark:text-slate-400">
                     {isResults && <HeliosPill tone="emerald">Results</HeliosPill>}
                     {isHigh && <HeliosPill tone="rose">High impact</HeliosPill>}
                     {isConcall && !isResults && <HeliosPill tone="sky">Concall</HeliosPill>}
-                    {item.aiSummary && !isHigh && !isResults && <HeliosPill tone="violet">AI Ready</HeliosPill>}
-                    {item.is_sent === 1 && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-sky-500 shrink-0 inline-block" title="Dispatched to Telegram" />
-                    )}
-                    {timeInfo.meetingDateText && (
-                      <HeliosPill tone="amber">Meeting: {timeInfo.meetingDateText}</HeliosPill>
-                    )}
-                    <span className="flex-1" />
-                    <span className="text-xs leading-5 tabular-nums text-slate-600 dark:text-slate-300" title={timeInfo.relativeTime}>{timeInfo.fullDateTime}</span>
+                    {cluster.isCluster && <span>{cluster.count} filings {cluster.timeSpanLabel}</span>}
+                    {timeInfo.meetingDateText && <span>Meeting · {timeInfo.meetingDateText}</span>}
+                    {item.aiSummary && <span>AI summary</span>}
                   </div>
-
-                  <div className="min-w-0">
-                    <span
-                      className={cn("font-extrabold text-slate-900 dark:text-white tracking-tight truncate block font-display", listTitleSize)}
-                      title={item.companyName}
-                    >
-                      {openFiling}
-                    </span>
-                    <p className="text-[13px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed mt-0.5">
-                      {cleanSub.humanTitle ? (
-                        <span className="font-semibold text-slate-700 dark:text-slate-200">{cleanSub.humanTitle} — </span>
-                      ) : null}
-                      {cleanSub.headline || 'Corporate announcement'}
-                    </p>
-                  </div>
-
-                  <div className={heliosDivider} />
-
-                  <div className="flex items-center justify-between gap-2">
-                    {item.scrip_cd ? (
-                      <HeliosPill tone="slate" dot={false} className="font-mono">BSE: {item.scrip_cd}</HeliosPill>
-                    ) : (
-                      <span />
-                    )}
-                    <div className="flex items-center gap-2">
-                      <ShareActionMenu
-                        title={`${item.companyName} (${item.scrip_cd ? `BSE: ${item.scrip_cd}` : 'BSE'})`}
-                        headline={cleanSub.headline || item.subject}
-                        companyName={item.companyName}
-                        scripCode={item.scrip_cd}
-                        symbol={item.symbol}
-                        newsId={item.id || item.newsId}
-                        category={item.category}
-                        pdfUrl={item.pdfLink || item.ATTACHMENTNAME || item.attachmentName}
-                        size="xs"
-                      />
-                      <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform text-slate-400 dark:text-slate-500" />
+                  <p className="tabular-nums text-xs leading-5 text-slate-600 dark:text-slate-400" title={timeInfo.relativeTime}>
+                    {timeInfo.fullDateTime}
+                  </p>
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 border-t border-slate-200/80 pt-1 dark:border-slate-700">
+                    <span className="text-xs font-medium tabular-nums text-slate-600 dark:text-slate-400">{item.scrip_cd && `BSE ${item.scrip_cd}`}</span>
+                    <div className="ml-auto flex flex-wrap items-center gap-1" onClick={event => event.stopPropagation()}>
+                      {(item.pdfLink || attachment) && (
+                        <a href={getSafePdfUrl(item.pdfLink, attachment, sourceId, item.scrip_cd)} target="_blank" rel="noopener noreferrer"
+                          aria-label={`Open PDF for ${item.companyName} in a new tab`}
+                          className="flex min-h-11 items-center gap-1.5 px-2 text-sm font-bold text-teal-800 dark:text-teal-300">
+                          <FileText size={16} /> PDF
+                        </a>
+                      )}
+                      {grid && <SaveNoteButton link={{ type: 'filing', label: `${item.companyName} · ${(cleanSub.headline || item.subject || 'Filing').slice(0, 60)}`,
+                        symbol: item.symbol, newsId: sourceId || undefined, url: item.pdfLink || attachment || undefined }}
+                        label={`Save note on this ${item.companyName} filing`} />}
+                      <ShareActionMenu title={`${item.companyName} (${item.scrip_cd ? `BSE: ${item.scrip_cd}` : 'BSE'})`}
+                        headline={cleanSub.headline || item.subject} companyName={item.companyName} scripCode={item.scrip_cd}
+                        symbol={item.symbol} newsId={sourceId} category={item.category} pdfUrl={item.pdfLink || attachment} size="sm" />
                     </div>
                   </div>
-                </motion.div>
+                </article>
               );
             })}
             </motion.div>

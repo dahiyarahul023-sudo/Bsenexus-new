@@ -1046,12 +1046,6 @@ export function SettingsTab({
       // Layer appears for paid or complimentary access, never for a trial.
       // Auto-appears on payment grant, auto-removes at proExpiresAt.
       activeLayer: isPaidProActive || Boolean(isPro && profile?.subscriptionAccess?.gift),
-      badge: (isPaidProActive || isPro && profile?.subscriptionAccess?.gift) ? (
-        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold tracking-wide px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shadow-[0_0_12px_rgba(16,185,129,0.25)]">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-          PRO ACTIVE
-        </span>
-      ) : undefined,
     },
     {
       id: 'notes', title: 'Saved Notes',
@@ -1161,10 +1155,10 @@ export function SettingsTab({
           </div>
         )}
         <div className="min-w-0">
-          <span className={cn("font-semibold", def.danger ? "text-rose-600 dark:text-rose-400" : "text-slate-900 dark:text-white")}>
+          <span className={cn("text-sm font-semibold", def.danger ? "text-rose-600 dark:text-rose-400" : "text-slate-900 dark:text-white")}>
             {def.title}
           </span>
-          <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{def.subtitle}</div>
+          <div className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{def.subtitle}</div>
         </div>
       </div>
       <div className="flex items-center gap-1.5 shrink-0">
@@ -1209,9 +1203,7 @@ export function SettingsTab({
               <h2 className="text-xl font-bold text-slate-900 dark:text-white font-display truncate">
                 {activeDef ? activeDef.title : 'Settings'}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                {activeDef ? activeDef.subtitle : 'Personalize research defaults, push delivery, and system tools'}
-              </p>
+              {activeDef && <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{activeDef.subtitle}</p>}
             </motion.div>
           </div>
           {profile?.username && (
@@ -1229,8 +1221,8 @@ export function SettingsTab({
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            placeholder="Search settings... (e.g. theme, audio, telegram, density, clear)"
-            className="w-full pl-9 pr-14 py-2.5 bg-white dark:bg-[#181626] border border-slate-200/90 dark:border-[#2D283E] rounded-xl text-xs text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-purple-500/50 shadow-2xs transition-all"
+            placeholder="Search settings" aria-label="Search settings"
+            className="w-full min-h-11 pl-9 pr-14 py-2.5 bg-white dark:bg-[#181626] border border-slate-200/90 dark:border-[#2D283E] rounded-xl text-xs text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-purple-500/50 shadow-2xs transition-all"
           />
           {searchQuery ? (
             <button
@@ -1243,7 +1235,7 @@ export function SettingsTab({
             </button>
           ) : (
             <kbd className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono font-medium text-slate-400 bg-slate-100 dark:bg-[#201e2e] border border-slate-200 dark:border-[#2d283e] pointer-events-none">
-              ⌘K
+              {/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'}
             </kbd>
           )}
         </div>

@@ -94,27 +94,14 @@ export function CommunitySocialBanner() {
 
   return (
     <section 
-      className="relative py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
+      className="relative py-6 px-4 sm:px-6 max-w-6xl mx-auto"
       aria-label="Official Social Channels and Active Trader Community"
     >
-      <div className="rounded-3xl bg-white/95 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800/80 p-6 sm:p-10 lg:p-12 shadow-xl shadow-slate-200/40 dark:shadow-black/50 transition-all duration-300">
+      <div className="rounded-3xl bg-white/95 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800/80 p-4 sm:p-6">
         
         {/* Top Header Row with Live Network Indicator */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-slate-200/80 dark:border-slate-800/80">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
-              <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-emerald-500" />
-              <span>Official Channels &amp; Discussion Hub</span>
-            </div>
-            
-            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-snug">
-              Follow BSE Nexus Across All Platforms
-            </h3>
-            
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 font-normal max-w-2xl leading-relaxed">
-              Real-time exchange dispatches, visual financial infographics, and an active community of serious market participants.
-            </p>
-          </div>
+          <h3 className="text-2xl font-bold tracking-tight">Follow BSE Nexus</h3>
 
           {/* Primary Action: Active Trader Telegram Discussion Group */}
           <a
@@ -122,7 +109,7 @@ export function CommunitySocialBanner() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Join BSE Nexus Active Trader Discussion Group on Telegram"
-            className="group relative inline-flex items-center gap-3 px-6 py-4 rounded-2xl bg-gradient-to-r from-[#229ED9] via-[#0088cc] to-[#0077b5] hover:from-[#1b8fc7] hover:to-[#00669c] text-white font-bold text-sm sm:text-base shadow-lg shadow-sky-500/30 hover:shadow-xl hover:shadow-sky-500/40 active:scale-95 transition-all duration-200 shrink-0 cursor-pointer"
+            className="group relative inline-flex items-center gap-2 px-3 py-3 rounded-2xl bg-gradient-to-r from-[#229ED9] via-[#0088cc] to-[#0077b5] hover:from-[#1b8fc7] hover:to-[#00669c] text-white font-bold text-sm sm:text-base shadow-lg shadow-sky-500/30 hover:shadow-xl hover:shadow-sky-500/40 active:scale-95 transition-all duration-200 shrink-0 cursor-pointer"
           >
             <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
               <svg viewBox="0 0 24 24" width={20} height={20} fill="white" aria-hidden="true">
@@ -132,7 +119,7 @@ export function CommunitySocialBanner() {
             
             <div className="flex flex-col text-left">
               <span className="font-extrabold text-sm sm:text-base leading-tight">
-                Join Discussion Group
+                Join the discussion
               </span>
               <span className="text-xs text-sky-100 font-mono font-medium">
                 @BseNexusDiscussion
@@ -180,17 +167,6 @@ export function CommunitySocialBanner() {
           ))}
         </div>
 
-        {/* Bottom Trust & Authenticity Verification Bar */}
-        <div className="mt-8 pt-6 border-t border-slate-200/70 dark:border-slate-800/70 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 font-medium">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-            <span>All official social channels are verified directly by the BSE Nexus engineering team</span>
-          </div>
-
-          <div className="flex items-center gap-2 font-mono text-[11px] text-slate-400">
-            <span>Official handle: @bsenexus</span>
-          </div>
-        </div>
 
       </div>
     </section>

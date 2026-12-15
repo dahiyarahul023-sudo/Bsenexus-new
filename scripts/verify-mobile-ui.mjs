@@ -164,7 +164,7 @@ try {
  const filingButton=page.getByRole('button',{name:/Ashok Leyland.*Details/});
  await filingButton.waitFor();
  const watched=page.getByRole('heading',{name:'Your Watchlist Updates'});
- const results=page.getByRole('heading',{name:/Your Results/});
+ const results=page.getByRole('heading',{name:/Watchlist earnings/});
  const radar=page.getByRole('heading',{name:/Impact Radar/}).first();
  await radar.waitFor();
  assert.ok(await watched.evaluate((element, other)=>Boolean(element.compareDocumentPosition(other)&Node.DOCUMENT_POSITION_FOLLOWING),await results.elementHandle()));
@@ -181,7 +181,7 @@ try {
  failHomeFilings=true;
  await page.getByRole('button',{name:'home',exact:true}).click();
  await page.getByText('Watchlist filings could not be checked.',{exact:false}).waitFor();
- assert.equal(await page.getByText(/Nothing urgent from your watchlist/).count(),0);
+ assert.equal(await page.getByText(/No recent filings/).count(),0);
  failHomeFilings=false;
  await page.getByRole('button',{name:'Retry filings'}).click();
  await filingButton.waitFor();

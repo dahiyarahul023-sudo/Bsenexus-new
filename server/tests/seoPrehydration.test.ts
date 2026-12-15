@@ -11,6 +11,7 @@ import {
   prerenderCompanyHtml,
   buildSitemapIndexXml,
   buildAnnouncementsFeedCards,
+  projectAnnouncementsFeed,
   PRELOADER_CARD_RE
 } from '../services/seoPrerender.js';
 
@@ -166,6 +167,19 @@ describe('Server-Side SEO Pre-Hydration & Validation Architecture', () => {
     PRELOADER_CARD_RE.lastIndex = 0;
     assert.ok(!PRELOADER_CARD_RE.test(faqArticle), 'must NOT match plain FAQ article');
     PRELOADER_CARD_RE.lastIndex = 0;
+  });
+
+  test('public filing cards use one issuer and never promote the read clock to publication', () => {
+    const item = { id: 'fixture', companyName: 'Fixture Ltd', scripCode: '500111', symbol: 'FIX',
+      subject: 'Fixture Ltd - 500111 - Press release', fetched_at: Date.parse('2026-01-03T02:00:00Z') };
+    const [missing, official] = projectAnnouncementsFeed([item, {
+      ...item, id: 'next', subject: 'Fixture Ltd - 500222 - Press release', bseTime: '2026-01-02T05:00:00Z'
+    }], 2);
+    assert.equal(missing.subject, 'Press release');
+    assert.match(missing.dateStr, /time unavailable/);
+    assert.equal(missing.link, '/filing/FIX/fixture');
+    assert.match(official.subject, /500222/);
+    assert.match(official.dateStr, /10:30:00 AM IST/);
   });
 
   // Test 8: buildAnnouncementsFeedCards never throws; returns '' gracefully when feed is empty

@@ -198,14 +198,21 @@ export function ImpactRadar({ active, identity, onNavigate, density, watched = [
   })}</div>;
   const skeleton = (count: number) => <div className="impact-radar-grid" role="status"><span className="sr-only">Loading Impact Radar…</span>{Array.from({ length: count }, (_, i) => <div key={i} className="impact-radar-card impact-radar-skeleton" aria-hidden="true"><span /><span /><span /><span /></div>)}</div>;
   const feedback = <>
-    {(state.error || state.sourceUnavailable) && <div className="impact-radar-status" role="status">{state.error || 'Some sources could not be refreshed.' + savedMessage} <button type="button" onClick={refresh}>Retry</button></div>}
-    {sourceOverdue && !state.sourceUnavailable && <div className="impact-radar-status" role="status">No source scan recorded in the last 5 minutes{state.sourceCheckedAt ? ` · last scan ${time(state.sourceCheckedAt)}` : ''}.{savedMessage} Refresh reads the latest saved scan status.</div>}
-    {state.newsUnavailable && !state.sourceUnavailable && !sourceOverdue && <p className="impact-radar-muted">News sources are recovering. Filing scans are available.</p>}
-    {state.followingError && <div className="impact-radar-status" role="status">Your tracking list could not be checked. Refresh to retry.</div>}
+    {(state.error || state.sourceUnavailable || state.followingError) && (
+      <div className="impact-radar-status flex flex-wrap items-center justify-between gap-2" role="status">
+        <span className="min-w-0 flex-1">
+          {state.error || (state.sourceUnavailable ? 'Some sources could not be refreshed.' + savedMessage : '')}
+          {state.followingError && ' Could not check your tracking list.'}
+        </span>
+        <button className="min-h-11 px-2" type="button" disabled={state.loading} onClick={refresh}>Retry</button>
+      </div>
+    )}
+    {sourceOverdue && !state.error && !state.sourceUnavailable && <div className="impact-radar-status" role="status">No scan in the past 5 minutes{state.sourceCheckedAt ? ` · last scan ${time(state.sourceCheckedAt)}` : ''}.{savedMessage}</div>}
+    {state.newsUnavailable && !state.error && !state.sourceUnavailable && !sourceOverdue && <p className="impact-radar-muted">News sources are recovering. Filing scans are available.</p>}
     {state.actionError && <div className="impact-radar-status" role="alert">{state.actionError}</div>}
     {state.pending && <div className="impact-radar-new" role="status"><span><Check size={14} aria-hidden="true" />Event updates available</span><ActionButton type="button" size="sm" variant="ghost" onClick={feed.accept}>Show updates<ArrowRight size={14} aria-hidden="true" /></ActionButton></div>}
   </>;
-  const check = <div className="impact-radar-check" role="status"><span className={`impact-radar-check-dot${stale ? ' is-stale' : ''}`} /><span>{statusText}{state.sourceCheckedAt ? ` · ${time(state.sourceCheckedAt)}` : ''}</span></div>;
+  const check = state.error && !state.sourceCheckedAt ? null : <div className="impact-radar-check" role="status"><span className={`impact-radar-check-dot${stale ? ' is-stale' : ''}`} /><span>{statusText}{state.sourceCheckedAt ? ` · ${time(state.sourceCheckedAt)}` : ''}</span></div>;
   const refreshButton = <ActionButton type="button" variant="secondary" size="sm" className="impact-radar-refresh" aria-label="Refresh Impact Radar" title="Refresh Impact Radar" isLoading={state.loading} loadingText="" onClick={refresh} icon={<RefreshCw size={15} aria-hidden="true" />} />;
   const watchlistMessage = scope !== 'watchlist' ? null
     : identity === 'guest' ? <p className="impact-radar-status">Sign in to see events for your stocks. <button type="button" onClick={signIn}>Sign in</button></p>
@@ -215,7 +222,7 @@ export function ImpactRadar({ active, identity, onNavigate, density, watched = [
     : null;
   const scopeControls = <div className="impact-radar-scope" role="group" aria-label="Radar scope">{!watchlistOnly && <button type="button" aria-pressed={scope === 'all'} onClick={() => { setSelected(null); setScope('all'); setLimit(12); }}>All events</button>}<button type="button" aria-pressed={scope === 'watchlist'} onClick={() => { setSelected(null); setScope('watchlist'); setLimit(12); }}>Watchlist Radar</button></div>;
   return <section className={`impact-radar impact-radar-preview impact-radar--${density}`} aria-labelledby="impact-radar-title">
-    <div className="impact-radar-heading"><div className="impact-radar-brand"><span className="impact-radar-mark" data-timing={markTone}><Radar size={23} aria-hidden="true" /></span><div><h2 id="impact-radar-title">Impact Radar</h2><p>Know the event. Follow the developments.</p></div></div>
+    <div className="impact-radar-heading"><div className="impact-radar-brand"><span className="impact-radar-mark" data-timing={markTone}><Radar size={23} aria-hidden="true" /></span><div><h2 id="impact-radar-title">Impact Radar</h2></div></div>
       <div className="impact-radar-heading-actions"><ActionButton type="button" variant="ghost" size="sm" aria-haspopup="dialog" onClick={() => { setSelected(null); setOpened(true); }}>See more<ArrowRight size={14} aria-hidden="true" /></ActionButton>{refreshButton}</div></div>
     {scopeControls}{check}{feedback}{!opened && undo}
     {watchlistMessage ?? (initial ? skeleton(2) : preview.length ? cards(preview) : sourceIncomplete ? null :

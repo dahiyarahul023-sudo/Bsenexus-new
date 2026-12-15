@@ -37,7 +37,7 @@ try{
   const signIn = page.getByRole('button',{name:'Sign In',exact:true});
   await signIn.focus();
   await signIn.click();
-  const authDialog = page.getByRole('dialog',{name:'Login to your account'});
+  const authDialog = page.getByRole('dialog',{name:'Sign in to BSE Nexus'});
   await authDialog.waitFor();
   assert.equal(await authDialog.evaluate(el => el.contains(document.activeElement)),true);
   assert.equal(await authDialog.getByRole('textbox',{name:'Email or username'}).evaluate(el => getComputedStyle(el).fontSize),'16px');

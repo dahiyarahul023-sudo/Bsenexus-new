@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useRef, useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getLowestPlanPrice } from '../utils/cashfree';
 import { 
@@ -33,7 +33,7 @@ import {
   Share2,
   SlidersHorizontal
 } from 'lucide-react';
-import { StockNewsItem, Watchlist } from '../types';
+import { StockNewsItem } from '../types';
 import { clsx, type ClassValue } from 'clsx';
 import { HeliosPill, heliosCard, heliosDesc } from './ui/helios';
 import { twMerge } from 'tailwind-merge';
@@ -81,8 +81,16 @@ function sanitizeNewsText(text?: string): string {
     .trim();
 }
 
+const publisherDate = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit'
+});
+function publishedTime(timestamp: string) {
+  const ms = Date.parse(timestamp);
+  return Number.isFinite(ms) ? <time dateTime={new Date(ms).toISOString()}>{publisherDate.format(ms)} IST</time> : 'Time unavailable';
+}
+
 interface NewsPortalProps {
-  watchlists?: Watchlist[];
+  isActive?: boolean;
   user?: any;
   onOpenWatchlists?: () => void;
   onOpenSettings?: () => void;
@@ -98,9 +106,9 @@ const PUBLISHER_SOURCES = [
 
 const CATEGORY_TABS = [
   { id: 'all', label: 'All News', icon: Flame },
-  { id: 'earnings', label: 'Results & Earnings', icon: TrendingUp },
-  { id: 'corporate', label: 'Corporate Actions', icon: Building2 },
-  { id: 'regulatory', label: 'SEBI & Regulatory', icon: ShieldCheck },
+  { id: 'earnings', label: 'Results', icon: TrendingUp },
+  { id: 'corporate', label: 'Corporate', icon: Building2 },
+  { id: 'regulatory', label: 'Regulatory', icon: ShieldCheck },
   { id: 'market', label: 'General Market', icon: Globe }
 ];
 
@@ -213,7 +221,7 @@ const NewsCardItem: React.FC<NewsCardProps> = React.memo(({
                 </span>
               )}
               <span className="flex items-center gap-1">
-                <Clock size={10} /> {item.timeAgo || 'Recent'}
+                <Clock size={10} /> {publishedTime(item.publishedAt)}
               </span>
             </div>
           </div>
@@ -330,7 +338,7 @@ const NewsCardItem: React.FC<NewsCardProps> = React.memo(({
 });
 
 export const NewsPortal: React.FC<NewsPortalProps> = ({
-  watchlists = [],
+  isActive = true,
   user,
   onOpenWatchlists,
   onOpenSettings
@@ -338,9 +346,8 @@ export const NewsPortal: React.FC<NewsPortalProps> = ({
   const { user: authUser, profile, isPro, isPaidPro, isAdmin, setIsAuthModalOpen, setIsProModalOpen } = useAuth();
   const currentUser = user || authUser;
   const [activeSubTab, setActiveSubTab] = useState<'general' | 'watchlist'>('general');
-  const [generalNews, setGeneralNews] = useState<StockNewsItem[]>([]);
-  const [watchlistNews, setWatchlistNews] = useState<StockNewsItem[]>([]);
-  const [watchlistSymbols, setWatchlistSymbols] = useState<string[]>([]);
+  const request = useRef<AbortController | null>(null);
+  const [feed, setFeed] = useState<{ key: string; items: StockNewsItem[]; symbols: string[]; failed: boolean }>();
   const [isLoading, setIsLoading] = useState(false);
   const [visibleCount, setVisibleCount] = useState<number>(30);
   
@@ -397,111 +404,88 @@ export const NewsPortal: React.FC<NewsPortalProps> = ({
     } catch {}
   };
 
-  // Extract all symbols from active watchlists
-  const activeTrackedSymbols = useMemo(() => {
-    const syms = new Set<string>();
-    watchlists.forEach(w => {
-      if (w.is_active !== 0) {
-        (w.items || []).forEach(it => {
-          const s = typeof it === 'string' ? it.split(':')[0] : (it?.symbol || '');
-          if (s) syms.add(s.toUpperCase().trim());
-        });
-      }
-    });
-    return Array.from(syms);
-  }, [watchlists]);
-
-  // Fetch preferences on mount
+  const owner = currentUser?.isAnonymous ? null : currentUser?.uid || profile?.uid;
+  const [preferenceState, setPreferenceState] = useState<'idle'|'loading'|'ready'|'failed'>('idle');
   useEffect(() => {
-    if (!currentUser && !profile) return;
-    customFetch('/api/news/telegram/preferences')
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) {
-          setTgNewsEnabled(data.enabled);
-          if (Array.isArray(data.categories)) setTgSelectedCategories(data.categories);
-          if (Array.isArray(data.sources)) setTgSelectedSources(data.sources);
-        }
+    if (!isActive || !isFilterSheetOpen || !owner) return;
+    const controller = new AbortController();
+    setPreferenceState('loading');
+    customFetch('/api/news/telegram/preferences', { signal: controller.signal })
+      .then(async res => {
+        const data = await res.json();
+        if (controller.signal.aborted) return;
+        if (!res.ok || !data.success) throw new Error();
+        setTgNewsEnabled(data.enabled);
+        if (Array.isArray(data.categories)) setTgSelectedCategories(data.categories);
+        if (Array.isArray(data.sources)) setTgSelectedSources(data.sources);
+        setPreferenceState('ready');
       })
-      .catch(() => {});
-  }, [currentUser?.uid, profile?.uid]);
+      .catch(() => { if (!controller.signal.aborted) setPreferenceState('failed'); });
+    return () => controller.abort();
+  }, [owner, isActive, isFilterSheetOpen]);
 
-  // Fetch General Market News
-  const fetchGeneralNewsData = useCallback(async (force = false, source = selectedSource) => {
+  const key = JSON.stringify([owner, activeSubTab, selectedSource]);
+  const needsLogin = activeSubTab === 'watchlist' && !owner;
+  const selected = feed?.key === key && !needsLogin ? feed : undefined;
+  // The personal endpoint already returns the active symbol universe for these rows.
+  const activeTrackedSymbols = selected?.symbols ?? [];
+  const currentDataset = useMemo(() => selected?.items || [], [selected]);
+  const reload = useCallback(async (force = false) => {
+    if (!isActive || needsLogin || request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setIsLoading(true);
+    let denied = false;
     try {
-      setIsLoading(true);
-      const queryParams = new URLSearchParams();
-      if (force) queryParams.append('refresh', 'true');
-      if (source && source !== 'all') queryParams.append('source', source);
-
-      const res = await customFetch(`/api/news/general?${queryParams.toString()}`);
+      const params = new URLSearchParams();
+      if (force && activeSubTab === 'general') params.set('refresh', 'true');
+      if (selectedSource !== 'all') params.set('source', selectedSource);
+      const res = await customFetch(`/api/news/${activeSubTab}?${params}`, { signal: controller.signal });
+      denied = res.status === 401 || res.status === 403;
       const data = await res.json();
-      if (data.success && Array.isArray(data.items)) {
-        setGeneralNews(data.items);
-      }
-    } catch (err) {
-      console.error('Failed to load general news:', err);
+      if (!res.ok || !data?.success || !Array.isArray(data.items) || !data.items.every((item: StockNewsItem) =>
+        item && typeof item.title === 'string' && typeof item.source === 'string' && typeof item.link === 'string' && typeof item.snippet === 'string'
+      )) throw new Error('News unavailable');
+      const symbols = activeSubTab === 'watchlist' ? data.symbols : [];
+      if (!Array.isArray(symbols) || !symbols.every(s => typeof s === 'string')) throw new Error('Missing stock list');
+      if (!controller.signal.aborted) setFeed({ key, items: data.items, symbols, failed: false });
+    } catch {
+      if (!controller.signal.aborted) setFeed(previous => ({
+        key, failed: true, items: !denied && previous?.key === key ? previous.items : [],
+        symbols: !denied && previous?.key === key ? previous.symbols : []
+      }));
     } finally {
-      setIsLoading(false);
-    }
-  }, [selectedSource]);
-
-  // Fetch Watchlist News
-  const fetchWatchlistNewsData = useCallback(async (source = selectedSource) => {
-    if (!currentUser && !profile) {
-      setWatchlistNews([]);
-      setWatchlistSymbols([]);
-      return;
-    }
-    try {
-      setIsLoading(true);
-      const queryParams = new URLSearchParams();
-      if (source && source !== 'all') queryParams.append('source', source);
-
-      const res = await customFetch(`/api/news/watchlist?${queryParams.toString()}`);
-      const data = await res.json();
-      if (data.success) {
-        setWatchlistNews(data.items || []);
-        setWatchlistSymbols(data.symbols || []);
+      if (request.current === controller) {
+        request.current = null;
+        setIsLoading(false);
       }
-    } catch (err) {
-      console.error('Failed to load watchlist news:', err);
-    } finally {
-      setIsLoading(false);
     }
-  }, [selectedSource, currentUser?.uid, profile?.uid]);
+  }, [activeSubTab, selectedSource, key, isActive, needsLogin]);
 
-  // Initial fetch
   useEffect(() => {
-    fetchGeneralNewsData(false, selectedSource);
-    fetchWatchlistNewsData(selectedSource);
-  }, [fetchGeneralNewsData, fetchWatchlistNewsData, selectedSource]);
+    setIsLoading(false);
+    void reload();
+    return () => {
+      request.current?.abort();
+      request.current = null;
+    };
+  }, [reload]);
 
-  // Native Pull to Refresh Hook (Swipe down anywhere in the container to refresh!)
-  const { 
-    containerRef: feedScrollRef, 
-    pullDistance, 
-    isPulling, 
-    isRefreshing: isPullRefreshing, 
-    progress: pullProgress 
-  } = usePullToRefresh<HTMLDivElement>({
-    onRefresh: async () => {
-      if (activeSubTab === 'general') {
-        await fetchGeneralNewsData(true, selectedSource);
-      } else {
-        await fetchWatchlistNewsData(selectedSource);
-      }
-    }
-  });
+  useEffect(() => {
+    if (!isActive || activeSubTab !== 'watchlist') return;
+    const update = () => {
+      request.current?.abort();
+      request.current = null;
+      setSelectedStockFilter('all');
+      void reload();
+    };
+    window.addEventListener('watchlists-changed', update);
+    return () => window.removeEventListener('watchlists-changed', update);
+  }, [activeSubTab, isActive, reload]);
 
-  // Shared 90s visibility-gated background polling
-  useVisibilityInterval(() => {
-    if (activeSubTab === 'general') {
-      fetchGeneralNewsData(false, selectedSource);
-    } else {
-      fetchWatchlistNewsData(selectedSource);
-    }
-  }, 90000);
+  const { containerRef: feedScrollRef, pullDistance, isPulling, isRefreshing: isPullRefreshing, progress: pullProgress }
+    = usePullToRefresh<HTMLDivElement>({ onRefresh: () => reload(true) });
+  useVisibilityInterval(reload, 90000, isActive && !needsLogin);
 
   // Reset pagination on filter change
   useEffect(() => {
@@ -663,9 +647,6 @@ export const NewsPortal: React.FC<NewsPortalProps> = ({
     }
   }, [aiSummaries, authUser, profile, isPro, isAdmin, setIsAuthModalOpen, setIsProModalOpen]);
 
-  // Active base dataset
-  const currentDataset = activeSubTab === 'general' ? generalNews : watchlistNews;
-
   // Compute category counts for current dataset
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {
@@ -750,7 +731,7 @@ export const NewsPortal: React.FC<NewsPortalProps> = ({
     ...activeTrackedSymbols.map(sym => ({
       value: sym,
       label: sym,
-      count: watchlistNews.filter(n => n.symbol === sym).length || undefined
+      count: currentDataset.filter(n => n.symbol === sym).length || undefined
     }))
   ];
 
@@ -790,7 +771,7 @@ export const NewsPortal: React.FC<NewsPortalProps> = ({
               Market News
             </h1>
             <span className="text-xs text-slate-500 font-mono">
-              ({filteredNews.length})
+              {selected && !selected.failed ? filteredNews.length : ''}
             </span>
           </div>
 
@@ -802,7 +783,7 @@ export const NewsPortal: React.FC<NewsPortalProps> = ({
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               aria-label="Search market news"
-              placeholder={activeSubTab === 'general' ? "Search news headlines..." : "Filter by stock symbol..."}
+              placeholder={activeSubTab === 'general' ? "Search headlines" : "Company or headline"}
               className="w-full h-10 sm:h-9 pl-8 pr-7 bg-slate-50 dark:bg-[#15141E] border border-slate-200 dark:border-[#2D283E] rounded-lg text-xs font-medium focus:outline-none focus:ring-1 focus:ring-slate-400 text-slate-900 dark:text-white"
             />
             {searchQuery && (
@@ -878,14 +859,8 @@ export const NewsPortal: React.FC<NewsPortalProps> = ({
               type="button"
               whileTap={buttonTap}
               transition={springSnappy}
-              onClick={() => {
-                if (activeSubTab === 'general') {
-                  fetchGeneralNewsData(true, selectedSource);
-                } else {
-                  fetchWatchlistNewsData(selectedSource);
-                }
-              }}
-              disabled={isLoading}
+              onClick={() => void reload(true)}
+              disabled={isLoading || needsLogin}
               className="min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] px-2.5 rounded-lg bg-white dark:bg-[#1A1926] hover:bg-slate-50 dark:hover:bg-[#222030] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#2D283E] flex items-center justify-center cursor-pointer select-none transition-all"
               title="Refresh News Feed"
               aria-label="Refresh news feed"
@@ -900,15 +875,16 @@ export const NewsPortal: React.FC<NewsPortalProps> = ({
           {[
             { id: 'all', label: 'All News' },
             { id: 'watchlist', label: 'My Watchlist' },
-            { id: 'earnings', label: 'Results & Earnings' },
-            { id: 'corporate', label: 'Corporate Actions' },
-            { id: 'regulatory', label: 'SEBI & Regulatory' }
+            { id: 'earnings', label: 'Results' },
+            { id: 'corporate', label: 'Corporate' },
+            { id: 'regulatory', label: 'Regulatory' }
           ].map(tab => {
             const isTabActive = activeNavScope === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={isTabActive}
                 onClick={() => handleSelectNavScope(tab.id)}
                 className={cn(
                   "relative min-h-[44px] sm:min-h-[32px] py-1.5 font-medium transition-colors cursor-pointer whitespace-nowrap select-none",
@@ -1121,7 +1097,9 @@ export const NewsPortal: React.FC<NewsPortalProps> = ({
               <div className="pt-2 border-t border-slate-100 dark:border-[#2D283E]">
                 <button
                   type="button"
+                  disabled={Boolean(owner) && preferenceState !== 'ready'}
                   onClick={() => {
+                    if (!owner) { setIsFilterSheetOpen(false); setIsAuthModalOpen(true); return; }
                     setIsFilterSheetOpen(false);
                     setIsTgPrefModalOpen(true);
                   }}
@@ -1129,10 +1107,10 @@ export const NewsPortal: React.FC<NewsPortalProps> = ({
                 >
                   <div className="flex items-center gap-2">
                     <Bell size={14} className="text-blue-500" />
-                    <span>24/7 Telegram Alert Preferences</span>
+                    <span>Telegram alerts</span>
                   </div>
                   <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-200/60 dark:bg-blue-900/60">
-                    {tgNewsEnabled ? "ENABLED" : "OFF"}
+                    {!owner ? 'Sign in' : preferenceState === 'ready' ? (tgNewsEnabled ? 'On' : 'Off') : preferenceState === 'failed' ? 'Unavailable' : '…'}
                   </span>
                 </button>
               </div>
@@ -1159,29 +1137,26 @@ export const NewsPortal: React.FC<NewsPortalProps> = ({
           <AlertCircle size={14} aria-hidden="true" /><span>{aiError}</span>
         </div>}
 
-        {/* Designed Skeleton for Initial Loading State */}
-        {isLoading && filteredNews.length === 0 && (
-          <div className="p-4 space-y-3">
-            <div className="flex items-center justify-between text-xs text-slate-500 font-mono px-1">
-              <span className="flex items-center gap-1.5">
-                <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                <span>Streaming verified financial feeds (ET, LiveMint, Moneycontrol)...</span>
-              </span>
-              <span className="text-[11px] text-slate-400">Loading layout...</span>
-            </div>
-            <NewsFeedSkeleton count={5} />
+        {needsLogin ? (
+          <button type="button" onClick={() => setIsAuthModalOpen(true)} className="m-4 min-h-11 text-sm font-semibold underline">Sign in for watchlist news</button>
+        ) : selected?.failed ? (
+          <div role="status" className="m-4 flex items-center justify-between gap-3 text-sm">
+            {currentDataset.length ? 'Refresh failed. Showing earlier stories.' : 'Could not load news.'}
+            <button type="button" className="min-h-11 font-bold underline" disabled={isLoading} onClick={() => void reload()}>Retry</button>
           </div>
-        )}
+        ) : !selected ? (
+          <div className="p-4" role="status"><span className="sr-only">Loading news</span><NewsFeedSkeleton count={5} /></div>
+        ) : null}
 
         {/* Empty State - Left aligned with single anchor and strong proximity */}
-        {!isLoading && filteredNews.length === 0 && (
+        {selected && !selected.failed && filteredNews.length === 0 && (
           <div className="my-8 p-6 sm:p-8 max-w-lg mx-auto bg-white dark:bg-[#161422] border border-slate-200/90 dark:border-[#2C2740] rounded-2xl shadow-xs space-y-4 text-left">
             <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#201E2E] flex items-center justify-center text-slate-500 dark:text-slate-400">
               <Filter size={18} />
             </div>
             <div className="space-y-1">
               <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                No News Found Matching Current Filters
+                No matching news
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 {activeSubTab === 'watchlist' && activeTrackedSymbols.length === 0
@@ -1201,7 +1176,7 @@ export const NewsPortal: React.FC<NewsPortalProps> = ({
                 }}
                 className="px-3.5 py-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl text-xs font-bold transition-all cursor-pointer select-none hover:opacity-90 active:scale-95"
               >
-                Reset All Filters
+                Clear filters
               </button>
             </div>
           </div>
@@ -1211,8 +1186,7 @@ export const NewsPortal: React.FC<NewsPortalProps> = ({
         {displayedNews.length > 0 && (
           <motion.div 
             key="newsportal-feed-container"
-            variants={containerStaggerVariants}
-            initial="hidden"
+            initial={false}
             animate="visible"
             style={{ touchAction: 'pan-y', pointerEvents: 'auto' }}
             className={cn(

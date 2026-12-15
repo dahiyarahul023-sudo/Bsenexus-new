@@ -78,6 +78,7 @@ export function HomeForYou({ accountLists, onNavigate, isActive = true }: HomeFo
   const { lists: watchlists, status: watchlistStatus, update: setWatchlists, refresh, symbols } = accountLists;
   const watchlistSymbols = useMemo(() => new Set(symbols), [symbols]);
   const [homeRefresh, setHomeRefresh] = useState(0);
+  const [checkingCalendar, setCheckingCalendar] = useState(true);
   const [resultError, setResultError] = useState(false);
   const [upcomingResults, setUpcomingResults] = useState<any[]>([]);
   const [allAnnouncements, setAllAnnouncements] = useState<any[]>([]);
@@ -133,13 +134,15 @@ export function HomeForYou({ accountLists, onNavigate, isActive = true }: HomeFo
     const controller = new AbortController();
     const { signal } = controller;
     setLoading(true);
+    setCheckingCalendar(true);
     const calendar = async () => {
-      if (identity === 'guest') return;
+      if (identity === 'guest' || !symbols.length) { setUpcomingResults([]); setResultError(false); return; }
       const result = await readHomeResource<any>(customFetch, '/api/results-calendar?filter=all&scope=watchlist', signal,
         value => value?.success !== false && Array.isArray(value?.items));
       if (signal.aborted) return;
       setResultError(!result.ok);
-      setUpcomingResults(previous => selectPersonalResults(result.ok ? result.value.items : previous, watchlists));
+      setUpcomingResults(previous => selectPersonalResults(result.ok === true ? result.value.items :
+        result.status === 401 || result.status === 403 ? [] : previous, watchlists));
     };
     const filings = async () => {
       if (!symbols.length) { setFilingError(false); setAllAnnouncements([]); return; }
@@ -150,7 +153,11 @@ export function HomeForYou({ accountLists, onNavigate, isActive = true }: HomeFo
       if (result.ok === true) setAllAnnouncements(result.value);
       else if (result.status === 401 || result.status === 403) setAllAnnouncements([]);
     };
-    void Promise.allSettled([calendar(), filings()]).then(() => {
+    // A slow earnings source must never hold the filing cards behind a skeleton.
+    void calendar().catch(() => { if (!signal.aborted) setResultError(true); }).finally(() => {
+      if (!signal.aborted) setCheckingCalendar(false);
+    });
+    void filings().catch(() => { if (!signal.aborted) setFilingError(true); }).finally(() => {
       if (!signal.aborted) { setLoading(false); setHasLoaded(true); }
     });
     return () => controller.abort();
@@ -226,17 +233,14 @@ export function HomeForYou({ accountLists, onNavigate, isActive = true }: HomeFo
   }, [modalSearch,searchResults]);
 
   return (
-    <div className="max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-6">
+    <div className="max-w-6xl mx-auto py-1 sm:py-4 space-y-4">
       
       {/* 1. Top Header: Calm Page Title & ONLY Primary Action Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200/80 dark:border-[#262335]">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
           <PageHeading active={isActive} className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight font-display">
             For You
           </PageHeading>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-normal">
-            Your market. Your watchlist. One place.
-          </p>
         </div>
 
         {/* The ONLY Primary Button on For You home */}
@@ -273,17 +277,8 @@ export function HomeForYou({ accountLists, onNavigate, isActive = true }: HomeFo
                 No watchlist filings yet
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-                Add companies to your watchlist to see their real-time BSE regulatory filings, financial results, and board outcomes here.
+                Use Add stocks to follow filings and earnings here.
               </p>
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddModalOpen(true)}
-                  className="text-xs font-bold text-slate-900 dark:text-white underline underline-offset-4 hover:opacity-80 cursor-pointer"
-                >
-                  Choose companies to track &rarr;
-                </button>
-              </div>
             </div>
           </section>
         ) : watchlistFilings.length > 0 ? (
@@ -305,34 +300,26 @@ export function HomeForYou({ accountLists, onNavigate, isActive = true }: HomeFo
 
             <div className={cn("grid grid-cols-1 sm:grid-cols-2", homeGridGap)}>
               {watchlistFilings.map((filing, idx) => {
-                const cleanSubj = cleanBseSubject(filing.subject || filing.details || '');
-                const relTime = formatOfficialFilingTime(filing).relativeText;
+                const cleanSubj = cleanBseSubject(filing.subject || filing.details || '', filing.companyName, filing.scrip_cd);
+                const time = formatOfficialFilingTime(filing);
 
                 return (
                   <button
                     type="button"
                     key={filing.id || idx}
+                    aria-label={`${filing.companyName} · ${cleanSubj.headline} · ${time.fullWithLabel} · Details`}
                     onClick={() => setSelectedFiling(filing)}
                     className={cn(heliosCard, homeCardPad, "text-left transition-all cursor-pointer flex flex-col items-stretch justify-between gap-2 hover:shadow-[0_12px_28px_rgba(15,23,42,0.09)] dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.5)]")}
                   >
-                    <span className="block space-y-1">
-                      <span className="flex items-center justify-between gap-2 text-xs">
-                        <span className="font-bold text-slate-900 dark:text-white truncate">
-                          {filing.companyName}
-                        </span>
-                        <HeliosPill tone="slate">{relTime}</HeliosPill>
-                      </span>
-                      <span className="block text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
-                        {cleanSubj.headline}
-                      </span>
+                    <span className="flex items-center justify-between gap-2 text-[15px] font-bold leading-snug text-slate-900 dark:text-white">
+                      {filing.companyName}
+                      <ChevronRight size={16} className="shrink-0 text-slate-400" aria-hidden />
                     </span>
-
-                    <span className="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-100 dark:border-[#262335]">
-                      <HeliosPill tone="slate" dot={false} className="font-mono">BSE: {filing.scrip_cd}</HeliosPill>
-                      <span className="text-slate-500 dark:text-slate-400 flex items-center gap-0.5">
-                        <span>Details</span>
-                        <ChevronRight size={12} />
-                      </span>
+                    <span className="text-sm text-slate-700 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                      {cleanSubj.headline}
+                    </span>
+                    <span className="text-xs text-slate-600 dark:text-slate-400 tabular-nums" title={time.fullWithLabel}>
+                      {filing.scrip_cd ? `BSE ${filing.scrip_cd}` : 'BSE'} · {time.displayText}
                     </span>
                   </button>
                 );
@@ -345,7 +332,7 @@ export function HomeForYou({ accountLists, onNavigate, isActive = true }: HomeFo
             <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
               <CheckCircle2 size={16} className="shrink-0" />
               <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display">
-                Nothing urgent from your watchlist today
+                No recent filings
               </h2>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-xl">
@@ -355,12 +342,13 @@ export function HomeForYou({ accountLists, onNavigate, isActive = true }: HomeFo
         )}
 
         {/* SECTION 2: Upcoming Results / Upcoming earnings date */}
-        {!upcomingResults.length && hasWatchlist && <section className="space-y-2"><h2 className="text-sm font-bold">Your Results · Today &amp; Upcoming</h2><p role="status" className="text-xs text-slate-500">{resultError ? 'Result dates could not be checked. Try refreshing.' : 'No saved result dates in the next 7 days for your watchlist.'}</p></section>}
+        {!upcomingResults.length && hasWatchlist && <section className="space-y-2"><h2 className="text-sm font-bold">Upcoming results</h2><p role="status" className="text-xs text-slate-500">{checkingCalendar ? 'Checking dates…' : resultError ? 'Result dates could not be checked. Try refreshing.' : 'No saved result dates in the next 7 days for your watchlist.'}</p></section>}
+        {hasWatchlist && upcomingResults.length > 0 && resultError && <p role="status" className="text-xs">Showing earlier earnings dates. <button type="button" onClick={() => setHomeRefresh(v => v + 1)} className="min-h-11 underline">Retry</button></p>}
         {hasWatchlist && upcomingResults.length > 0 && (
           <section className="space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display">
-                Your Results · Today & Upcoming
+                Watchlist earnings
               </h2>
               <button
                 type="button"
@@ -374,7 +362,7 @@ export function HomeForYou({ accountLists, onNavigate, isActive = true }: HomeFo
 
             <div className={cn("grid grid-cols-1 sm:grid-cols-2", homeGridGap)}>
               {upcomingResults.map((item, idx) => {
-                const meetingDateStr = item.meetingDate || (item.bseTimestamp ? formatDateOnly(item.bseTimestamp) : (item.meetingTimestamp ? formatDateOnly(item.meetingTimestamp) : ''));
+                const meetingDateStr = item.meetingDate || (item.meetingTimestamp ? formatDateOnly(item.meetingTimestamp) : '');
                 const tile = parseMeetingDateTile(meetingDateStr || undefined);
                 const isToday = item.daysLeft === 0;
                 const declaredToday = isToday && item.isDeclared===true;

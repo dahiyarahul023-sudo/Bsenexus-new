@@ -79,7 +79,11 @@ const LogsTab = lazyWithRetry(() => import('./components/LogsTab').then(m => ({ 
 const SettingsTab = lazyWithRetry(() => import('./components/SettingsTab').then(m => ({ default: m.SettingsTab })));
 const SeoStudio = lazyWithRetry(() => import('./components/seo/SeoStudio').then(m => ({ default: m.SeoStudio })));
 const ImpactRadar = lazyWithRetry(() => import('./components/ImpactRadar').then(m => ({ default: m.ImpactRadar })));
-const OvernightAdr = lazyWithRetry(() => import('./components/adr/OvernightAdr').then(m => ({ default: m.OvernightAdr })));
+const OvernightAdr = lazyWithRetry(async () => {
+  // Deep links must work before either Home or Company has supplied these styles.
+  const [module] = await Promise.all([import('./components/adr/OvernightAdr'), import('./styles/overnight-adr.css')]);
+  return { default: module.OvernightAdr };
+});
 
 // Minimal route-level suspense fallback: matches the app's existing loading
 // language; visible only while a tab's chunk loads on first visit.
@@ -472,7 +476,8 @@ function AppContent() {
   const { openIntelModal } = useIntelModal();
   const [feedDensity] = useFeedDensity();
   const watchlistAccount = user?.isAnonymous ? 'guest' : user?.uid || 'guest';
-  const accountLists = useAccountWatchlists(watchlistAccount, ['home', 'impact-radar', 'adr'].includes(activeTab));
+  const accountLists = useAccountWatchlists(watchlistAccount,
+    currentRoute === 'home' && !shareRoute && ['home', 'impact-radar', 'adr'].includes(activeTab));
   const [serverAuth, setServerAuth] = useState<{ isAuthenticated: boolean; hasPin: boolean } | null>(null);
 
   // Capture ?ref=CODE referral links across all entry points
@@ -546,7 +551,8 @@ function AppContent() {
 
   const handleTabChange = (requestedTab: string) => {
     const openNotes = requestedTab === 'saved-notes';
-    const newTab = openNotes ? 'settings' : requestedTab === 'announcements' ? 'dashboard' : requestedTab;
+    const newTab = openNotes ? 'settings' : requestedTab === 'announcements' ? 'dashboard'
+      : requestedTab === 'watchlist' ? 'watchlists' : requestedTab;
     // Watchlist is Pro-only: free users get the upgrade sheet instead (covers
     // deep links, profile-modal shortcut and in-app buttons).
     const canUseWatchlist = Boolean(isPro || isAdmin || adminUnlocked || profile?.tier === 'admin');
@@ -1157,99 +1163,30 @@ function AppContent() {
   }
 
   // If user is not authenticated and on home route ('/'), show LandingPage
-  if (!user && activeTab === 'home' && !authLoading) {
+  if (!user && activeTab === 'home') {
+    // Keep the same tree through auth restoration. The identity effect above
+    // consumes the intent once, with the resolved account's permissions.
     return (
       <>
         <TabErrorBoundary label="home">
-        <Suspense fallback={<PageSkeleton page="home" />}>
-          <LandingPage
-            onEnterTerminal={(tab) => {
-              // No silent entry for logged-out visitors: open the auth modal so they
-              // explicitly choose Sign in / Create account / Continue as Guest.
-              if (!user) {
+          <Suspense fallback={<PageSkeleton page="home" />}>
+            <LandingPage
+              onEnterTerminal={(tab) => {
                 pendingTerminalTabRef.current = tab || 'dashboard';
                 setIsAuthModalOpen(true);
-                return;
-              }
-              if (tab) {
-                const safeTab = (tab === 'diagnostics' || tab === 'logs' || tab === 'storage' || tab === 'seo-suite') && !isAdmin
-                  ? 'dashboard'
-                  : tab;
-                handleTabChange(safeTab);
-              } else {
+              }}
+              onSignIn={() => {
+                pendingTerminalTabRef.current = 'home';
                 setIsAuthModalOpen(true);
-              }
-            }}
-            onSignIn={() => {
-              pendingTerminalTabRef.current = 'home';
-              setIsAuthModalOpen(true);
-            }}
-            theme={theme}
-            setTheme={setTheme}
-            bseHealth={health.bse}
-            telegramHealth={health.telegram}
-          />
-        </Suspense>
+              }}
+              theme={theme}
+              setTheme={setTheme}
+              bseHealth={health.bse}
+              telegramHealth={health.telegram}
+            />
+          </Suspense>
         </TabErrorBoundary>
-        {isAuthModalOpen && (
-          <AuthModal
-            onSuccess={() => {
-              // Complete the pending terminal entry after an explicit login.
-              const t = pendingTerminalTabRef.current;
-              pendingTerminalTabRef.current = null;
-              if (t) handleTabChange(t);
-            }}
-          />
-        )}
-        {isProModalOpen && <ProUpgradeModal />}
-        {isAdminPinModalOpen && <AdminPinModal />}
-      </>
-    );
-  }
-
-  // If user is on home route during initial auth evaluation, show LandingPage immediately without blank spinner
-  if (!user && activeTab === 'home') {
-    return (
-      <>
-        <Suspense fallback={<PageSkeleton page="home" />}>
-          <LandingPage
-            onEnterTerminal={(tab) => {
-              // No silent entry for logged-out visitors: open the auth modal so they
-              // explicitly choose Sign in / Create account / Continue as Guest.
-              if (!user) {
-                pendingTerminalTabRef.current = tab || 'dashboard';
-                setIsAuthModalOpen(true);
-                return;
-              }
-              if (tab) {
-                const safeTab = (tab === 'diagnostics' || tab === 'logs' || tab === 'storage' || tab === 'seo-suite') && !isAdmin
-                  ? 'dashboard'
-                  : tab;
-                handleTabChange(safeTab);
-              } else {
-                setIsAuthModalOpen(true);
-              }
-            }}
-            onSignIn={() => {
-              pendingTerminalTabRef.current = 'home';
-              setIsAuthModalOpen(true);
-            }}
-            theme={theme}
-            setTheme={setTheme}
-            bseHealth={health.bse}
-            telegramHealth={health.telegram}
-          />
-        </Suspense>
-        {isAuthModalOpen && (
-          <AuthModal
-            onSuccess={() => {
-              // Complete the pending terminal entry after an explicit login.
-              const t = pendingTerminalTabRef.current;
-              pendingTerminalTabRef.current = null;
-              if (t) handleTabChange(t);
-            }}
-          />
-        )}
+        {isAuthModalOpen && <AuthModal />}
         {isProModalOpen && <ProUpgradeModal />}
         {isAdminPinModalOpen && <AdminPinModal />}
       </>
@@ -1309,7 +1246,8 @@ function AppContent() {
             <TabErrorBoundary label="news">
             <Suspense fallback={<PageSkeleton page="news" />}>
               <NewsPortal
-                watchlists={accountLists.lists}
+                key={watchlistAccount}
+                isActive={activeTab === 'news'}
                 user={user}
                 onOpenWatchlists={() => handleTabChange('watchlists')}
                 onOpenSettings={() => handleTabChange('settings')}

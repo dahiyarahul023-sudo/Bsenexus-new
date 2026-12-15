@@ -58,20 +58,9 @@ import { parseMeetingDateTile } from '../utils/calendarDateTile';
 import { RichDateTile } from './ui/RichVisual';
 export { parseMeetingDateTile };
 
-const TELEGRAM_SUCCESS_MESSAGES = [
-  "🚀 Rocket Dispatched! Earnings calendar alert shot straight into your Telegram channel.",
-  "⚡ Instant Delivery! Board meeting outcome beamed to your subscribers in realtime.",
-  "📈 Market Alpha Delivered! Your Telegram channel received the latest financial result intelligence.",
-  "✨ Bullseye! Full Gemini YoY breakdown and BSE PDF link published.",
-  "💎 Precision Broadcast! Fast-track corporate disclosure delivered with zero latency."
-];
-
-const AI_THINKING_STEPS = [
-  "Fetching official BSE board meeting outcome...",
-  "Gemini neural model analyzing YoY Revenue & Net Profit numbers...",
-  "Parsing Operating Margins & Segmental Performance...",
-  "Synthesizing financial metrics summary..."
-];
+const checkedAt = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata'
+});
 
 export interface ResultCalendarItem {
   id: string;
@@ -290,7 +279,6 @@ function ResultsCalendarView({ isActive }: { isActive?: boolean } = {}) {
   const manualHistoryController = useRef<AbortController | null>(null);
   const [isGeneratingAi, setIsGeneratingAi] = useState(false);
   const aiRequest = useRef<AbortController | null>(null);
-  const [aiStepIndex, setAiStepIndex] = useState(0);
   const [isSendingTelegram, setIsSendingTelegram] = useState(false);
   const telegramRequest = useRef<AbortController | null>(null);
   const bulkTelegramRequest = useRef<AbortController | null>(null);
@@ -501,15 +489,6 @@ function ResultsCalendarView({ isActive }: { isActive?: boolean } = {}) {
     return () => { ++historyRevision.current; controller.abort(); manualHistoryController.current?.abort(); };
   }, [selectedModalItem, user?.uid, historyRetry]);
 
-  // Cycle through AI thinking steps
-  useEffect(() => {
-    if (!isGeneratingAi) return;
-    const interval = setInterval(() => {
-      setAiStepIndex(prev => (prev + 1) % AI_THINKING_STEPS.length);
-    }, 1200);
-    return () => clearInterval(interval);
-  }, [isGeneratingAi]);
-
   // Reset subfilter & page when switching main status tabs so reasoning remains clean
   const handleTabChange = (newTab: 'today' | 'upcoming' | 'declared' | 'ai' | 'all') => {
     setStatusFilter(newTab);
@@ -612,7 +591,7 @@ function ResultsCalendarView({ isActive }: { isActive?: boolean } = {}) {
       setCalendarDay(nextDay);
       setCurrentPage(1);
     }
-  }, 30_000);
+  }, 30_000, isActive !== false);
 
   const fetchWatchlists = async () => {
     watchlistsRequest.current?.abort();
@@ -635,15 +614,20 @@ function ResultsCalendarView({ isActive }: { isActive?: boolean } = {}) {
   };
 
   useEffect(() => {
-    setWatchlists([]);
+    if (isActive === false) return;
     void fetchWatchlists();
+    return () => watchlistsRequest.current?.abort();
+  }, [owner, isActive]);
+
+  useEffect(() => {
+    if (isActive === false) return;
     const changed = () => {
       void fetchWatchlists();
       if (calendarScope === 'watchlist') void fetchCalendar(false);
     };
     window.addEventListener('watchlists-changed', changed);
-    return () => { watchlistsRequest.current?.abort(); window.removeEventListener('watchlists-changed', changed); };
-  }, [owner, calendarScope, selectedWatchlistId]);
+    return () => window.removeEventListener('watchlists-changed', changed);
+  }, [owner, isActive, calendarScope, selectedWatchlistId, calendarKey]);
 
   useEffect(() => {
     document.title = 'BSE Results Calendar — Upcoming Quarterly Results & Earnings Dates | Bsenexus';
@@ -724,7 +708,6 @@ function ResultsCalendarView({ isActive }: { isActive?: boolean } = {}) {
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(120000)]);
     const current = () => !controller.signal.aborted && aiRequest.current === controller;
     setIsGeneratingAi(true);
-    setAiStepIndex(0);
     try {
       const res = await customFetch(`/api/announcements/${announcementId}/generate-summary`, {
         method: 'POST',
@@ -1229,10 +1212,10 @@ function ResultsCalendarView({ isActive }: { isActive?: boolean } = {}) {
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {lastUpdated > 0 && <span className="text-xs text-slate-500 dark:text-slate-400">Checked {formatShortDateTime(lastUpdated)}</span>}
+            {lastUpdated > 0 && Number.isFinite(new Date(lastUpdated).getTime()) && <span title={formatShortDateTime(lastUpdated)} className="text-xs text-slate-600 dark:text-slate-300 tabular-nums">Checked {checkedAt.format(new Date(lastUpdated))} IST</span>}
             {isSuperAdmin && (
               <button type="button" onClick={() => setCalendarSheet('operations')}
-                className="min-h-9 px-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#252233] cursor-pointer">
+                className="min-h-11 px-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#252233] cursor-pointer">
                 Operations
               </button>
             )}
@@ -1247,7 +1230,7 @@ function ResultsCalendarView({ isActive }: { isActive?: boolean } = {}) {
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             aria-label="Search earnings calendar"
-            placeholder="Search companies or symbols"
+            placeholder="Company or symbol"
             className="w-full h-10 sm:h-9 pl-8 pr-7 bg-slate-50 dark:bg-[#15141E] border border-slate-200 dark:border-[#2D283E] rounded-lg text-xs font-medium focus:outline-none focus:ring-1 focus:ring-slate-400 text-slate-900 dark:text-white"
           />
           {searchQuery && (
@@ -1263,7 +1246,7 @@ function ResultsCalendarView({ isActive }: { isActive?: boolean } = {}) {
         </div>
 
         {/* Row 2: Stock Scope Segmented Control (Left) & Filter / View Controls (Right) */}
-        <div className="flex items-center justify-between gap-2 w-full">
+        <div className="flex flex-wrap items-center justify-between gap-1 w-full">
           {/* Left: Stock coverage scope control */}
           <div className="ui-segmented flex items-center gap-0.5 bg-slate-100 dark:bg-[#201E2E] p-0.5 rounded-lg border border-slate-200 dark:border-[#2D283E]" role="group" aria-label="Calendar scope">
             {([
@@ -1274,7 +1257,7 @@ function ResultsCalendarView({ isActive }: { isActive?: boolean } = {}) {
               <button key={scope} type="button" aria-pressed={calendarScope === scope}
                 onClick={() => handleCalendarScopeChange(scope)} title={description}
                 className={cn(
-                  "px-3 py-1.5 min-h-[32px] sm:min-h-9 rounded-md text-xs whitespace-nowrap transition-all cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500",
+                  "px-1 min-[360px]:px-2 sm:px-3 py-1.5 min-w-11 min-h-11 sm:min-h-9 rounded-md text-xs whitespace-nowrap transition-all cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500",
                   calendarScope === scope
                     ? "bg-white dark:bg-[#2E2A42] text-slate-900 dark:text-white font-bold shadow-2xs"
                     : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
@@ -1321,8 +1304,9 @@ function ResultsCalendarView({ isActive }: { isActive?: boolean } = {}) {
               whileTap={buttonTap}
               transition={springSnappy}
               onClick={() => setCalendarSheet('filters')}
+              aria-label="Filter" aria-expanded={activeSheet === 'filters'}
               className={cn(
-                "min-h-[32px] sm:min-h-9 px-3 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer select-none border shrink-0",
+                "min-h-11 min-w-11 justify-center sm:min-h-9 px-2 sm:px-3 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer select-none border shrink-0",
                 (selectedWatchlistId || sortBy !== 'date_asc' || declarationFilter !== 'all')
                   ? "bg-slate-100 dark:bg-[#252233] text-slate-900 dark:text-white border-slate-300 dark:border-[#3E3854]"
                   : "bg-white dark:bg-[#1A1926] hover:bg-slate-50 dark:hover:bg-[#222030] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[#2D283E]"
@@ -1330,8 +1314,8 @@ function ResultsCalendarView({ isActive }: { isActive?: boolean } = {}) {
               title="Filter by Watchlist, Sort & Date Horizon"
             >
               <SlidersHorizontal size={13} className="text-slate-500" />
-              <span>Filter</span>
-              <ChevronDown size={13} className="text-slate-500" />
+              <span className="hidden min-[380px]:inline">Filter</span>
+              <ChevronDown size={13} className="hidden sm:inline text-slate-500" />
               {(selectedWatchlistId || sortBy !== 'date_asc' || declarationFilter !== 'all') && (
                 <span className="w-1.5 h-1.5 rounded-full bg-slate-900 dark:bg-white" />
               )}
@@ -1843,9 +1827,9 @@ function ResultsCalendarView({ isActive }: { isActive?: boolean } = {}) {
               )}
             </div>
 
-            <div className="text-[10px] font-mono text-slate-400">
-              {paginatedItems.length} of {filteredAndSortedItems.length}
-            </div>
+            {paginatedItems.length < filteredAndSortedItems.length && (
+              <span className="text-xs tabular-nums text-slate-500">{paginatedItems.length} of {filteredAndSortedItems.length}</span>
+            )}
           </div>
         )}
 

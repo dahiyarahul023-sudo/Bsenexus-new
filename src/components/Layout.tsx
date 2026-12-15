@@ -1,10 +1,9 @@
 import { APP_VERSION, APP_VERSION_LABEL } from '../version';
 import { sourceHealthLabel } from '../utils/sourceHealth';
-import { CalendarDateBadge3D } from './ui/CalendarDateBadge3D';
+import '../styles/notification-controls.css';
 import { triggerNavigationHaptic } from '../utils/haptics';
 import { UserAvatar } from './ui/UserAvatar';
 import '../styles/mobile-repairs.css';
-import { RichIcon } from './ui/RichVisual';
 import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { 
@@ -12,7 +11,7 @@ import {
   CalendarDays, Zap, Sparkles, Scale,
   User, Bell, ShieldAlert, Building2, BookOpen, ShieldCheck,
   AlertTriangle, X, WifiOff, Newspaper, Home,
-  Flame, Layers,
+  FileText, Layers,
   Search, Sun, Moon, RotateCcw
 } from 'lucide-react';
 import { MarketClock } from './ui/MarketClock';
@@ -36,7 +35,6 @@ import { twMerge } from 'tailwind-merge';
 import { 
   springSnappy, 
   springMorph, 
-  tabIconBounceVariants,
   buttonTap, 
   subtleHover 
 } from '../utils/motionTokens';
@@ -280,96 +278,30 @@ export function Layout({
   const handleTabClick = (tabId: string) => {
     if (tabId === activeTab) {
       if (typeof window !== 'undefined' && window.scrollY > 20) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: reduceMotion ? 'instant' : 'smooth' });
+        return;
+      }
+      if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('bse_nav_tab_refresh', { detail: { tab: tabId } }));
       }
       onTabChange(tabId);
       return;
     }
+    if (!reduceMotion) triggerNavigationHaptic();
     onTabChange(tabId);
   };
 
-  const renderNavIcon = (itemId: string, isActive: boolean) => {
-    let iconElement: React.ReactNode = null;
-
-    if (itemId === 'home') {
-      iconElement = (
-        <Home 
-          className={cn(
-            "w-4 h-4 sm:w-4.5 sm:h-4.5 transition-colors",
-            isActive ? "text-amber-500 fill-amber-500/20" : "text-slate-400 group-hover:text-amber-500"
-          )} 
-        />
-      );
-    } else if (itemId === 'dashboard') {
-      iconElement = (
-        <Flame 
-          className={cn(
-            "w-4 h-4 sm:w-4.5 sm:h-4.5 transition-colors",
-            isActive ? "fill-amber-500 text-amber-500" : "text-slate-400 group-hover:text-amber-500"
-          )} 
-        />
-      );
-    } else if (itemId === 'watchlists') {
-      iconElement = (
-        <Star 
-          className={cn(
-            "w-4 h-4 sm:w-4.5 sm:h-4.5 transition-colors",
-            isActive ? "fill-amber-400 text-amber-400 drop-shadow-[0_1px_3px_rgba(251,191,36,0.35)]" : "text-slate-400 group-hover:text-amber-400"
-          )} 
-        />
-      );
-    } else if (itemId === 'results-calendar') {
-      iconElement = <span aria-hidden="true"><CalendarDateBadge3D month="CAL" date={String(new Date().getDate())} size="icon" /></span>;
-    } else if (itemId === 'news') {
-      iconElement = (
-        <Newspaper 
-          className={cn(
-            "w-4 h-4 sm:w-4.5 sm:h-4.5 transition-colors", 
-            isActive ? "text-white" : "text-slate-400 group-hover:text-slate-200"
-          )} 
-        />
-      );
-    } else if (itemId === 'settings') {
-      iconElement = (
-        <Settings
-          className={cn(
-            "w-4 h-4 sm:w-4.5 sm:h-4.5 transition-colors",
-            isActive ? "text-white" : "text-slate-400 group-hover:text-slate-200"
-          )}
-        />
-      );
-    } else if (itemId === 'seo-suite') {
-      iconElement = (
-        <Sparkles 
-          className={cn(
-            "w-4 h-4 sm:w-4.5 sm:h-4.5 transition-colors", 
-            isActive ? "text-amber-400 fill-amber-400/20" : "text-slate-400 group-hover:text-amber-400"
-          )} 
-        />
-      );
-    } else {
-      iconElement = <Activity className={cn("w-4 h-4 sm:w-4.5 sm:h-4.5", isActive ? "text-white" : "text-slate-400")} />;
-    }
-
-    return (
-      <motion.div
-        variants={reduceMotion ? undefined : tabIconBounceVariants}
-        animate={reduceMotion ? undefined : isActive ? "active" : "idle"}
-        className={`rich-nav-icon ${isActive ? 'is-active' : ''} flex items-center justify-center shrink-0`}
-        data-nav={itemId}
-      >
-        {isActive ? <RichIcon tone={itemId === "home" ? "sky" : itemId === "dashboard" ? "amber" : itemId === "watchlists" ? "violet" : itemId === "results-calendar" ? "rose" : itemId === "news" ? "sky" : "slate"} className="rich-nav-tile">{iconElement}</RichIcon> : iconElement}
-      </motion.div>
-    );
-  };
+  const renderNavIcon = ({ id, icon: Icon }: NavItem, isActive: boolean) => (
+    <span className={cn('nx-tab-icon', isActive && 'is-active')} data-nav={id} aria-hidden="true">
+      <Icon size={20} strokeWidth={isActive ? 2.35 : 1.85} />
+    </span>
+  );
 
   interface NavItem {
     id: string;
     label: string;
     shortLabel: string;
-    icon: any;
+    icon: typeof Home;
     badge?: string | number;
   }
 
@@ -377,7 +309,7 @@ export function Layout({
   const canUseWatchlist = Boolean(isPro || isAdmin);
   const navItems: NavItem[] = [
     { id: 'home', label: 'For You', shortLabel: 'For You', icon: Home },
-    { id: 'dashboard', label: 'Filings', shortLabel: 'Filings', icon: Flame },
+    { id: 'dashboard', label: 'Filings', shortLabel: 'Filings', icon: FileText },
     { id: 'watchlists', label: 'My Watchlist', shortLabel: 'Watchlist', icon: Star },
     { id: 'results-calendar', label: 'Earnings Calendar', shortLabel: 'Earnings', icon: CalendarDays },
     { id: 'news', label: 'Market News', shortLabel: 'News', icon: Newspaper },
@@ -387,13 +319,7 @@ export function Layout({
   // Mobile Bottom Bar: Clean 5 tabs strictly adhering to touch-friendly mobile design
   const showProBadge = isPaidProActive
     || Boolean(profile?.subscriptionAccess?.gift && profile.subscriptionAccess.gift.expiresAt > Date.now());
-  const mobileNavItems: NavItem[] = [
-    { id: 'home', label: 'For You', shortLabel: 'For You', icon: Home },
-    { id: 'dashboard', label: 'Filings', shortLabel: 'Filings', icon: Flame },
-    { id: 'watchlists', label: 'Watchlist', shortLabel: 'Watchlist', icon: Star },
-    { id: 'results-calendar', label: 'Earnings', shortLabel: 'Earnings', icon: CalendarDays },
-    { id: 'news', label: 'Market News', shortLabel: 'News', icon: Newspaper },
-  ].filter(i => i.id !== 'watchlists' || canUseWatchlist);
+  const mobileNavItems = navItems.filter(item => item.id !== 'settings');
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#12131C] text-slate-800 dark:text-slate-200 flex flex-col font-sans transition-colors duration-200">
@@ -426,7 +352,7 @@ export function Layout({
                   "relative rounded-full cursor-pointer select-none group shrink-0 transition-all duration-300",
                   hasSeenStory 
                     ? "p-[2px] border-2 border-slate-300/80 dark:border-slate-700/80 shadow-2xs" 
-                    : "p-[2.5px] bg-gradient-to-tr from-amber-500 via-rose-500 to-emerald-500 shadow-xs hover:shadow-md"
+                    : "p-[2px] bg-teal-600 dark:bg-teal-400"
                 )} 
                 aria-label="View Today's Market Story (Daily Highlights)"
                 title={hasSeenStory ? "Today's Story (Viewed) • Click to replay" : "View Today's Market Story • Live Highlights"}
@@ -438,8 +364,8 @@ export function Layout({
 
               <div className="shell-brand flex min-h-11 items-center gap-1 max-[359px]:flex-col max-[359px]:items-start max-[359px]:gap-0 sm:gap-2">
                 <button type="button" className={cn("min-h-11 cursor-pointer select-none rounded-sm", showProBadge && "max-[359px]:min-h-7")} onClick={() => handleTabClick('home')} aria-label="BSE Nexus home — For You">
-                  <span className="font-black text-[13px] sm:text-[18px] tracking-tight text-slate-900 dark:text-white font-display">
-                    BSE<span className="text-emerald-500">NEXUS</span>
+                  <span className="font-bold text-[13px] sm:text-[18px] tracking-tight text-slate-900 dark:text-white font-display">
+                    BSE Nexus
                   </span>
                 </button>
                 {showProBadge && <ProSubscriberBadge />}
@@ -563,7 +489,7 @@ export function Layout({
 
               {/* Circular User Avatar Button - Round shape, initial only ('G' or initial), story-ready */}
               <motion.button
-                whileHover={{ scale: 1.08 }}
+                whileHover={reduceMotion ? undefined : { scale: 1.02 }}
                 whileTap={buttonTap}
                 transition={springSnappy}
                 onClick={() => (user || profile ? setProfileModalOpen(true) : setIsAuthModalOpen(true))}
@@ -600,7 +526,7 @@ export function Layout({
                   aria-label={item.label}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    "group relative flex items-center gap-2 px-3.5 py-1.5 text-xs rounded-lg whitespace-nowrap select-none cursor-pointer z-10 transition-colors",
+                    "group relative flex items-center gap-2 px-3 py-2 min-h-10 pointer-coarse:min-h-11 text-[13px] rounded-lg whitespace-nowrap select-none cursor-pointer z-10 transition-colors",
                     isActive
                       ? "rich-nav-label-active font-bold"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium"
@@ -608,7 +534,7 @@ export function Layout({
                 >
                   <span aria-hidden="true" className={cn("rich-nav-surface absolute inset-0 rounded-lg -z-10 transition-[transform,opacity] duration-150 motion-reduce:transition-none", isActive ? "scale-100 opacity-100" : "scale-95 opacity-0")} />
 
-                  {renderNavIcon(item.id, isActive)}
+                  {renderNavIcon(item, isActive)}
                   <span className="relative z-10">{item.label}</span>
                   {item.badge && (
                     <span className={cn(
@@ -655,7 +581,7 @@ export function Layout({
                     )}
                   >
                     <div className="flex items-center gap-2.5">
-                      {renderNavIcon(item.id, isActive)}
+                      {renderNavIcon(item, isActive)}
                       <span>{item.label}</span>
                     </div>
                     {item.badge && (
@@ -753,15 +679,15 @@ export function Layout({
       <MarketTickerTape bseLatency={bseHealth?.latency || 0} />
 
       {/* OneSignal Instant Web Push Banner */}
-      <PushNotificationBanner />
+      {activeTab === 'home' && <PushNotificationBanner />}
 
       {/* Main Content Area with Smooth Layout Transition and Keyboard Focus Target */}
-      <main id="main-content" tabIndex={-1} className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-3 pb-24 md:pb-6 transition-all duration-200 focus:outline-none">
+      <main id="main-content" tabIndex={-1} className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-5 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-6 focus:outline-none">
         {children}
       </main>
 
       {/* Mobile bottom navigation with active indicator */}
-      <nav aria-label="Mobile Navigation" className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#1A1926]/95 backdrop-blur-xl border-t border-slate-200/90 dark:border-[#2D283E] py-1 px-1 sm:px-2 safe-area-bottom shadow-[0_-4px_20px_rgba(0,0,0,0.25)]">
+      <nav aria-label="Mobile Navigation" className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-[#1A1926] border-t border-slate-200/90 dark:border-[#2D283E] py-1 px-1 sm:px-2 safe-area-bottom shadow-[0_-4px_20px_rgba(0,0,0,0.25)]">
         <div className="flex items-stretch justify-around gap-1">
           {mobileNavItems.map((item) => {
             const isActive = activeTab === item.id;
@@ -771,7 +697,7 @@ export function Layout({
                 whileTap={isActive || reduceMotion ? undefined : buttonTap}
                 transition={springSnappy}
                 onClick={() => handleTabClick(item.id)}
-                aria-label={item.label}
+                aria-label={item.id === 'news' ? item.label : item.shortLabel}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
                   "relative flex flex-col items-center justify-center flex-1 min-h-[64px] py-1 px-0.5 rounded-xl select-none touch-manipulation",
@@ -786,10 +712,7 @@ export function Layout({
                     isActive && "rich-nav-surface rich-nav-label-active"
                   )}
                 >
-                  {renderNavIcon(item.id, isActive)}
-                  {item.id === 'dashboard' && isRunning && (
-                    <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-emerald-500 motion-safe:animate-ping" />
-                  )}
+                  {renderNavIcon(item, isActive)}
                   {item.badge && item.id !== 'dashboard' && (
                     <span className="absolute -top-1 -right-1 text-[8px] font-bold px-1 rounded-full text-white leading-tight bg-slate-700 dark:bg-[#3D3754]">
                       {item.badge}
@@ -942,7 +865,9 @@ export function Layout({
       <footer className="border-t border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-[#0F172A]/90 backdrop-blur-md py-3 text-xs text-slate-500 dark:text-slate-400 pb-24 md:pb-3 md:pr-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-[11px]">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span aria-hidden="true" className={cn("size-2 rounded-full",
+              /^(stable|healthy)$/i.test(bseHealth?.status || '') ? "bg-emerald-500" :
+              bseHealth?.status?.toLowerCase() === 'down' ? "bg-amber-500" : "bg-slate-400")} />
             <span className="font-semibold text-slate-700 dark:text-slate-300">{sourceHealthLabel(bseHealth).status}</span>
             <span className="text-slate-400 dark:text-slate-500 hidden sm:inline">{`• ${sourceHealthLabel(bseHealth).request}`}</span>
           </div>

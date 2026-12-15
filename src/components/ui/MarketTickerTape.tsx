@@ -129,12 +129,12 @@ export function MarketTickerTape({
             <span className={cn("font-extrabold uppercase tracking-wider text-[9.5px] sm:text-[10px]", sessionStyle.color)}>
               {sessionStyle.label}
             </span>
-            <span 
+            {marketStatusText?.replace(/^market\s+/i, '').toLowerCase() !== sessionStyle.label.toLowerCase() && marketStatusText && <span
               className="text-[10px] text-slate-700 dark:text-slate-300 hidden lg:inline max-w-[200px] truncate"
               title={marketStatusText}
             >
               • {marketStatusText}
-            </span>
+            </span>}
           </div>
         )}
 
@@ -163,7 +163,7 @@ export function MarketTickerTape({
                   key={`${idx.id}-${i}`}
                   aria-hidden={i >= activeList.length || undefined}
                   className={cn(
-                    "flex items-center gap-1.5 whitespace-nowrap px-2 py-1 rounded-md transition-all cursor-pointer hover:bg-slate-200/70 dark:hover:bg-[#1E1B2C]",
+                    "flex items-center gap-1.5 whitespace-nowrap px-2 py-1 rounded-md transition-colors hover:bg-slate-200/70 dark:hover:bg-[#1E1B2C]",
                     i >= activeList.length && "market-ticker-copy",
                     idx.tick === 'UP' && "tick-flash-up",
                     idx.tick === 'DOWN' && "tick-flash-down"
@@ -209,12 +209,6 @@ export function MarketTickerTape({
           >
             <RefreshCw className={cn("w-3.5 h-3.5 sm:w-3 sm:h-3", loading && "animate-spin text-emerald-500 dark:text-emerald-400")} />
           </button>
-          {!compact && (
-            <div className="hidden xl:flex items-center gap-1.5 text-slate-700 dark:text-slate-300 text-[10px]">
-              <span className="text-slate-700 dark:text-slate-300 font-bold">COVERAGE:</span>
-              <span className="font-bold text-slate-900 dark:text-slate-100">BSE 30 & 5,000+ EQUITIES</span>
-            </div>
-          )}
         </div>
 
       </div>

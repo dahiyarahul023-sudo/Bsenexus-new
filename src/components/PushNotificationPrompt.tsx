@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { X, Share2, AlertCircle } from 'lucide-react';
+import { X, Share2 } from 'lucide-react';
 import { requestPushPermission, getPushState, subscribePushState, initOneSignal, isIOS, isStandalonePWA } from '../utils/oneSignal';
-import { RichIllustration } from './ui/RichVisual';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 const DISMISS_KEY = 'bsenexus_push_prompt_dismissed_until';
 
@@ -11,6 +11,15 @@ export function PushNotificationBanner() {
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [showIosGuide, setShowIosGuide] = useState(false);
+  const guide = React.useRef<HTMLDialogElement>(null);
+  const guideOpen = showIosGuide && !dismissed && pushState.permission !== 'granted' && !pushState.subscribed;
+  useBodyScrollLock(guideOpen);
+  useEffect(() => {
+    const dialog = guide.current;
+    if (!dialog || !guideOpen) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [guideOpen]);
 
   useEffect(() => {
     // Check if dismissed recently
@@ -89,52 +98,26 @@ export function PushNotificationBanner() {
 
   return (
     <>
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-2 mb-3">
-        <div className="rich-push-banner">
-          <div className="rich-push-copy">
-            <RichIllustration kind="bell" className="rich-illustration-compact" />
-            <div>
-              <h4 className="rich-push-title text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                <span>Instant filing alerts</span>
-              </h4>
-              <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                Get important filing updates, even when the tab is closed.
-              </p>
-              {notice && (
-                <div className="mt-1 text-[11px] font-medium text-amber-600 dark:text-amber-300 flex items-center gap-1">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>{notice}</span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="rich-push-actions">
-            <button
-              onClick={handleEnable}
-              disabled={loading}
-              className="rich-action rich-action-primary px-4 py-2 rounded-xl text-xs font-bold disabled:opacity-60 cursor-pointer"
-            >
-              {loading ? 'Requesting…' : 'Allow alerts'}
-            </button>
-            <button
-              onClick={handleDismiss}
-              aria-label="Dismiss banner"
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
+      <div className="relative w-full mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 mt-2 mb-1">
+        <div className="flex items-center gap-1 rounded-xl bg-slate-100 dark:bg-slate-800 pl-3 pr-1 text-sm">
+          <span className="flex-1 font-medium">Filing alerts</span>
+          <button type="button" onClick={handleEnable} disabled={loading} className="min-h-11 px-2 font-bold text-teal-800 dark:text-teal-300 disabled:opacity-60">
+            {loading ? 'Requesting…' : 'Allow alerts'}
+          </button>
+          <button type="button" onClick={handleDismiss} aria-label="Dismiss banner" className="grid size-11 place-items-center text-slate-600 dark:text-slate-300">
+            <X size={16} />
+          </button>
         </div>
+        {notice && <p role="status" className="mt-1 text-xs text-amber-800 dark:text-amber-300">{notice}</p>}
       </div>
 
       {/* iOS PWA Instruction Modal */}
-      {showIosGuide && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-sm w-full shadow-2xl relative">
+      {guideOpen && (
+        <dialog ref={guide} onCancel={() => setShowIosGuide(false)} aria-labelledby="push-guide-title"
+          className="m-auto max-h-[85dvh] w-[90vw] max-w-sm overflow-y-auto rounded-3xl bg-white dark:bg-slate-900 p-6 shadow-2xl backdrop:bg-black/60">
             <button
-              onClick={() => setShowIosGuide(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-full cursor-pointer"
+              aria-label="Close setup" onClick={() => setShowIosGuide(false)}
+              className="absolute top-2 right-2 min-w-11 min-h-11 grid place-items-center text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-full cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -143,11 +126,11 @@ export function PushNotificationBanner() {
               <Share2 className="w-6 h-6" />
             </div>
 
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            <h3 id="push-guide-title" className="text-base font-bold text-slate-900 dark:text-white">
               iPhone Notifications Setup
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
-              Apple restricts Web Push inside Safari/Brave tabs. To receive alerts on iPhone:
+              Add BSE Nexus to your Home Screen to enable alerts.
             </p>
 
             <ol className="mt-3.5 space-y-2.5 text-xs text-slate-700 dark:text-slate-300 font-medium">
@@ -171,8 +154,7 @@ export function PushNotificationBanner() {
             >
               Got it
             </button>
-          </div>
-        </div>
+        </dialog>
       )}
     </>
   );

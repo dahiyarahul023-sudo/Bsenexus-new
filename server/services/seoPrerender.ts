@@ -1,9 +1,10 @@
-import { filingCard, publicFilingDocumentTitle } from './publicCards.js';
+import { formatOfficialFilingTime } from '../../src/shared/filingTimestampContract.js';
+import { extractFilingEventName, filingCard, publicFilingDocumentTitle } from './publicCards.js';
 import { evaluateFilingIndexability, formatIngestionTimestamp, matchEditorialPilotFiling } from './filingPilotContent.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getRecentAnnouncements } from '../database/announcementDao.js';
-import { parseBseDate, scriptSafeJson } from '../utils/helpers.js';
+import { scriptSafeJson } from '../utils/helpers.js';
 
 /**
  * Escapes characters for safe inclusion inside HTML text nodes.
@@ -690,7 +691,10 @@ export interface AnnouncementsFeedItem {
 }
 
 export async function getAnnouncementsFeedItems(limit: number): Promise<AnnouncementsFeedItem[]> {
-  const recent = await getRecentAnnouncements(30);
+  return projectAnnouncementsFeed(await getRecentAnnouncements(30), limit);
+}
+
+export function projectAnnouncementsFeed(recent: readonly any[], limit: number): AnnouncementsFeedItem[] {
   const items: AnnouncementsFeedItem[] = [];
   for (const a of (recent || [])) {
     if (!a || !(a.newsId || a.id)) continue;
@@ -701,24 +705,16 @@ export async function getAnnouncementsFeedItems(limit: number): Promise<Announce
     const link = /^[A-Z0-9-]{2,20}$/.test(symbol)
       ? `/filing/${encodeURIComponent(symbol)}/${encodeURIComponent(newsId)}`
       : `/announcement/${encodeURIComponent(newsId)}`;
-    let ts: number = (typeof a.bseTimestamp === 'number' && !isNaN(a.bseTimestamp) && a.bseTimestamp > 0)
-      ? a.bseTimestamp
-      : (a.fetched_at || 0);
-    if ((!ts || ts <= 0) && a.bseTime) {
-      try { ts = parseBseDate(a.bseTime); } catch { ts = 0; }
-    }
-    const dateStr = ts && ts > 0
-      ? new Date(ts).toLocaleString('en-IN', {
-          timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short',
-          hour: '2-digit', minute: '2-digit', hour12: true,
-        })
-      : '';
+    const dateStr = formatOfficialFilingTime(a).fullWithLabel;
+    const companyName = String(a.companyName || a.SLONGNAME || 'BSE Listed Company');
+    const scripCode = String(a.scripCode || a.scrip_cd || a.SCRIP_CD || '').trim();
+    const subject = extractFilingEventName(companyName, String(a.subject || a.NEWSSUB || ''), scripCode);
     items.push({
       newsId,
-      companyName: String(a.companyName || a.SLONGNAME || 'BSE Listed Company'),
-      subject: String(a.subject || a.NEWSSUB || 'Corporate Announcement'),
+      companyName,
+      subject: subject || 'Corporate announcement',
       symbol,
-      scripCode: String(a.scripCode || a.scrip_cd || a.SCRIP_CD || '').trim(),
+      scripCode,
       category: String(a.category || 'DISCLOSURE').toUpperCase().replace(/_/g, ' '),
       link,
       dateStr,
@@ -794,9 +790,9 @@ export async function buildAnnouncementsFeedCards(): Promise<string> {
         + (scripCode ? `<span style="font-family: monospace; font-size: 11px; background: #221F30; color: #10B981; padding: 2px 6px; border-radius: 4px; border: 1px solid #342E46; white-space: nowrap;">BSE: ${escapeHtmlText(scripCode)}</span>` : '')
         + `</div>`
         + `<p style="font-size: 12px; color: #94A3B8; margin: 0 0 8px 0; line-height: 1.4;">${escapeHtmlText(subject)}</p>`
-        + `<div style="display: flex; justify-content: space-between; align-items: center;">`
-        + `<span style="font-size: 10px; font-weight: 700; background: rgba(16, 185, 129, 0.15); color: #10B981; padding: 2px 6px; border-radius: 4px;">${escapeHtmlText(category.slice(0, 24))}</span>`
-        + (dateStr ? `<span style="font-size: 10px; color: #64748B;">${escapeHtmlText(dateStr)}</span>` : '')
+        + `<div style="display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center;">`
+        + `<span style="font-size: 11px; font-weight: 700; background: rgba(16, 185, 129, 0.15); color: #10B981; padding: 2px 6px; border-radius: 4px;">${escapeHtmlText(category.slice(0, 24))}</span>`
+        + (dateStr ? `<span style="font-size: 12px; color: #CBD5E1;">${escapeHtmlText(dateStr)}</span>` : '')
         + `</div></a></article>`;
     }).filter(Boolean);
 

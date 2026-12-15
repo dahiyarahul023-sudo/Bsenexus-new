@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, Cookie, Settings, Check, X, ExternalLink } from 'lucide-react';
+import { Settings, X } from 'lucide-react';
 import { getCookieConsent, saveCookieConsent, CookieConsentPreferences } from '../utils/cookieConsent';
 
 interface CookieConsentBannerProps {
@@ -10,6 +10,13 @@ interface CookieConsentBannerProps {
 export function CookieConsentBanner({ onOpenPrivacyPolicy, onOpenCookiePolicy }: CookieConsentBannerProps) {
   const [showBanner, setShowBanner] = useState(false);
   const [showCustomModal, setShowCustomModal] = useState(false);
+  const preferencesDialog = React.useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (!showCustomModal) return;
+    const dialog = preferencesDialog.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, [showCustomModal]);
   const [preferences, setPreferences] = useState<CookieConsentPreferences>({
     essential: true,
     preferences: true,
@@ -65,91 +72,23 @@ export function CookieConsentBanner({ onOpenPrivacyPolicy, onOpenCookiePolicy }:
         role="region"
         className="terminal-cookie-banner fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-xl z-50 animate-in fade-in slide-in-from-bottom-5 duration-300 pointer-events-auto"
       >
-        <div className="bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-4 sm:p-5 text-slate-800 dark:text-slate-100 flex flex-col gap-3.5">
-          <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-200/50 dark:border-indigo-800/50">
-              <Cookie size={18} />
-            </div>
-            
-            <div className="space-y-1 flex-1">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs sm:text-sm font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <span>Data Privacy &amp; Cookie Consent</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 font-semibold">
-                    DPDP 2023 &bull; GDPR
-                  </span>
-                </h4>
-              </div>
-              <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                We use strictly essential local storage to remember your watchlists, secure auth session, and theme. We <strong>never</strong> sell user data, run 3rd-party ad trackers, or store Demat/broker credentials.
-              </p>
-            </div>
+        <div className="max-h-[60dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 text-xs text-slate-800 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+          <p className="leading-relaxed"><strong>Cookie choices.</strong> Essential storage supports sign-in. You can also allow preferences and reliability analytics.</p>
+          <div className="flex flex-wrap items-center justify-between gap-x-2 font-medium underline underline-offset-2">
+            <button className="min-h-11" type="button" onClick={onOpenPrivacyPolicy}>Privacy Policy</button>
+            <button className="min-h-11" type="button" onClick={onOpenCookiePolicy}>Cookie Policy</button>
+            <button className="min-h-11" type="button" onClick={() => setShowCustomModal(true)}>Customize</button>
           </div>
-
-          {/* Quick Links */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400 pl-1">
-            <button 
-              type="button" 
-              onClick={onOpenPrivacyPolicy}
-              className="hover:text-indigo-600 dark:hover:text-indigo-400 underline underline-offset-2 transition-colors cursor-pointer"
-            >
-              Privacy Policy
-            </button>
-            <span>&bull;</span>
-            <button 
-              type="button" 
-              onClick={onOpenCookiePolicy}
-              className="hover:text-indigo-600 dark:hover:text-indigo-400 underline underline-offset-2 transition-colors cursor-pointer"
-            >
-              Cookie Policy
-            </button>
-            <span>&bull;</span>
-            <button 
-              type="button" 
-              onClick={() => setShowCustomModal(true)}
-              className="hover:text-indigo-600 dark:hover:text-indigo-400 underline underline-offset-2 transition-colors cursor-pointer inline-flex items-center gap-1"
-            >
-              <Settings size={11} />
-              <span>Customize</span>
-            </button>
-          </div>
-
-          {/* Buttons */}
-          <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
-            <button
-              type="button"
-              onClick={handleEssentialOnly}
-              className="px-3.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
-              title="Only store essential session & watchlists"
-            >
-              Essential Only
-            </button>
-            
-            <button
-              type="button"
-              onClick={handleAcceptAll}
-              className="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs font-bold transition-colors cursor-pointer shadow-xs flex items-center gap-1.5"
-            >
-              <Check size={13} />
-              <span>Accept All</span>
-            </button>
+          <div className="grid grid-cols-2 gap-2 font-semibold">
+            <button type="button" onClick={handleEssentialOnly} className="min-h-11 rounded-xl border border-slate-300 dark:border-slate-600">Essential Only</button>
+            <button type="button" onClick={handleAcceptAll} className="min-h-11 rounded-xl bg-teal-800 text-white">Accept All</button>
           </div>
         </div>
       </aside>
 
-      {/* Preferences Customization Modal */}
       {showCustomModal && (
-        <div 
-          className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150"
-          onClick={() => setShowCustomModal(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="cookie-preferences-title"
-        >
-          <div 
-            className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <dialog ref={preferencesDialog} className="m-auto max-h-[85dvh] w-[92vw] max-w-md overflow-y-auto rounded-3xl bg-white text-slate-900 shadow-2xl backdrop:bg-black/60 dark:bg-slate-900 dark:text-white"
+          onCancel={() => setShowCustomModal(false)} aria-labelledby="cookie-preferences-title">
             <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/50">
               <div className="flex items-center gap-2">
                 <Settings size={16} className="text-indigo-600 dark:text-indigo-400" />
@@ -161,7 +100,7 @@ export function CookieConsentBanner({ onOpenPrivacyPolicy, onOpenCookiePolicy }:
                 type="button"
                 onClick={() => setShowCustomModal(false)}
                 aria-label="Close preferences"
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="size-11 grid place-items-center rounded-lg text-slate-500 hover:text-slate-600 dark:hover:text-slate-200"
               >
                 <X size={16} />
               </button>
@@ -231,7 +170,7 @@ export function CookieConsentBanner({ onOpenPrivacyPolicy, onOpenCookiePolicy }:
               <button
                 type="button"
                 onClick={handleEssentialOnly}
-                className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline cursor-pointer"
+                className="min-h-11 text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline cursor-pointer"
               >
                 Reject Non-Essential
               </button>
@@ -239,13 +178,12 @@ export function CookieConsentBanner({ onOpenPrivacyPolicy, onOpenCookiePolicy }:
               <button
                 type="button"
                 onClick={handleSaveCustom}
-                className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition-colors cursor-pointer shadow-xs"
+                className="px-4 min-h-11 bg-teal-800 hover:bg-teal-900 text-white font-bold rounded-xl text-xs transition-colors cursor-pointer shadow-xs"
               >
                 Save Preferences
               </button>
             </div>
-          </div>
-        </div>
+        </dialog>
       )}
     </>
   );
