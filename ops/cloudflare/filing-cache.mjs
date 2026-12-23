@@ -1,4 +1,4 @@
-// Candidate for the staging Worker. Pass the existing origin fetch as fetchOrigin.
+// Share only explicitly public, healthy filing list responses.
 const filingPath = '/api/announcements';
 const viewerCacheControl = 'public, max-age=0, must-revalidate';
 const edgeCacheControl = 'public, max-age=6, must-revalidate';
@@ -18,6 +18,7 @@ export async function fetchFilingFeed(request, { cache, fetchOrigin, waitUntil }
   const url = new URL(request.url);
   if (url.pathname !== filingPath || request.method !== 'GET' ||
       request.headers.has('authorization') || request.headers.has('cookie') ||
+      request.headers.has('x-firebase-appcheck') || request.headers.has('x-api-key') ||
       request.headers.has('range') || request.headers.has('if-none-match') ||
       request.headers.has('if-modified-since')) {
     return fetchOrigin(request);
@@ -26,7 +27,7 @@ export async function fetchFilingFeed(request, { cache, fetchOrigin, waitUntil }
   // The origin's query parameters can change the number or identity of filings.
   // Keep the complete URL, and isolate this policy from the legacy cache entry.
   const cacheUrl = new URL(url);
-  cacheUrl.searchParams.append('__bse_edge_cache', 'filings-v3');
+  cacheUrl.pathname = '/__bse_cache_v4/announcements';
   const key = new Request(cacheUrl);
   const requestControl = request.headers.get('cache-control') || '';
   if (!/\b(?:no-cache|no-store|max-age=0)\b/i.test(requestControl)) {

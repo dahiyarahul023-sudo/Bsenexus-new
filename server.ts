@@ -39,7 +39,7 @@ import { filingCard, companyCard, publicFilingDocumentTitle } from "./server/ser
 import { cardImageHandler } from "./server/services/cardImage.js";
 import { canonicalHostRedirectMiddleware } from "./server/services/hostCanonical.js";
 import { EDITORIAL_PILOT_FILINGS, evaluateFilingIndexability, formatIngestionTimestamp, matchEditorialPilotFiling } from "./server/services/filingPilotContent.js";
-import { buildCoreSitemapXml, buildCompaniesSitemapXml, buildGuidesSitemapXml, buildHotFilingsSitemapXml, getCachedSitemapXml } from "./server/services/sitemapService.js";
+import { canonicalFilingUrl, buildCoreSitemapXml, buildCompaniesSitemapXml, buildGuidesSitemapXml, buildHotFilingsSitemapXml, getCachedSitemapXml } from "./server/services/sitemapService.js";
 import { publicFilingPresentation } from "./src/shared/filingPresentation.js";
 import { getAnnouncementById, getRecentAnnouncements } from "./server/database/announcementDao.js";
 import { getScripCode, getAllStockEntries } from "./server/utils/stockResolver.js";
@@ -465,7 +465,7 @@ async function renderAnnouncementPage(announcement: any, newsId: string, canonic
   ${robotsMeta}
 ${AI_STUDIO_REDIRECT_SCRIPT}
   <link rel="canonical" href="${escapeHtmlAttr(canonicalUrl)}">
-  <link rel="icon" type="image/svg+xml" href="/vite.svg">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
 
   <!-- Open Graph -->
   <meta property="og:title" content="${escapeHtmlAttr(shareTitle)}">
@@ -830,7 +830,7 @@ ${scriptSafeJson(JSON.stringify(jsonLd, null, 2))}
             const relComp = rel.companyName || rel.SLONGNAME || 'BSE Company';
             const relSub = rel.subject || rel.NEWSSUB || 'Corporate Disclosure';
             const { date: relTime, category: relCat } = publicFilingPresentation(rel);
-            return `<a href="/announcement/${escapeHtmlAttr(encodeURIComponent(relId))}" class="related-card">
+            return `<a href="${escapeHtmlAttr(new URL(canonicalFilingUrl(rel, relId)).pathname)}" class="related-card">
               <div class="related-meta">
                 <span class="related-company">${escapeHtmlText(relComp)}</span>
                 <span class="related-badge">${escapeHtmlText(relCat)}</span>
@@ -4626,7 +4626,7 @@ function renderEmbedWidget(data: {
       const sub = f.subject || f.NEWSSUB || 'Corporate Announcement';
       const time = f.bseTime || 'Recent';
       const fId = f.id || f.newsId || '';
-      return `<a href="https://bsenexus.in/announcement/${encodeURIComponent(fId)}" target="_blank" rel="noopener" class="filing-item">
+      return `<a href="${escapeHtmlAttr(canonicalFilingUrl(f, fId))}" target="_blank" rel="noopener" class="filing-item">
         <div class="filing-sub">${escapeHtmlText(sub)}</div>
         <div class="filing-meta">
           <span>📅 ${escapeHtmlText(time)}</span>
@@ -5505,7 +5505,8 @@ app.get(['/rss.xml', '/rss', '/feed.xml', '/feed'], async (_req, res) => {
       const rawTitle = `${company}: ${headline}`;
       const title = escapeHtmlText(rawTitle);
       const id = item.id || item.newsId || '';
-      const link = id ? `https://bsenexus.in/announcement/${encodeURIComponent(id)}` : 'https://bsenexus.in/announcements';
+      const guid = id ? `https://bsenexus.in/announcement/${encodeURIComponent(id)}` : 'https://bsenexus.in/announcements';
+      const link = id ? canonicalFilingUrl(item, id) : guid;
       
       // Parse pubDate to RFC 822 format (e.g. "Mon, 21 Sep 2026 12:00:00 GMT")
       let pubDate = new Date().toUTCString();
@@ -5526,7 +5527,7 @@ app.get(['/rss.xml', '/rss', '/feed.xml', '/feed'], async (_req, res) => {
       return `    <item>
       <title>${title}</title>
       <link>${escapeHtmlAttr(link)}</link>
-      <guid isPermaLink="true">${escapeHtmlAttr(link)}</guid>
+      <guid isPermaLink="true">${escapeHtmlAttr(guid)}</guid>
       <pubDate>${pubDate}</pubDate>
       <category>${escapeHtmlText(category)}</category>
       <description><![CDATA[${summary ? summary.slice(0, 1000) : headline}${scripCode ? ` (BSE: ${scripCode})` : ''}]]></description>
