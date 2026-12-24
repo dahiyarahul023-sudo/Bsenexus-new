@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceDigest": "8c04210b5c014ccf5b8effc5fd4c3399f61ebaecaceff0ed9e35dc4c4bb66490",
+  "sourceDigest": "2c3cb997e4d6b728ee10781bd2aac951cbc69d2be9069106fc47c5d06c20a389",
   "limitations": [
     "Static call sites and reviewed domain membership, not a complete runtime graph.",
     "Mount middleware, computed references, SQL effects, external systems and production state require manual verification.",
@@ -115,7 +115,7 @@
     },
     {
       "path": "public/robots.txt",
-      "sha256": "a9915b523ac7ab8176fc96a9890cff7d1c4d35215f87eea45694a36ec7962023",
+      "sha256": "b1092732e7ab9d6023daf393c2cb21a3ac68d50405d26259e18c7a06312cf18c",
       "importedBy": []
     },
     {
@@ -125,7 +125,7 @@
     },
     {
       "path": "public/sw.js",
-      "sha256": "896f80b4b948f2f25b6d0adfb574b144d695f6f197daa7479e2f5364c777145e",
+      "sha256": "2f50b23de14d059950065999120cb44c6f2e0563493daa5f944520282355341c",
       "importedBy": []
     },
     {
@@ -319,7 +319,7 @@
     },
     {
       "path": "server.ts",
-      "sha256": "6e2474fab11599a90da035bfab66793d9c190a1f4b94bb5c42657f5fc740cd59",
+      "sha256": "3cb42ce3fc914e3418d55d823fd6b4b6a50ab1a1dfd2e64632d8f9d45382f012",
       "importedBy": [
         "server/tests/routeResolution.test.ts"
       ]
@@ -3153,7 +3153,7 @@
     },
     {
       "path": "src/components/Announcements.tsx",
-      "sha256": "b1885bcc1697763aa832e99a2165e4941386b6c6c51b1375e802150ba9981fcd",
+      "sha256": "cb8d3f9076f3021ce215a23f042055f25f53e33fb3976559dc31d5e2b9f02d47",
       "importedBy": [
         "src/App.tsx",
         "src/components/Layout.tsx"
@@ -18763,7 +18763,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5563,
+      "line": 5564,
       "receiver": "app",
       "method": "GET",
       "path": "[/^\\/https?:\\/?\\/?(?:www\\.)?bsenexus\\.in\\/sitemap(?:\\.xml)?$/i]",
@@ -18773,7 +18773,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5568,
+      "line": 5569,
       "receiver": "app",
       "method": "GET",
       "path": "[`/${INDEXNOW_KEY}.txt`, '/indexnow-key.txt']",
@@ -18783,7 +18783,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5576,
+      "line": 5577,
       "receiver": "app",
       "method": "GET",
       "path": "/opensearch.xml",
@@ -18793,7 +18793,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5583,
+      "line": 5584,
       "receiver": "app",
       "method": "GET",
       "path": "['/.well-known/ai-plugin.json', '/ai-plugin.json']",
@@ -18803,7 +18803,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5607,
+      "line": 5608,
       "receiver": "app",
       "method": "GET",
       "path": "[sourcePath, sourcePath + '/']",
@@ -18813,7 +18813,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5613,
+      "line": 5614,
       "receiver": "app",
       "method": "GET",
       "path": "/share-card/v1/:kind/:id/:revision",
@@ -18823,7 +18823,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5616,
+      "line": 5617,
       "receiver": "app",
       "method": "GET",
       "path": "/filing/:symbol/:newsId",
@@ -18833,7 +18833,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5675,
+      "line": 5676,
       "receiver": "app",
       "method": "GET",
       "path": "/filing/:symbol",
@@ -18843,7 +18843,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5686,
+      "line": 5687,
       "receiver": "app",
       "method": "GET",
       "path": "['/filing', '/filing/']",
@@ -18853,7 +18853,7 @@
     },
     {
       "file": "server.ts",
-      "line": 5692,
+      "line": 5693,
       "receiver": "app",
       "method": "GET",
       "path": "/announcement/:newsId",
@@ -18863,7 +18863,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6016,
+      "line": 6017,
       "receiver": "app",
       "method": "GET",
       "path": "/results/:symbol/:quarterKey",
@@ -18873,7 +18873,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6071,
+      "line": 6072,
       "receiver": "app",
       "method": "GET",
       "path": "/ai-docs",
@@ -18883,7 +18883,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6074,
+      "line": 6075,
       "receiver": "app",
       "method": "GET",
       "path": "['/company/:symbol', '/stock/:symbol']",
@@ -18893,7 +18893,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6154,
+      "line": 6155,
       "receiver": "app",
       "method": "GET",
       "path": "/guides/:slug",
@@ -18903,7 +18903,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6200,
+      "line": 6201,
       "receiver": "app",
       "method": "GET",
       "path": "['/faq', '/faqs']",
@@ -18913,7 +18913,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6207,
+      "line": 6208,
       "receiver": "app",
       "method": "GET",
       "path": "['/pricing', '/pricing/']",
@@ -18923,7 +18923,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6214,
+      "line": 6215,
       "receiver": "app",
       "method": "GET",
       "path": "['/plans', '/plans/']",
@@ -18933,7 +18933,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6219,
+      "line": 6220,
       "receiver": "app",
       "method": "GET",
       "path": "['/guides', '/guides/']",
@@ -18943,7 +18943,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6226,
+      "line": 6227,
       "receiver": "app",
       "method": "GET",
       "path": "['/market-guides', '/market-guides/']",
@@ -18953,7 +18953,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6231,
+      "line": 6232,
       "receiver": "app",
       "method": "GET",
       "path": "['/companies', '/companies/']",
@@ -18963,7 +18963,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6238,
+      "line": 6239,
       "receiver": "app",
       "method": "GET",
       "path": "['/company-directory', '/company-directory/']",
@@ -18973,7 +18973,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6243,
+      "line": 6244,
       "receiver": "app",
       "method": "GET",
       "path": "['/about', '/about/']",
@@ -18983,7 +18983,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6250,
+      "line": 6251,
       "receiver": "app",
       "method": "GET",
       "path": "['/contact', '/contact/']",
@@ -18993,7 +18993,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6257,
+      "line": 6258,
       "receiver": "app",
       "method": "GET",
       "path": "['/disclaimer', '/disclaimer/']",
@@ -19003,7 +19003,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6264,
+      "line": 6265,
       "receiver": "app",
       "method": "GET",
       "path": "['/privacy-policy', '/privacy-policy/']",
@@ -19013,7 +19013,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6271,
+      "line": 6272,
       "receiver": "app",
       "method": "GET",
       "path": "['/privacy', '/privacy/']",
@@ -19023,7 +19023,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6277,
+      "line": 6278,
       "receiver": "app",
       "method": "GET",
       "path": "['/terms', '/terms/']",
@@ -19033,7 +19033,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6284,
+      "line": 6285,
       "receiver": "app",
       "method": "GET",
       "path": "['/terms-of-service', '/terms-of-service/']",
@@ -19043,7 +19043,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6289,
+      "line": 6290,
       "receiver": "app",
       "method": "GET",
       "path": "/embed/widget",
@@ -19053,7 +19053,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6343,
+      "line": 6344,
       "receiver": "app",
       "method": "GET",
       "path": "/sitemap-companies.xml",
@@ -19063,7 +19063,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6355,
+      "line": 6356,
       "receiver": "app",
       "method": "GET",
       "path": "/sitemap-guides.xml",
@@ -19073,7 +19073,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6365,
+      "line": 6366,
       "receiver": "app",
       "method": "GET",
       "path": "/llms.txt",
@@ -19083,7 +19083,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6370,
+      "line": 6371,
       "receiver": "app",
       "method": "GET",
       "path": "/llms-full.txt",
@@ -19093,7 +19093,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6380,
+      "line": 6381,
       "receiver": "app",
       "method": "GET",
       "path": "/^\\/google([a-zA-Z0-9_-]+)\\.html$/",
@@ -19103,7 +19103,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6390,
+      "line": 6391,
       "receiver": "app",
       "method": "GET",
       "path": "/",
@@ -19113,7 +19113,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6393,
+      "line": 6394,
       "receiver": "app",
       "method": "USE",
       "path": "express.static(path.join(process.cwd(), 'public'), { maxAge: '1d', immutable: false, setHeaders: (res, filePath) => { if (filePath.includes(`${path.sep}fonts${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=2592000'); if (fileP",
@@ -19121,7 +19121,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6403,
+      "line": 6404,
       "receiver": "app",
       "method": "USE",
       "path": "['/api', '/auth']",
@@ -19131,7 +19131,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6409,
+      "line": 6410,
       "receiver": "app",
       "method": "USE",
       "path": "/auth",
@@ -19141,7 +19141,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6412,
+      "line": 6413,
       "receiver": "app",
       "method": "POST",
       "path": "/api/security/verify-recaptcha",
@@ -19152,7 +19152,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6453,
+      "line": 6454,
       "receiver": "app",
       "method": "USE",
       "path": "/api",
@@ -19163,7 +19163,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6457,
+      "line": 6458,
       "receiver": "app",
       "method": "USE",
       "path": "['/api/*', '/auth/*']",
@@ -19173,7 +19173,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6462,
+      "line": 6463,
       "receiver": "app",
       "method": "USE",
       "path": "(err: any, req: express.Request, res: express.Response, next: express.NextFunction) => { if (req.path.startsWith('/api') || req.path.startsWith('/auth')) { console.error(\"API Error handler caught:\", err?.message || err); const isProd = proc",
@@ -19181,7 +19181,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6887,
+      "line": 6888,
       "receiver": "app",
       "method": "GET",
       "path": "SPA_PATHS",
@@ -19191,7 +19191,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6923,
+      "line": 6924,
       "receiver": "app",
       "method": "USE",
       "path": "(req, res, next) => { if (req.method !== 'GET' && req.method !== 'HEAD') return next(); const p = normalizeSpaPath(req.path); if ( p === '/' || p === '/announcements' || p === '/results-calendar' || p === '/watchlist' || p === '/watchlists'",
@@ -19199,7 +19199,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6961,
+      "line": 6962,
       "receiver": "app",
       "method": "USE",
       "path": "vite.middlewares",
@@ -19207,7 +19207,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6972,
+      "line": 6973,
       "receiver": "app",
       "method": "GET",
       "path": "/index.html",
@@ -19217,7 +19217,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6975,
+      "line": 6976,
       "receiver": "app",
       "method": "USE",
       "path": "express.static(distPath, { maxAge: '1y', immutable: true, index: false, setHeaders: (res, filePath) => { if (filePath.endsWith('.html')) { res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600'); } } }",
@@ -19225,7 +19225,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6995,
+      "line": 6996,
       "receiver": "app",
       "method": "GET",
       "path": "['/announcements', '/announcements/']",
@@ -19235,7 +19235,7 @@
     },
     {
       "file": "server.ts",
-      "line": 7042,
+      "line": 7043,
       "receiver": "app",
       "method": "GET",
       "path": "*",
@@ -22233,49 +22233,49 @@
   "network": [
     {
       "file": "public/sw.js",
-      "line": 116,
+      "line": 99,
       "function": "fetch",
       "target": "request"
     },
     {
       "file": "public/sw.js",
-      "line": 121,
+      "line": 165,
       "function": "fetch",
       "target": "request"
     },
     {
       "file": "public/sw.js",
-      "line": 148,
+      "line": 170,
       "function": "fetch",
       "target": "request"
     },
     {
       "file": "public/sw.js",
-      "line": 186,
+      "line": 213,
       "function": "fetch",
       "target": "request"
     },
     {
       "file": "public/sw.js",
-      "line": 198,
+      "line": 225,
       "function": "fetch",
       "target": "request"
     },
     {
       "file": "public/sw.js",
-      "line": 226,
+      "line": 261,
       "function": "fetch",
       "target": "request"
     },
     {
       "file": "public/sw.js",
-      "line": 247,
+      "line": 282,
       "function": "fetch",
       "target": "'/api/announcements'"
     },
     {
       "file": "public/sw.js",
-      "line": 263,
+      "line": 298,
       "function": "fetch",
       "target": "'/api/announcements'"
     },
@@ -22293,7 +22293,7 @@
     },
     {
       "file": "server.ts",
-      "line": 6580,
+      "line": 6581,
       "function": "fetch",
       "target": "`http://127.0.0.1:${port}/api/health`"
     },
@@ -23139,61 +23139,61 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 142,
+      "line": 143,
       "function": "customFetch",
       "target": "`/api/announcements/${encodeURIComponent(annId)}`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 362,
+      "line": 363,
       "function": "customFetch",
       "target": "'/api/watchlists'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 417,
+      "line": 418,
       "function": "customFetch",
       "target": "`/api/watchlists/${targetList.id}/symbols/${encodeURIComponent(symbolOrScrip)}`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 445,
+      "line": 446,
       "function": "customFetch",
       "target": "'/api/watchlists'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 456,
+      "line": 457,
       "function": "customFetch",
       "target": "`/api/watchlists/${targetList.id}/symbols`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 499,
+      "line": 500,
       "function": "customFetch",
       "target": "'/api/settings'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 523,
+      "line": 524,
       "function": "customFetch",
       "target": "'/api/toggle'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 572,
+      "line": 573,
       "function": "customFetch",
       "target": "'/api/send-to-telegram-manual'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 630,
+      "line": 631,
       "function": "customFetch",
       "target": "`/api/announcements/${id}/generate-summary`"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 775,
+      "line": 782,
       "function": "customFetch",
       "target": "'/api/announcements?limit=300'"
     },
@@ -25991,55 +25991,55 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 109,
+      "line": 110,
       "function": "sessionStorage.getItem",
       "key": "'bse_shared_query'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 111,
+      "line": 112,
       "function": "sessionStorage.removeItem",
       "key": "'bse_shared_query'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 171,
+      "line": 172,
       "function": "localStorage.getItem",
       "key": "'nexus_announcements_view_mode'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 182,
+      "line": 183,
       "function": "localStorage.setItem",
       "key": "'nexus_announcements_view_mode'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 189,
+      "line": 190,
       "function": "localStorage.getItem",
       "key": "'nexus_last_checked_ts'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 313,
+      "line": 314,
       "function": "localStorage.setItem",
       "key": "'nexus_last_checked_ts'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 320,
+      "line": 321,
       "function": "localStorage.getItem",
       "key": "'nexus_read_filings'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 333,
+      "line": 334,
       "function": "localStorage.setItem",
       "key": "'nexus_read_filings'"
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 333,
+      "line": 334,
       "function": "Array.from",
       "key": "next"
     },
@@ -27162,52 +27162,52 @@
     },
     {
       "file": "server.ts",
-      "line": 6378,
+      "line": 6379,
       "name": "GOOGLE_SITE_VERIFICATION_HASH"
     },
     {
       "file": "server.ts",
-      "line": 6378,
+      "line": 6379,
       "name": "GOOGLE_SITE_VERIFICATION_HASH"
     },
     {
       "file": "server.ts",
-      "line": 6465,
+      "line": 6466,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 6876,
+      "line": 6877,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 6881,
+      "line": 6882,
       "name": "DISABLE_HMR"
     },
     {
       "file": "server.ts",
-      "line": 7105,
+      "line": 7106,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 7158,
+      "line": 7159,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 7173,
+      "line": 7174,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 7187,
+      "line": 7188,
       "name": "NODE_ENV"
     },
     {
       "file": "server.ts",
-      "line": 7187,
+      "line": 7188,
       "name": "TEST_RUNNER"
     },
     {
@@ -29574,7 +29574,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 126,
+      "line": 127,
       "target": "window",
       "kind": "listen",
       "name": "bse-share-target",
@@ -29582,7 +29582,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 127,
+      "line": 128,
       "target": "window",
       "kind": "remove",
       "name": "bse-share-target",
@@ -29590,7 +29590,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 390,
+      "line": 391,
       "target": "window",
       "kind": "listen",
       "name": "auth-state-changed",
@@ -29598,7 +29598,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 391,
+      "line": 392,
       "target": "window",
       "kind": "listen",
       "name": "watchlists-changed",
@@ -29606,7 +29606,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 394,
+      "line": 395,
       "target": "window",
       "kind": "remove",
       "name": "auth-state-changed",
@@ -29614,7 +29614,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 395,
+      "line": 396,
       "target": "window",
       "kind": "remove",
       "name": "watchlists-changed",
@@ -29622,7 +29622,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 430,
+      "line": 431,
       "target": "window",
       "kind": "dispatch",
       "name": "watchlists-changed",
@@ -29630,7 +29630,7 @@
     },
     {
       "file": "src/components/Announcements.tsx",
-      "line": 473,
+      "line": 474,
       "target": "window",
       "kind": "dispatch",
       "name": "watchlists-changed",

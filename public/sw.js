@@ -75,6 +75,55 @@ function isPublicCacheableApi(pathname) {
   return publicEndpoints.some(endpoint => pathname === endpoint || pathname.startsWith(endpoint + '?') || pathname.startsWith(endpoint + '/'));
 }
 
+// Only identical, anonymous GETs may share a successful public response.
+// No bearer tokens, user data, or previous error responses cross tabs.
+const pendingFeeds = new Map();
+function shareableFeed(res) {
+  const policy = res.headers.get('cache-control') || '';
+  return res.status === 200 && /^application\/json\b/i.test(res.headers.get('content-type') || '') &&
+    /\bpublic\b/i.test(policy) && !/\b(private|no-store|no-cache)\b/i.test(policy) &&
+    !res.headers.has('set-cookie') && !res.headers.has('x-bse-source-blocked') &&
+    !res.headers.has('x-bse-feed-stale') && !/^(?!accept-encoding$).+/i.test(res.headers.get('vary') || '');
+}
+
+async function readPublicFeed(request) {
+  const share = request.cache === 'default' && !request.headers.has('x-api-key') &&
+    !request.headers.has('x-firebase-appcheck') && !request.headers.has('if-none-match') &&
+    !request.headers.has('if-modified-since') && !request.headers.has('cache-control');
+  const key = request.url;
+  const pending = share && pendingFeeds.get(key);
+  if (pending) {
+    const result = await pending;
+    if (result) return result.clone();
+  }
+  const network = fetch(request);
+  // Keep a separate copy for waiters. Never share redirects or denials.
+  const copy = share && network.then(res => shareableFeed(res) && !res.redirected ? res.clone() : null, () => null);
+  if (copy) pendingFeeds.set(key, copy);
+  try {
+    const res = await network;
+    if (share && shareableFeed(res) && !res.redirected) {
+      const snapshot = res.clone();
+      await caches.open(CACHE_NAME).then(cache => cache.put(request, snapshot)).catch(() => {});
+    }
+    return res;
+  } catch (error) {
+    if (request.signal.aborted) throw error;
+    const cached = share && await caches.match(request).catch(() => null);
+    if (cached && shareableFeed(cached)) {
+      const headers = new Headers(cached.headers);
+      headers.set('x-bse-feed-stale', 'true');
+      headers.set('cache-control', 'no-store');
+      return new Response(cached.body, {headers});
+    }
+    return new Response(JSON.stringify({error:'Offline', offline:true}), {
+      status:503, headers:{'Content-Type':'application/json', 'Cache-Control':'no-store'}
+    });
+  } finally {
+    if (copy && pendingFeeds.get(key) === copy) pendingFeeds.delete(key);
+  }
+}
+
 // Fetch Event: Intelligent multi-strategy caching
 self.addEventListener('fetch', (event) => {
   const { request } = event;
@@ -137,33 +186,11 @@ self.addEventListener('fetch', (event) => {
 
   // 2. API requests
   if (url.pathname.startsWith('/api/')) {
-    // Announcements feed: Stale-While-Revalidate — serve the cached feed
-    // instantly, refresh it in the background for the next read.
-    const isAnnouncementsFeed = url.pathname === '/api/announcements';
-    if (isAnnouncementsFeed && request.method === 'GET' && !request.headers.has('authorization')) {
-      event.respondWith(
-        (async () => {
-          const cache = await caches.open(CACHE_NAME);
-          const cached = await cache.match(request);
-          const networkPromise = fetch(request).then(async (res) => {
-            if (res && res.status === 200) {
-              await cache.put(request, res.clone());
-            }
-            return res;
-          }).catch(() => undefined);
-          if (cached) {
-            // Refresh in background; keep the SW alive until it finishes
-            event.waitUntil(networkPromise.then(() => undefined));
-            return cached;
-          }
-          const net = await networkPromise;
-          if (net) return net;
-          return new Response(JSON.stringify({ error: 'Offline', offline: true }), {
-            status: 503,
-            headers: { 'Content-Type': 'application/json' }
-          });
-        })()
-      );
+    // Never hide a failed refresh behind a stale success, especially on 429.
+    if (url.origin === self.location.origin && url.pathname === '/api/announcements' &&
+        request.method === 'GET' && !request.headers.has('authorization') &&
+        !request.headers.has('range')) {
+      event.respondWith(readPublicFeed(request));
       return;
     }
 
@@ -223,6 +250,14 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     caches.match(request).then((cachedResponse) => {
+      // Content-hashed Vite chunks are immutable. A new build has new URLs.
+      if (cachedResponse && request.method === 'GET' && request.cache === 'default' &&
+          url.origin === self.location.origin && !url.search &&
+          /^\/assets\/[^/]+-[A-Za-z0-9_-]{8,}\.(?:js|css)$/.test(url.pathname) &&
+          cachedResponse.status === 200 &&
+          /^(?:application\/javascript|text\/javascript|text\/css)\b/i.test(cachedResponse.headers.get('content-type') || '')) {
+        return cachedResponse;
+      }
       const fetchPromise = fetch(request)
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200 && request.method === 'GET') {
@@ -245,7 +280,7 @@ self.addEventListener('sync', (event) => {
       caches.open(CACHE_NAME).then(async (cache) => {
         try {
           const response = await fetch('/api/announcements');
-          if (response && response.status === 200) {
+          if (shareableFeed(response) && !response.redirected) {
             await cache.put('/api/announcements', response);
           }
         } catch (e) {

@@ -30,6 +30,13 @@ Disallow: /*?action=upgrade*
 Disallow: /announcement/batch_test_*
 Disallow: /api/
 Disallow: /auth/
+
+# Keep search and user-initiated previews available. Decline bulk SEO audits.
+User-agent: AhrefsBot
+User-agent: SemrushBot
+User-agent: DataForSeoBot
+User-agent: DotBot
+User-agent: SERankingBacklinksBot
 User-agent: CCBot
 Disallow: /
 

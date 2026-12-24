@@ -90,6 +90,7 @@ export function Announcements({
   const [feedChecked, setFeedChecked] = useState(false);
   const [feedError, setFeedError] = useState<string | null>(null);
   const [feedRefreshing, setFeedRefreshing] = useState(false);
+  const feedRetry = useRef({ failures: 0, resumeAt: 0 });
   const feedRequestSequence = useRef(0);
   const feedRequestController = useRef<AbortController | null>(null);
   // Subtle "feed delayed" state: BSE is rate-limiting our poller (sourceBlocked
@@ -765,22 +766,34 @@ export function Announcements({
   }, [search, filterType, itemsPerPage]);
 
   const fetchData = async (isInitial: boolean = false) => {
+    // Keep manual refresh available. Timer and visibility events should not
+    // abort a slow request or keep hammering a throttled origin.
+    if (!isInitial && (Date.now() < feedRetry.current.resumeAt ||
+        (feedRequestController.current && !feedRequestController.current.signal.aborted))) return;
     const sequence = ++feedRequestSequence.current;
     feedRequestController.current?.abort();
     const controller = new AbortController();
     feedRequestController.current = controller;
     setFeedRefreshing(true);
     if (isInitial && announcements.length === 0) setIsLoading(true);
+    let retryDelayMs = 0;
+    const timeout = window.setTimeout(() => controller.abort(), 25_000);
     try {
       const res = await customFetch('/api/announcements?limit=300', {
         signal: controller.signal,
         cache: isInitial ? 'no-store' : 'default',
         ...(isInitial ? { fetchpriority: 'high' } : {})
       } as RequestInit);
+      if (res.status === 429 || res.status === 503) {
+        const hint = res.headers.get('retry-after') || '';
+        const ms = /^\d+$/.test(hint) ? Number(hint) * 1000 : Date.parse(hint) - Date.now();
+        retryDelayMs = Math.max(res.status === 429 ? 60_000 : 0, Number.isFinite(ms) ? ms : 0);
+      }
       if (!res.ok) throw new Error(`Filings request failed (${res.status})`);
       const data = await res.json();
       if (!Array.isArray(data)) throw new Error('Invalid filings response');
       if (sequence !== feedRequestSequence.current || controller.signal.aborted) return;
+      feedRetry.current = { failures: 0, resumeAt: 0 };
       setFeedDelayed(res.headers.get('x-bse-source-blocked') === 'true');
       const staleHeader = res.headers.get('x-bse-feed-stale');
       const updatedAt = Number(res.headers.get('x-bse-feed-updated-at'));
@@ -795,10 +808,15 @@ export function Announcements({
         return merged;
       });
     } catch (error) {
-      if (sequence !== feedRequestSequence.current || controller.signal.aborted) return;
+      if (sequence !== feedRequestSequence.current) return;
+      const failures = Math.min(feedRetry.current.failures + 1, 6);
+      const delay = Math.min(300_000, Math.max(retryDelayMs, 12_000 * 2 ** failures));
+      feedRetry.current = { failures, resumeAt: Date.now() + delay };
       setFeedError(error instanceof Error ? error.message : 'Unable to refresh filings');
     } finally {
+      window.clearTimeout(timeout);
       if (sequence === feedRequestSequence.current) {
+        feedRequestController.current = null;
         setFeedRefreshing(false);
         setIsLoading(false);
       }
